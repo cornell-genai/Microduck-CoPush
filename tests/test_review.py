@@ -126,22 +126,24 @@ def test_save_after_every_label_and_resume(tmp_path, episodes):
     assert not resumed and os.path.basename(s.path) == "ashwin_2026-11-24.json"
     keys = [x["key"] for x in s.doc["sample"]]
     assert keys[0] == f"r9-test|{'ab' * 32}|{picked[0]['start_id']}|{picked[0]['episode_seed']}"
-    lab = s.label(keys[0], picked[0], "fake_success", ["one_duck_idle", "other"], " B never touched the box ")
+    lab = s.label(keys[0], picked[0], "no", "mostly_a", ["one_duck_idle", "other"], " B never touched the box ")
     on_disk = json.load(open(s.path))                    # written by the label itself, nothing else to call
-    assert on_disk["labels"][keys[0]]["verdict"] == "fake_success" and lab["note"] == "B never touched the box"
+    assert on_disk["labels"][keys[0]]["q1"] == "no" and lab["note"] == "B never touched the box"
     assert on_disk["labels"][keys[0]]["reasons"] == ["one_duck_idle", "other"]
     assert not os.path.exists(s.path + ".tmp")
     with pytest.raises(ValueError):
-        s.label(keys[1], picked[1], "great")
+        s.label(keys[1], picked[1], "great", "both")
     with pytest.raises(ValueError):
-        s.label(keys[1], picked[1], "unclear", ["bored"])
+        s.label(keys[1], picked[1], "yes", "nobody")
+    with pytest.raises(ValueError):
+        s.label(keys[1], picked[1], "unclear", "unclear", ["bored"])
 
     # the page closes; the same command another day resumes the unfinished file with its sample and labels
     s2, resumed = rl.Session.open(rd, meta(), rl.sample(episodes, 6, seed=0), date="2026-11-25")
     assert resumed and s2.path == s.path and [x["key"] for x in s2.doc["sample"]] == keys
     assert list(s2.doc["labels"]) == [keys[0]]
     for k, e in zip(keys[1:], picked[1:]):
-        s2.label(k, e, "real_success")
+        s2.label(k, e, "yes", "both")
     # finished: the same day reopens it, a later day starts a new file; other settings or reviewers never share a file
     assert rl.Session.open(rd, meta(), picked, date="2026-11-24")[0].path == s.path
     s3, resumed = rl.Session.open(rd, meta(), picked, date="2026-11-26")
@@ -151,14 +153,15 @@ def test_save_after_every_label_and_resume(tmp_path, episodes):
     assert os.path.basename(rl.Session.open(rd, meta("winston"), picked, date="2026-11-24")[0].path) == "winston_2026-11-24.json"
 
 
-def test_blind_verdict_is_kept_when_a_label_changes(tmp_path, episodes):
+def test_first_answers_are_kept_when_an_answer_changes(tmp_path, episodes):
     picked = rl.sample(episodes, 6, seed=0)
     s, _ = rl.Session.open(str(tmp_path / "reviews"), meta(), picked, date="2026-11-24")
     k = s.doc["sample"][0]["key"]
-    assert s.label(k, picked[0], "real_success")["changed_after_reveal"] is False
-    lab = s.label(k, picked[0], "fake_success")
-    assert (lab["verdict"], lab["blind_verdict"], lab["changed_after_reveal"]) == ("fake_success", "real_success", True)
-    assert s.label(k, picked[0], "real_success")["changed_after_reveal"] is True      # it stays marked
+    assert s.label(k, picked[0], "yes", "both")["changed_after_reveal"] is False
+    assert s.label(k, picked[0], "yes", "both", ["other"], "a note")["changed_after_reveal"] is False   # reasons and note do not count
+    lab = s.label(k, picked[0], "no", "neither")
+    assert (lab["q1"], lab["q2"], lab["first_answers"]["q1"], lab["first_answers"]["q2"], lab["changed_after_reveal"]) == ("no", "neither", "yes", "both", True)
+    assert s.label(k, picked[0], "yes", "both")["changed_after_reveal"] is True       # it stays marked
 
 
 # ── the summary ──────────────────────────────────────────────────────────────
@@ -168,73 +171,92 @@ def test_wilson_and_agreement():
     assert lo == pytest.approx(0.4902, abs=1e-3) and hi == pytest.approx(0.9433, abs=1e-3)
     assert rl.wilson(0, 10)[0] == 0.0 and rl.wilson(10, 10)[1] == 1.0
     assert all(x != x for x in rl.wilson(0, 0))
-    assert rl.agreement("real_success", True) is True and rl.agreement("real_success", False) is False
-    assert rl.agreement("fake_success", True) is False and rl.agreement("fake_success", False) is True
-    assert rl.agreement("real_failure", False) is True and rl.agreement("real_failure", True) is False
-    assert rl.agreement("unclear", True) is None and rl.agreement("real_success", None) is None
+    assert rl.agree_with(True, True) is True and rl.agree_with(True, False) is False
+    assert rl.agree_with(False, True) is False and rl.agree_with(False, False) is True
+    assert rl.agree_with(None, True) is None and rl.agree_with(True, None) is None
 
 
-def label_all(tmp_path, episodes, reviewer, verdicts, date="2026-11-24"):
-    """Label episodes by index: verdicts = {i: verdict or (verdict, reasons)}."""
+def label_all(tmp_path, episodes, reviewer, answers, date="2026-11-24"):
+    """Label episodes by index: answers = {i: (q1, q2) or (q1, q2, reasons)}."""
     by_i = {e["i"]: e for e in episodes}
-    picked = [by_i[i] for i in verdicts]
+    picked = [by_i[i] for i in answers]
     s, _ = rl.Session.open(str(tmp_path / "experiments" / "d2-rendezvous" / "r9-test" / "reviews"), meta(reviewer), picked, date=date)
     for x, e in zip(s.doc["sample"], picked):
-        v = verdicts[e["i"]]
-        s.label(x["key"], e, *(v if isinstance(v, tuple) else (v,)))
+        s.label(x["key"], e, *answers[e["i"]])
     return s
 
 
 def test_summary_math(tmp_path, episodes):
     # 0, 1: clean successes; 20: failure; 30, 31: task success, not cooperative; 40: late success
     label_all(tmp_path, episodes, "ashwin", {
-        0: "real_success", 1: "unclear", 20: "real_failure",
-        30: ("fake_success", ["one_duck_idle"]), 31: ("real_success", ["one_duck_idle", "hovering"]), 40: "fake_success"})
+        0: ("yes", "both"), 1: ("unclear", "unclear"), 20: ("no", "neither"),
+        30: ("no", "mostly_b", ["one_duck_idle"]), 31: ("yes", "both", ["one_duck_idle", "hovering"]), 40: ("no", "unclear")})
     rows = rl.load_reviews("r9-test", root=str(tmp_path))       # found under experiments/d2-rendezvous/r9-test/reviews
     s = rl.summarize(rows)
-    assert (s["labels"], s["episodes"], s["reviewers"]) == (6, 6, ["ashwin"])
-    c = s["combined"]
-    assert c["verdicts"] == {"real_success": 2, "fake_success": 2, "real_failure": 1, "unclear": 1}
-    # task: 0 agree, 20 agree, 30 disagree, 31 agree, 40 disagree; the unclear one is left out
-    assert (c["task"]["agree"], c["task"]["n"]) == (3, 5) and c["task"]["rate"] == pytest.approx(0.6)
+    assert (s["labels"], s["episodes"], s["reviewers"], s["old"]) == (6, 6, ["ashwin"], None)
+    c = s["new"]["combined"]
+    assert c["q1"] == {"yes": 2, "no": 3, "unclear": 1}
+    assert c["q2"] == {"both": 2, "mostly_a": 0, "mostly_b": 1, "neither": 1, "unclear": 2}
+    # task: 0 agree, 20 agree, 30 disagree (no vs metric success), 31 agree, 40 disagree; the unclear one is left out
+    assert (c["task"]["agree"], c["task"]["n"], c["task"]["left_out"]) == (3, 5, 1) and c["task"]["rate"] == pytest.approx(0.6)
     assert c["task"]["ci"] == pytest.approx(list(rl.wilson(3, 5)))
-    # cooperative (30 and 31 are not cooperative): 0 agree, 20 agree, 30 agree, 31 disagree, 40 disagree
-    assert (c["coop"]["agree"], c["coop"]["n"]) == (3, 5)
+    # cooperative: 0 yes+both vs metric True agree; 20 no vs False agree; 30 no vs False agree;
+    # 31 yes+both vs False (not cooperative) disagree; 40 no vs True (late success, shares even) disagree; 1 left out
+    assert (c["coop"]["agree"], c["coop"]["n"], c["coop"]["left_out"]) == (3, 5, 1)
     assert c["by_group"]["suspicious"]["reviewed"] == 3 and c["by_group"]["suspicious"]["task"]["agree"] == 1
-    assert s["reasons"]["one_duck_idle"] == 2 and s["reasons"]["hovering"] == 1 and s["reasons"]["stuck"] == 0
-    dis = {d["start_id"]: d["disagrees_with"] for d in s["disagreements"]}
+    assert s["new"]["reasons"]["one_duck_idle"] == 2 and s["new"]["reasons"]["hovering"] == 1
+    dis = {d["start_id"]: d["disagrees_with"] for d in s["new"]["disagreements"]}
     assert dis == {30: ["task"], 31: ["cooperative"], 40: ["task", "cooperative"]}
+    assert all(d["clip"] for d in s["new"]["disagreements"]) and s["new"]["disagreements"][0]["q1"] in rl.Q1_ANSWERS
     out = rl.report("r9-test", s)
-    assert "task success         60% (3/5; 95% interval" in out and "start 40" in out and "not ground truth" in out
+    assert "Q1 against task success        60% (3/5; 95% interval" in out and "clip " in out and "start 40" in out and "not ground truth" in out
+    assert "'Unclear' is NOT counted as agreement or disagreement" in out
+
+
+def test_unclear_q2_with_a_yes_leaves_the_cooperative_comparison_out(tmp_path, episodes):
+    label_all(tmp_path, episodes, "ashwin", {0: ("yes", "unclear"), 1: ("no", "unclear"), 2: ("yes", "neither")})
+    c = rl.summarize(rl.load_reviews("r9-test", root=str(tmp_path)))["new"]["combined"]
+    assert (c["task"]["n"], c["task"]["left_out"]) == (3, 0)
+    assert (c["coop"]["n"], c["coop"]["left_out"]) == (2, 1)        # yes + unclear: no verdict; no + unclear: not cooperative
 
 
 def test_summary_combines_reviewers_and_shows_splits(tmp_path, episodes):
-    label_all(tmp_path, episodes, "ashwin", {0: "real_success", 30: "fake_success", 20: "real_failure"})
-    label_all(tmp_path, episodes, "winston", {0: "real_success", 30: "real_success", 31: "fake_success"})
+    label_all(tmp_path, episodes, "ashwin", {0: ("yes", "both"), 30: ("no", "neither"), 20: ("no", "neither")})
+    label_all(tmp_path, episodes, "winston", {0: ("yes", "both"), 30: ("yes", "mostly_a"), 31: ("no", "neither")})
     s = rl.summarize(rl.load_reviews("r9-test", root=str(tmp_path)))
+    n = s["new"]
     assert (s["labels"], s["episodes"], s["reviewers"]) == (6, 4, ["ashwin", "winston"])
-    b = s["between_reviewers"]
+    b = n["between_reviewers"]
     assert (b["episodes_with_two_or_more"], b["same"], b["split"]) == (2, 1, 1)
-    assert b["splits"][0]["start_id"] == 30 and b["splits"][0]["verdicts"] == {"ashwin": "fake_success", "winston": "real_success"}
+    assert b["splits"][0]["start_id"] == 30 and b["splits"][0]["answers"] == {"ashwin": ["no", "neither"], "winston": ["yes", "mostly_a"]}
     # combined: each episode once, the split one (30) left out -> 0, 20, 31
-    assert s["combined"]["reviewed"] == 3 and s["combined"]["task"]["n"] == 3
-    assert s["per_reviewer"]["winston"]["task"] == {"agree": 2, "n": 3, "rate": pytest.approx(2 / 3), "ci": pytest.approx(list(rl.wilson(2, 3)))}
+    assert n["combined"]["reviewed"] == 3 and n["combined"]["task"]["n"] == 3
+    assert n["per_reviewer"]["winston"]["task"]["n"] == 3 and n["per_reviewer"]["winston"]["task"]["agree"] == 2
     out = rl.report("r9-test", s)
-    assert "Between reviewers: 2 episodes labeled by two or more; same verdict on 1, different on 1" in out
-    assert "ashwin fake success, winston real success" in out
+    assert "Between reviewers: 2 episodes labeled by two or more; same blind answers on 1, different on 1" in out
+    assert "ashwin Q1 no / Q2 neither, winston Q1 yes / Q2 mostly A" in out
+
+
+def test_the_summary_uses_the_first_answers(tmp_path, episodes):
+    s = label_all(tmp_path, episodes, "ashwin", {30: ("yes", "both")})           # metric: task success, not cooperative
+    key = s.doc["sample"][0]["key"]
+    lab = s.label(key, episodes[30], "no", "neither")
+    assert lab["agree_task"] is True and lab["agree_task_now"] is False and lab["agree_coop"] is False and lab["agree_coop_now"] is True
+    c = rl.summarize(rl.load_reviews("r9-test", root=str(tmp_path)))["new"]
+    assert c["changed_after_reveal"] == 1 and c["combined"]["q1"]["yes"] == 1       # the blind answer counts
 
 
 def test_newest_label_wins_and_empty_run(tmp_path, episodes):
-    label_all(tmp_path, episodes, "ashwin", {30: "real_success"}, date="2026-11-24")
-    s = label_all(tmp_path, episodes, "ashwin", {30: "fake_success"}, date="2026-11-25")
+    label_all(tmp_path, episodes, "ashwin", {30: ("yes", "both")}, date="2026-11-24")
+    s = label_all(tmp_path, episodes, "ashwin", {30: ("no", "neither")}, date="2026-11-25")
     doc = json.load(open(s.path))
     for lab in doc["labels"].values():
         lab["saved_at"] = "2099-01-01T00:00:00"
     json.dump(doc, open(s.path, "w"))
     rows = rl.load_reviews("r9-test", root=str(tmp_path))
-    assert len(rows) == 1 and rows[0]["verdict"] == "fake_success"
+    assert len(rows) == 1 and rows[0]["q1"] == "no"
     empty = rl.summarize([])
-    assert empty["labels"] == 0 and empty["combined"]["task"]["rate"] is None
+    assert empty["labels"] == 0 and empty["new"] is None and empty["old"] is None
     assert "No labels found" in rl.report("nope", empty)
 
 
@@ -286,7 +308,7 @@ def test_coop_label_is_saved_and_shown_in_the_summary(tmp_path):
     m = {**meta(), "coop_source": d["coop_source"], "results_file": "runs/x/results.json"}
     s, _ = rl.Session.open(str(tmp_path / "experiments" / "r9-test" / "reviews"), m, d["episodes"], date="2026-11-24")
     for x, e in zip(s.doc["sample"], d["episodes"]):
-        rec = s.label(x["key"], e, "real_success")
+        rec = s.label(x["key"], e, "yes", "both")
         assert rec["metric"]["coop_source"] == e["coop_source"]
     assert json.load(open(s.path))["coop_source"] == {"contact_impulse": 1, "push_share": 1}
     out = rl.report("r9-test", rl.summarize(rl.load_reviews("r9-test", root=str(tmp_path))))
@@ -421,7 +443,7 @@ def test_summary_states_the_weights_and_that_the_sample_is_weighted(tmp_path, ep
     picked = [by_i[0], by_i[30], by_i[31]]
     s, _ = rl.Session.open(str(tmp_path / "experiments" / "r9-test" / "reviews"), m, picked, date="2026-11-24")
     for x, e in zip(s.doc["sample"], picked):
-        s.label(x["key"], e, "real_success")
+        s.label(x["key"], e, "yes", "both")
     out = rl.report("r9-test", rl.summarize(rl.load_reviews("r9-test", root=str(tmp_path))))
     assert "SAMPLE IS WEIGHTED: weights success 1, failure 1, suspicious 3" in out
     assert "NOT rates over all episodes" in out and "By sampling group:" in out
