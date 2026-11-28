@@ -5,13 +5,17 @@
     scripts/rl.sh scripts/review/summarize.py --run r6-dock-payout --json
 
 Reads every experiments/**/<run>/reviews/*.json (all reviewers, all sessions; a reviewer's newest label of an episode
-wins) and prints: the number reviewed, the agreement with task success and with cooperative success (Wilson 95%
-intervals), the counts per reason, every disagreement with its start id, and, with several reviewers, the episodes
-they labeled differently. Rates use the blind label (the one given before the metric was shown).
+wins) and prints: the number reviewed, the count of each Q1 / Q2 answer, the agreement of Q1 (did the box end up in
+the target?) with the metric's task success and of Q1 + Q2 (who pushed?) with its cooperative success (Wilson 95%
+intervals), the same per sampling group, the counts per reason, every disagreement (clip, start id, answers, the
+metric's verdicts, the note) and, with several reviewers, the episodes they answered differently. Rates use the first
+(blind) answers, the ones given before the metric was shown.
 
-A label agrees with a metric when "real success" meets a metric success, or "fake success" / "real failure" meets a
-metric failure. "Unclear" labels are counted but left out of the rates. The combined rates count each episode once and
-leave out episodes on which reviewers gave different verdicts. The labels are for catching metric bugs, not ground truth.
+Q1 yes is a human task success; Q1 yes and Q2 both is a human cooperative success; Q1 no is neither. "Unclear" answers
+(Q1 unclear, or Q1 yes with Q2 unclear for the cooperative comparison) are counted but left out of the rates. The
+combined rates count each episode once and leave out episodes on which reviewers gave different answers. Labels in the
+old verdict format (real success / fake success / real failure / unclear) are summarized in a separate section. The
+labels are for catching metric bugs, not ground truth.
 """
 from __future__ import annotations
 

@@ -6,13 +6,20 @@
 # to runs/memguard.log and stops the whole job. It exists because a leaking measurement script grew to 32 GB on a
 # 16 GB machine on 2026-11-27 and 28.
 #
-#   memwatch.sh PGID PER_PROCESS_GB TOTAL_GB ROOT [EVERY_S]
-PGID="$1"; PER="$2"; TOTAL="$3"; ROOT="$4"; EVERY="${5:-5}"
+#   memwatch.sh PGID PER_PROCESS_GB TOTAL_GB ROOT [EVERY_S [MAIN_PID]]
+# With MAIN_PID (rl.sh passes its own pid, which becomes the job's main process after exec) the watchdog exits when that
+# process is gone, so a pipe such as `rl.sh ... | tail` closes as soon as the job ends. Without it, it exits when the
+# whole process group is empty.
+PGID="$1"; PER="$2"; TOTAL="$3"; ROOT="$4"; EVERY="${5:-5}"; MAINPID="${6:-}"
 # rl.sh starts this script in its OWN process group, so the job's group holds only the job.
 TICK=0
 while :; do
   sleep 1
-  kill -0 -- "-$PGID" 2>/dev/null || exit 0                     # the job is gone: stop within a second
+  if [ -n "$MAINPID" ]; then
+    kill -0 "$MAINPID" 2>/dev/null || exit 0                    # the job's main process is gone: stop within a second
+  else
+    kill -0 -- "-$PGID" 2>/dev/null || exit 0                   # no main pid given: the group is empty
+  fi
   TICK=$((TICK + 1))
   [ $((TICK % EVERY)) -eq 0 ] || continue
   OUT=$(top -l 1 -stats pid,pgrp,mem 2>/dev/null | awk -v g="$PGID" -v per="$PER" -v tot="$TOTAL" '

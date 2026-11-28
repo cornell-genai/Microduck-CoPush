@@ -243,10 +243,12 @@ scripts/make_stage_thumbs.sh
 ## Review episodes by eye
 
 A success rate can hide episodes that only look like successes in the numbers (for example one duck pushing the box in
-alone). The review tool samples evaluation episodes, replays them, and has you label each one before it shows what the
-metric said, so we can measure how often a person disagrees with the metric.
+alone). The review tool samples evaluation episodes, replays them, and has you answer two plain questions about each
+one before it shows what the metric said, so we can measure how often a person disagrees with the metric.
 
-![The review page after a label is saved](scripts/review/screenshot.png)
+![The review page: two views, push bars, timeline and the two questions](scripts/review/screenshots/success_desktop.png)
+
+More screenshots (a failure, a solo push, the phone layout, the reveal) are in `scripts/review/screenshots/`.
 
 **Start a session** (one local page, port 8765; Ctrl-C stops it):
 
@@ -292,28 +294,53 @@ scripts/rl.sh scripts/review/serve.py --run d2-steering/night5 --seed-policy l2_
 - **Other options:** `--results` (the results file), `--policy` (push-only runs), `--max-steps`, `--port` (8765),
   `--no-open`, `--out-dir` (where the label file goes; default `experiments/<run>/reviews`; use a folder under `runs/`
   for a trial) and `--render-only` (render the sampled clips, print whether every replay matched, exit).
+- **Idle modes:** with `--mode A_idle` or `B_idle` the replay forces that duck to stand still, as the heavy-box
+  evaluation did, so a solo push can be reviewed.
 - **Clips** are rendered on demand with the evaluation's own starts and seeds and cached in
-  `runs/review-cache/` (git-ignored, about 5 to 10 MB per episode). If a replay does not match the recorded episode
-  step for step, the page says so. A replay is checked on every field the results file recorded (docking, hits,
-  ending, steps, shares and impulses to the stored precision); `--render-only` prints the result per clip.
-- **Keys:** `1` to `4` verdict, `Enter` save and reveal, arrows or `N` / `P` next and previous, `Space` play or pause,
-  `,` `.` step a frame, `R` replay, `[` `]` speed (0.5x, 1x, 2x; 1x is real time). The letters on the reasons tick them.
+  `runs/review-cache/` (git-ignored, about 10 to 15 MB per 26-second episode, bumped by `RENDER_VERSION`). If a replay
+  does not match the recorded episode step for step, the page says so. A replay is checked on every field the results
+  file recorded (ending, steps, shares and impulses to the stored precision); `--render-only` prints the result per
+  clip. Recording the extra data only reads the simulator state it already reports, adds no physics step and reseeds
+  nothing, so the replays still match; the colours are render-only (see below).
+- **Deep link:** `http://127.0.0.1:8765/?idx=3&frame=120&view=top` opens clip 3 (counting from 0) paused at frame 120
+  in the top view (`view=follow`, `top` or `both`; `theme=light` or `dark`; `w=390` shows the phone layout).
+
+**What you see.** Two views of the same moment, in sync: a close view that follows the box from behind at about 45
+degrees, and a top-down view with the box, both ducks and the whole target for the whole clip. Side by side on a wide
+window, one at a time (key `V`) on a narrow one. Duck A is blue and duck B is orange (a pair that stays apart for
+colour-blind viewers, and every mark also carries the letter A or B); the letters float above the ducks in the clip. The
+box is grey with a white outline and a dark line along its long side; the target has a green outline and an arrow for
+its heading. Beside the video, a **push bar** per duck shows its contact force on the box right now (smoothed over
+0.2 s): the solid part pushes toward the target, the hatched part sideways or away, and a light says touching or not
+touching. Both bars use the same scale (a full bar is 7 N, `--force-full-n`). Under the video, a **timeline** has a
+strip per duck (darker is a harder push, blank is not touching), the box's distance to the target centre and its angle
+error with the limit as a green band, phase markers if the run has a rendezvous and a push, and a cursor you can click or
+drag. The bars and strips show the force at each moment only: nothing adds up over the episode, because the metric
+scores the episode total and a running total would let you copy it.
+
+**The two questions.** The page never asks you to know the metric's rules.
+
+1. *Did the box end up in the target?* Yes, No or Unclear. Yes means the box's center is inside the green zone, turned
+   within about 15 degrees of the target, and staying there for the last second.
+2. *Who pushed?* Both, Mostly A, Mostly B, Neither or Unclear. Both means each duck was clearly pushing or holding the
+   box for a real part of the push, not just brushing it.
+
+Reasons and a note are optional. The tool turns the answers into verdicts: Q1 yes is a human task success; Q1 yes and
+Q2 both is a human cooperative success (Q1 yes with Q2 mostly A, mostly B or neither is not; Q1 no is not either). Both
+questions must be answered before saving.
+
+- **Keys:** `1` `2` `3` for Q1 (yes, no, unclear), `Q` `W` `E` `R` `T` for Q2 (both, mostly A, mostly B, neither,
+  unclear), `Enter` save and reveal, `Space` play or pause, left and right arrows step a frame, `V` switch view, `[` `]`
+  speed (0.5x, 1x, 2x; 1x is real time), `N` / `P` next and previous clip. The keys are printed next to each option.
+- **Reveal:** after you save, the page shows the metric's task and cooperative verdicts, the push shares (contact
+  impulse and along the line to the target) and whether you agree on each question. You may change an answer after
+  that; it is saved as changed after the reveal and your first answers are kept, and the summary uses the first ones.
 - **Saving:** every label is written at once to `experiments/<run>/reviews/<reviewer>_<date>.json` (the run's existing
-  folder under `experiments/` when there is one), keyed by run, policy file sha256, start id and episode seed. Running
-  the same command again resumes an unfinished session. Commit the label files; never the clips.
-
-**What the labels mean**
-
-| label | meaning |
-|---|---|
-| real success | the box ends in the target and both ducks did the job together |
-| fake success | it may count as a success, but it is not one you would show (one duck did it alone, a lucky bump, ...) |
-| real failure | the task was not done |
-| unclear | you cannot tell from the clip; left out of the agreement rates |
-
-A label agrees with a metric when "real success" meets a metric success, or "fake success" / "real failure" meets a
-metric failure. The first label you save for an episode is the blind one; changing it after the reveal is allowed and
-marked, and the rates keep using the blind label.
+  folder under `experiments/` when there is one), keyed by run, policy file sha256, start id and episode seed. One
+  record per clip holds `run`, `policy_sha256`, `start_id`, `episode_seed`, `q1`, `q2`, `reasons`, `note`, `reviewer`,
+  `shown_at` (when the page first showed the clip), `saved_at`, `changed_after_reveal`, `first_answers` and, for
+  resuming and the summary, the sampling group and a copy of the metric's fields. Running the same command again
+  resumes an unfinished session. Commit the label files; never the clips.
 
 **Summary** (all reviewers and sessions of a run; no simulator needed):
 
@@ -321,9 +348,13 @@ marked, and the rates keep using the blind label.
 scripts/rl.sh scripts/review/summarize.py --run r6-dock-payout
 ```
 
-It prints the number reviewed, the agreement with task success and with cooperative success (95% Wilson intervals),
-the same per sampling group, the count of each reason, every disagreement with its start id, and, with several
-reviewers, the episodes they labeled differently.
+It prints the number reviewed, the count of each Q1 and Q2 answer, the agreement of Q1 with the metric's task success
+and of Q1 plus Q2 with its cooperative success (95% Wilson intervals), the same per sampling group, the count of each
+reason, every disagreement (clip, start id, your answers, the metric's verdicts, the note) and, with several reviewers,
+the episodes they answered differently. The rates use each clip's first answers. "Unclear" is neither agreement nor
+disagreement: it is left out of the rate and counted. Q1 unclear leaves out both comparisons for that clip, and Q1 yes
+with Q2 unclear leaves out the cooperative one. Label files in the old format (the verdict buttons real success, fake
+success, real failure, unclear) are still read and reported in their own section, never mixed with the questions.
 
 **The labels are for catching metric bugs, not ground truth.** One person's verdict on a short clip is an opinion, the
 sample over-represents suspicious episodes on purpose, and a session of 30 gives wide intervals. Use a disagreement as a
@@ -431,7 +462,7 @@ copush/         sim.py (two-duck MuJoCo world), duck_policy.py (per-duck ONNX ru
                 video.py, config.py; plus the Week 1 duck-sim client (sim_client.py, runner.py, ...)
 configs/        copush.yaml (scene, layouts, reward versions, PPO, video; the heavy box), copush-light-box.yaml (the old light box), overnight*.yaml (queues)
 scripts/        copush.sh / copush_sim.py (sim), rl.sh + rl/ (checks, baselines, train, overnight),
-                review/ (watch and label evaluation episodes: serve.py, review.html, summarize.py),
+                review/ (watch and label evaluation episodes: serve.py, render.py, review.html, summarize.py),
                 b0/ (B0 harness), sim.sh, check_m1.py, two_duck_demo.py (Week 1 duck-sim path)
 scenes/         copush_base.xml (floor/lights for the two-duck world), B0 and Week 1 scenes
 tests/          pytest; simulator tests skip outside microduck_rl's environment

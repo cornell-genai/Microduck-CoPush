@@ -8,10 +8,14 @@
 
 Reads the per-episode results an evaluation wrote (rendezvous_eval.py results.json for full-pipeline runs,
 compare_policies.py comparison.json for push-only runs), samples episodes evenly from three groups (successes,
-failures, suspicious successes), replays each one with the evaluation's start and seed to a GIF (cached under
-runs/review-cache/, git-ignored) and serves one page (review.html) where the reviewer labels the episode BEFORE the
+failures, suspicious successes), replays each one with the evaluation's start and seed and renders it to frames in two
+views (a close view following the box and a top-down view; duck A blue, duck B orange, labelled A and B) plus the
+per-frame data the page draws as push bars and a timeline (cached under runs/review-cache/, git-ignored). It serves one
+page (review.html) where the reviewer answers two questions (did the box end up in the target? who pushed?) BEFORE the
 metric's verdict is shown. Labels go to experiments/<run>/reviews/<reviewer>_<date>.json after every label; starting
 the same session again resumes it. scripts/review/summarize.py reports the agreement with the metric.
+
+Deep link: http://127.0.0.1:8765/?idx=3&frame=120&view=top  (clip number from 0, frame, view = follow or top)
 
 --run            the run's name: the folder under runs/ (also runs/*-<run>) or experiments/ that holds its results
 --seed-policy    which policy of the run: s1, s2 (rendezvous seeds) or the policy's name in comparison.json (l2_s2)
@@ -33,6 +37,7 @@ the same session again resumes it. scripts/review/summarize.py reports the agree
                  config carries the box mass, step limit (used when --max-steps is not given) and reward version
 --seed-by        'id': episode seed = first seed + start id, for start sets whose ids are not 0, 1, 2 ...
 --out-dir        where the label file goes (default experiments/<run>/reviews)
+--force-full-n   the force in newtons that fills a push bar (7; the same scale for both ducks and all clips)
 --render-only    render the sampled clips, print whether each replay matched, and exit
 --port, --no-open      the local port (8765); do not open the browser
 """
@@ -42,7 +47,6 @@ import argparse
 import json
 import multiprocessing as mp
 import os
-import subprocess
 import sys
 import threading
 import traceback
@@ -56,10 +60,9 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "scripts", "rl"), HERE]
 
 import reviewlib as rl  # noqa: E402
 
-FPS = 10                      # GIF frames per second of simulated time: 1x in the page is real time
-SIZE = (480, 270)
+FPS = 10                      # clip frames per second of simulated time: 1x in the page is real time
 CACHE = "runs/review-cache"   # under the git-ignored runs/
-RENDER_VERSION = 2            # bump when the rendering or the replay check changes, so cached GIFs are redone
+RENDER_VERSION = 4            # bump when the rendering, the recorded data or the replay check changes, so cached clips are redone
 
 
 # ── rendering (in one worker process that keeps the env and the policies loaded) ─────────────────────────────
@@ -150,7 +153,13 @@ def _setup_push(spec: dict):
         try:
             obs, _ = env.reset(seed=seed, options={"box": starts[j]})
             while True:
-                obs, _, te, tr, info = env.step(act(obs))
+                action = act(obs)
+                mode = spec.get("mode")
+                if mode == "A_idle":                         # as the heavy-box evaluation forces it: that duck stands still
+                    action[0], action[1] = -1.0, 0.0
+                elif mode == "B_idle":
+                    action[2], action[3] = -1.0, 0.0
+                obs, _, te, tr, info = env.step(action)
                 if te or tr:
                     break
         finally:
@@ -167,38 +176,31 @@ def _setup_push(spec: dict):
     return env, run
 
 
-def _record(env, run, job: dict) -> dict:
-    """One episode -> <base>.gif, <base>.frames/NNN.jpg and <base>.json. The overlay shows the time and the phase
-    only: nothing that tells the metric's verdict."""
-    from PIL import Image, ImageSequence
+def _record(env, run, job: dict, renderer) -> dict:
+    """One episode -> <base>.frames/<view>/NNNN.jpg, <base>.data.json (per-frame data) and <base>.json (replay check).
+
+    The replay runs first. During it the hook only reads the simulator state it is handed and copies qpos every clip
+    frame (nothing is written to the env); the frames are drawn afterwards from a separate MjData. Only one clip's
+    qpos arrays are in memory (about 60 floats per frame)."""
+    import shutil
+    import reviewlib
     from copush.sim import CONTROL_DT
-    from copush.video import VideoRecorder
     base = job["base"]
     os.makedirs(os.path.dirname(base), exist_ok=True)
-    mp4 = base + ".tmp.mp4"
-    rec = VideoRecorder(env.sim.m, mp4, fps=FPS, width=SIZE[0], height=SIZE[1])
-    every = max(1, round(1 / (FPS * CONTROL_DT)))
-    count, phase = [0], [""]
+    rec = reviewlib.ClipRecorder(FPS, CONTROL_DT, float(env.rcfg["success_yaw_deg"]))
+    qs, phase = [], [""]
 
     def hook(st, _):
-        if count[0] % every == 0:
-            rec.frame(env.sim.d, st, [f"t {count[0] * CONTROL_DT:5.1f} s   {phase[0]}"])
-        count[0] += 1
-    try:
-        info = run(job, hook, phase)
-    finally:
-        rec.close()
-    # the palette GIF recipe of scripts/rl/side_by_side_policies.py, one clip, every frame kept
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-filter_complex",
-                    f"fps={FPS},split[x][y];[x]palettegen=max_colors=48:stats_mode=diff[pl];"
-                    "[y][pl]paletteuse=dither=none:diff_mode=rectangle", "-loop", "0", base + ".gif"], check=True)
-    os.remove(mp4)
+        if rec.step(st, phase[0]):
+            qs.append(env.sim.d.qpos.copy())
+    info = run(job, hook, phase)
+    data = rec.data()
     fdir = base + ".frames"
-    os.makedirs(fdir, exist_ok=True)
-    n = 0
-    with Image.open(base + ".gif") as im:
-        for n, fr in enumerate(ImageSequence.Iterator(im), 1):
-            fr.convert("RGB").save(os.path.join(fdir, f"{n - 1:04d}.jpg"), quality=82)
+    shutil.rmtree(fdir, ignore_errors=True)
+    n = renderer.render(qs, data, fdir)
+    del qs
+    with open(base + ".data.json", "w") as f:
+        json.dump(data, f, separators=(",", ":"))
     meta = {"frames": n, "fps": FPS, "version": RENDER_VERSION, **info}
     with open(base + ".json", "w") as f:
         json.dump(meta, f)
@@ -207,10 +209,13 @@ def _record(env, run, job: dict) -> dict:
 
 def render_worker(conn, spec: dict) -> None:
     os.chdir(ROOT)
+    renderer = None
     try:
         import torch
         torch.set_num_threads(2)
         env, run = (_setup_rendezvous if spec["format"] == "rendezvous" else _setup_push)(spec)
+        import render
+        renderer = render.ClipRenderer(env.sim.m)               # one env and one renderer for every clip of this process
         fatal = None
     except Exception as e:                                   # answer every job with why nothing can be rendered
         fatal = f"{type(e).__name__}: {e}"
@@ -223,7 +228,7 @@ def render_worker(conn, spec: dict) -> None:
             conn.send((job["idx"], None, fatal))
             continue
         try:
-            conn.send((job["idx"], _record(env, run, job), None))
+            conn.send((job["idx"], _record(env, run, job, renderer), None))
         except Exception as e:
             traceback.print_exc()
             conn.send((job["idx"], None, f"{type(e).__name__}: {e}"))
@@ -234,8 +239,9 @@ def cached(base: str):
         meta = json.load(open(base + ".json"))
     except (OSError, ValueError):
         return None
-    ok = meta.get("version") == RENDER_VERSION and os.path.exists(base + ".gif") and \
-        os.path.exists(os.path.join(base + ".frames", f"{meta['frames'] - 1:04d}.jpg"))
+    last = f"{meta['frames'] - 1:04d}.jpg"
+    ok = (meta.get("version") == RENDER_VERSION and os.path.exists(base + ".data.json")
+          and all(os.path.exists(os.path.join(base + ".frames", v, last)) for v in ("follow", "top")))
     return meta if ok else None
 
 
@@ -257,6 +263,7 @@ class Review:
         if data["format"] == "push" and not (data["set"] and data["config"]):
             raise SystemExit("this results file does not name its start set and env config: pass --test-set and --config")
         self.coop_min = data["coop_min"]
+        self.force_full_n = float(a.force_full_n)
         self.data, self.run = data, a.run
         doc = json.load(open(results))
         if data["format"] == "rendezvous":
@@ -303,7 +310,7 @@ class Review:
         self.spec = {"format": data["format"], "set": data["set"], "config": data["config"], "policy": data["policy"],
                      "policy_file": data["policy_file"], "policy_spec": pspec, "push": data.get("push_policy_file"),
                      "no_push": bool(doc.get("no_push")), "episode_steps": doc.get("episode_steps"),
-                     "max_steps": a.max_steps, "seed_by": a.seed_by}
+                     "max_steps": a.max_steps, "seed_by": a.seed_by, "mode": (data["selected"] or {}).get("mode")}
         self.lock = threading.Condition()
         self.want = None                 # the episode the page is waiting for: rendered first
 
@@ -357,11 +364,20 @@ class Review:
         except OSError:
             pass
 
-    # what the page may see
+    # what the page may see. Before a clip has a label nothing here says what the metric decided: no verdict, share,
+    # group, weights or total. reveal() is only sent once the clip is labeled.
     def reveal(self, it: dict) -> dict:
         e = it["episode"]
+        raw = e.get("raw") or {}
+        ci = raw.get("contact_impulse")
+        if isinstance(ci, (list, tuple)) and len(ci) == 2:
+            ci = {"duck_a": ci[0], "duck_b": ci[1]}
+        contact_a = (rl.cooperation.share_a(ci["duck_a"], ci["duck_b"])
+                     if isinstance(ci, dict) and ci.get("duck_a") is not None and ci.get("duck_b") is not None
+                     else raw.get("contact_share_a"))
         return {"start_id": e["start_id"], "episode_seed": e["episode_seed"], "group": rl.group_of(e),
-                "suspicious_because": rl.suspicious_reasons(e), **{f: e.get(f) for f in rl.METRIC_FIELDS}}
+                "suspicious_because": rl.suspicious_reasons(e), "contact_share_a": contact_a,
+                "coop_min": self.coop_min, **{f: e.get(f) for f in rl.METRIC_FIELDS}}
 
     def public(self, it: dict, full: bool = True) -> dict:
         lab = self.session.doc["labels"].get(it["key"])
@@ -376,16 +392,30 @@ class Review:
             out.update(label=lab, reveal=self.reveal(it))
         return out
 
+    def clip_data(self, it: dict):
+        """The per-frame data of a rendered clip: poses, live forces, distances. No metric, no totals."""
+        if it["state"] != "ready":
+            return None
+        with open(it["base"] + ".data.json") as f:
+            return {**json.load(f), "scale_n": self.force_full_n}
+
     def info(self) -> dict:
         d = self.session.doc
         return {"run": d["run"], "policy": d["policy"], "reviewer": d["reviewer"], "resumed": self.resumed,
                 "file": os.path.relpath(self.session.path, ROOT), "format": self.data["format"],
-                "verdicts": rl.VERDICTS, "reasons": rl.REASONS, "items": [self.public(it, False) for it in self.items]}
+                "q1": rl.Q1_ANSWERS, "q2": rl.Q2_ANSWERS, "reasons": rl.REASONS,
+                "items": [self.public(it, False) for it in self.items]}
+
+    def mark_shown(self, body: dict) -> dict:
+        it = self.items[int(body["idx"])]
+        with self.lock:
+            self.session.mark_shown(it["key"])
+        return {"ok": True}
 
     def save_label(self, body: dict) -> dict:
         it = self.items[int(body["idx"])]
         with self.lock:
-            self.session.label(it["key"], it["episode"], body["verdict"], body.get("reasons") or [], body.get("note") or "")
+            self.session.label(it["key"], it["episode"], body["q1"], body["q2"], body.get("reasons") or [], body.get("note") or "")
         return self.public(it)
 
 
@@ -429,22 +459,26 @@ class Handler(BaseHTTPRequestHandler):
                 with r.lock:
                     r.want = it["idx"]
                 return self._json(r.public(it))
-            if parts[0] == "frame" and len(parts) == 3:
+            if u.path == "/api/clip":
+                data = r.clip_data(self._item(q["idx"][0]))
+                if data is None:
+                    return self._json({"error": "this clip is not rendered yet"}, 404)
+                return self._json(data)
+            if parts[0] == "frame" and len(parts) == 4 and parts[2] in ("follow", "top"):
                 it = self._item(parts[1])
-                p = os.path.join(it["base"] + ".frames", f"{int(parts[2].split('.')[0]):04d}.jpg")
+                p = os.path.join(it["base"] + ".frames", parts[2], f"{int(parts[3].split('.')[0]):04d}.jpg")
                 return self._send(200, open(p, "rb").read(), "image/jpeg", cache=True)
-            if parts[0] == "gif" and len(parts) == 2:
-                return self._send(200, open(self._item(parts[1])["base"] + ".gif", "rb").read(), "image/gif")
         except (KeyError, ValueError, IndexError, OSError) as e:
             return self._json({"error": f"{type(e).__name__}: {e}"}, 404)
         self._json({"error": "not found"}, 404)
 
     def do_POST(self):
-        if urlparse(self.path).path != "/api/label":
+        path = urlparse(self.path).path
+        if path not in ("/api/label", "/api/shown"):
             return self._json({"error": "not found"}, 404)
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
-            self._json(self.review.save_label(body))
+            self._json(self.review.save_label(body) if path == "/api/label" else self.review.mark_shown(body))
         except (KeyError, ValueError, IndexError, StopIteration) as e:
             self._json({"error": f"{type(e).__name__}: {e}"}, 400)
 
@@ -481,6 +515,8 @@ def main() -> int:
     ap.add_argument("--seed-by", choices=("index", "id"), default="index",
                     help="episode seed = first seed + the start's position (default) or + the start id (sets whose ids "
                          "are not 0, 1, 2 ...)")
+    ap.add_argument("--force-full-n", type=float, default=7.0,
+                    help="the force (N) that fills a push bar; the same for both ducks, every frame and every clip (7)")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-open", action="store_true")
     a = ap.parse_args()

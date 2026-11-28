@@ -33,6 +33,22 @@ def wilson(k: int, n: int):
     return c - h, c + h
 
 
+def split_force(force, toward) -> tuple:
+    """A contact force on the box split along and across the box-to-target line -> (along, across), both in N.
+
+    `force` is the force vector (x, y, z) and `toward` the direction from the box to the target (it need not be a unit
+    vector; its z part is ignored). along is signed: positive pushes the box toward the target, negative away from it.
+    across is the size of the rest (sideways and vertical), never negative. along**2 + across**2 = |force|**2.
+    Used by the episode review tool to show what each duck's push does; it takes no part in any metric.
+    """
+    ux, uy = float(toward[0]), float(toward[1])
+    n = math.hypot(ux, uy)
+    ux, uy = (ux / n, uy / n) if n > 1e-12 else (0.0, 0.0)
+    fx, fy, fz = (float(force[0]), float(force[1]), float(force[2]) if len(force) > 2 else 0.0)
+    along = fx * ux + fy * uy
+    return along, math.sqrt(math.hypot(fx - along * ux, fy - along * uy) ** 2 + fz * fz)
+
+
 def share_a(a: float, b: float) -> Optional[float]:
     """Duck A's share of a + b; None when neither duck did anything (no share to speak of)."""
     tot = a + b

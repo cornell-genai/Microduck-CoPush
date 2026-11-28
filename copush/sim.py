@@ -36,6 +36,7 @@ import mujoco
 import numpy as np
 
 from copush.config import policy_path
+from copush.cooperation import split_force
 from copush.duck_policy import DuckPolicy, load_sessions
 from copush.metrics import orientation_error, position_error
 from copush.upstream import ROOT, b0lib
@@ -202,6 +203,8 @@ class CoPushSim:
         self.contact_total = {k: {} for k in DUCKS}       # impulse by part, since reset
         self.push_step = {k: 0.0 for k in DUCKS}          # N toward the target, last control step
         self.force_step = {k: 0.0 for k in DUCKS}         # N contact force magnitude, last control step
+        self.along_step = {k: 0.0 for k in DUCKS}         # N along box->target (signed), last control step (review tool)
+        self.across_step = {k: 0.0 for k in DUCKS}        # N across it (size of the rest), last control step (review tool)
         self.events.append((0.0, "reset", "scene reset"))
         return self.get_state()
 
@@ -257,6 +260,8 @@ class CoPushSim:
         step_imp = {k: {} for k in DUCKS}
         push = {k: 0.0 for k in DUCKS}
         fmag = {k: 0.0 for k in DUCKS}
+        falong = {k: 0.0 for k in DUCKS}
+        facross = {k: 0.0 for k in DUCKS}
         qb, _ = self._box
         tg = self.cfg["target"]
         u = np.array([tg["x"] - d.qpos[qb], tg["y"] - d.qpos[qb + 1], 0.0])
@@ -285,9 +290,14 @@ class CoPushSim:
                 # clipped per substep, then averaged over the substeps
                 push[duck] += max(0.0, float(fvec[duck] @ u)) / DECIMATION
                 fmag[duck] += float(np.linalg.norm(fvec[duck])) / DECIMATION
+                # the same force split along and across the line, only read for the review tool's push bars
+                al, ac = split_force(fvec[duck], u)
+                falong[duck] += al / DECIMATION
+                facross[duck] += ac / DECIMATION
         self.t = round(self.t + CONTROL_DT, 10)
         for duck in DUCKS:
             self.push_step[duck], self.force_step[duck] = push[duck], fmag[duck]
+            self.along_step[duck], self.across_step[duck] = falong[duck], facross[duck]
             self.contact_step[duck] = step_imp[duck]
             tot = self.contact_total[duck]
             for grp, v in step_imp[duck].items():
@@ -317,7 +327,8 @@ class CoPushSim:
             duck's own `down` is the same test right now (it can go back to False)
         box also has yaw_rate (rad/s) and tilt_deg; contact[duck] also has push_force (N, the duck's
             contact force on the box along box->target, negatives clipped to 0 per physics substep,
-            averaged over the control step) and force (mean |contact force| on the box, N)
+            averaged over the control step) and force (mean |contact force| on the box, N); force_along (signed)
+            and force_across split that force along and across box->target (copush.cooperation.split_force)
         """
         d = self.d
         st: dict = {"t": self.t}
@@ -361,6 +372,8 @@ class CoPushSim:
                    "in_contact": bool(self.contact_step[duck]),
                    "push_force": self.push_step[duck],
                    "force": self.force_step[duck],
+                   "force_along": self.along_step[duck],
+                   "force_across": self.across_step[duck],
                    "total": sum(self.contact_total[duck].values(), 0.0),
                    "total_by_part": dict(self.contact_total[duck])}
             for duck in DUCKS}
