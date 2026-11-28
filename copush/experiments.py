@@ -15,6 +15,7 @@ with options={"box": pose}; episode i uses seed heldout_seeds[0] + i (only `rand
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import os
@@ -44,8 +45,8 @@ def load_stage(path: str):
 
 
 def copy_box_task(cfg: dict, src: dict) -> dict:
-    """cfg with the box task of src (another resolved config) copied in: the box mass, the episode step limit, the mass
-    randomization range and the reward version (with its definition). Used to evaluate an existing set's env config,
+    """cfg with the box task of src (another resolved config) copied in: the box mass, the episode step limit (and the
+    step limit by mass table), the mass randomization range and the reward version (with its definition, and the total time penalty). Used to evaluate an existing set's env config,
     or the rendezvous pipeline, on a stage's box (for example the heavy box of experiments/d2-heavybox/)."""
     v = src["reward"]["version"]
     cfg["box"]["mass"] = src["box"]["mass"]
@@ -53,6 +54,9 @@ def copy_box_task(cfg: dict, src: dict) -> dict:
     cfg["env"]["random"]["box_mass"] = list(src["env"]["random"]["box_mass"])
     cfg["reward"]["version"] = v
     cfg["reward_versions"][v] = dict(src["reward_versions"][v])
+    # per-episode box task (h2): the step limit table and the fixed total time penalty; None (the default) in every older config
+    cfg["env"]["max_steps_by_mass"] = copy.deepcopy(src["env"].get("max_steps_by_mass"))
+    cfg["reward"]["time_penalty_total"] = src["reward"].get("time_penalty_total")
     return cfg
 
 

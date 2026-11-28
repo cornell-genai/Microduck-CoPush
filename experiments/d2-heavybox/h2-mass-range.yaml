@@ -1,0 +1,75 @@
+# D2 heavy box, h2: the push policy learns to adapt to a box mass drawn per episode.
+#
+# Identical to h1 (experiments/d2-heavybox/h1-heavy-finetune.yaml: L2 duck start noise, stage 1 box range, stand-still action,
+# decentral D2 with partner info, the warm start's PPO settings, 2M duck steps, a checkpoint every 200k, all kept) except the box
+# task, which is the ONE change (settings that belong together):
+#   box.mass_range [0.50, 0.70]   the box mass is drawn uniformly at every reset (CoPushEnv.reset). Untouched by the box pose.
+#   env.max_steps_by_mass         the episode's step limit scales with its mass: ceil of the linear interpolation through
+#                                 (0.50, 101) (0.55, 109) (0.60, 126) (0.65, 156) (0.70, 173), clamped outside. These are the
+#                                 steps at which the mean two-duck open-loop displacement reaches 1.04 m (1.3 x the 0.797 m 90th
+#                                 percentile centre distance), rounded up (results/speeds_perturbed.json, N2.mean_reach_1.04).
+#   reward v1.1-tmass             v1.1-t130's other terms; the time penalty is 3 / (this episode's limit) per step
+#                                 (reward.time_penalty_total: 3.0), so a full-length episode costs 3 at every mass. The time_penalty
+#                                 in the version is only the value before the first reset.
+# The policy sees neither the mass nor the steps left (the observation is unchanged).
+# Every seed warm-starts from the SAME policy (h1 seed 2's pick) and differs only in ppo.seed.
+#
+#   scripts/rl.sh scripts/rl/run_h2_mass_range.py          # the whole run
+name: d2-heavybox-h2-mass-range
+change: "box mass drawn per episode in [0.50, 0.70] kg, push step limit scaled with the mass, time penalty 3 / limit; warm start from h1 seed 2"
+base: configs/copush.yaml
+reference: configs/overnight.yaml
+warm_start: runs/d2-heavybox-h1/s2/best.zip              # sha256 73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c
+out: runs/d2-heavybox-h2/s1                               # the run script passes --out per seed
+results: experiments/d2-heavybox/h2-mass-range/results
+test_set: experiments/test_sets/stage1_massrange_L2_200.json
+check_set: experiments/test_sets/stage1_massrange_checks.json    # the run script evaluates on it (not stage.py; see widen)
+
+overrides:
+  box: {mass: 0.60, mass_range: [0.50, 0.70]}                      # THE change (with the three settings below)
+  reward:
+    version: v1.1-tmass
+    time_penalty_total: 3.0
+  reward_versions:
+    v1.1-tmass: {fall_min_down_s: 0.2, w_yaw: 1.0, box_fail_penalty: 10.0, time_penalty: 0.023077}   # v1.1-t130's terms
+  controller: {mode: decentral, include_partner: true}
+  rl: {eval_every: 20000}
+  env:
+    max_steps: 130                                                 # only used when no table applies (never, in this run)
+    max_steps_by_mass: [[0.50, 101], [0.55, 109], [0.60, 126], [0.65, 156], [0.70, 173]]
+    random: {box_mass: [0.40, 1.00]}                               # inactive (env.randomize is off)
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, as h1
+    stand_still: {enabled: true, vx_threshold: 0.02}               # as h1
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as h1
+
+steps: 2000000                            # duck entries = 1M simulator steps, as h1
+checkpoint_every: 200000
+keep_checkpoints: true                    # every checkpoint is kept and evaluated on the check set by the run script
+max_videos: 12
+
+widen:                                    # no widening and no in-training check evals (the run script does them, in parallel)
+  levels: [1.0]
+  threshold: 0.70
+  eval_every: 1000000000
+  episodes: 50
+  seed0: 10050
+
+early_stop: {success: 0.80, evals: 0}     # stage.py never stops early; the run script stops a seed with 0 check-set successes at 400k
+
+# What the run script (scripts/rl/run_h2_mass_range.py) reads:
+h2:
+  seeds: [1, 2, 3]
+  early_stop_at: 400000                   # 0 task successes on the check set here -> the seed stops
+  mass_range: [0.50, 0.70]
+  mass_thirds: [0.50, 0.5667, 0.6333, 0.70]     # light, middle, heavy
+  h1_best: runs/d2-heavybox-h1/s2/best.zip
+  h1_best_sha256: 73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c
+  solo_reach_m_at_lightest: 0.434         # 0.0043 m/step x 101 steps (speeds_perturbed.json, N=20 mean 50-step speed of the faster duck at 0.50 kg)
+  sets:                                   # new set files: the starts of the base set, each with a mass and its limit
+    check:  {file: experiments/test_sets/stage1_massrange_checks.json,     base: experiments/test_sets/stage1_heavy_checks.json,    rng_seed: 20261201}
+    clean:  {file: experiments/test_sets/stage1_massrange_clean_200.json,  base: experiments/test_sets/stage1_heavy_clean_200.json, rng_seed: 20261202}
+    L2:     {file: experiments/test_sets/stage1_massrange_L2_200.json,     base: experiments/test_sets/stage1_heavy_L2_200.json,    rng_seed: 20261202}   # same masses as clean (same box poses)
+  pipeline: {rng_seed: 20261203, mass_range: [0.50, 0.70], rendezvous: runs/d2-rendezvous-r6-dock-payout/s1/model.zip,
+             set: experiments/test_sets/rendezvous_large.json}

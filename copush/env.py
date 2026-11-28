@@ -67,6 +67,7 @@ from gymnasium import spaces
 from copush import cooperation
 from copush.chirp import ChirpSensor
 from copush.config import effective_reward, load_config
+from copush.massrange import check_points, limit_for_mass
 from copush.rewards import TERMS, RewardMonitor, StepSummary, TaskReward, balance
 from copush.sim import BOX_HALF, CONTROL_DT, DUCKS, CoPushSim
 from copush.state import wrap_angle
@@ -140,6 +141,15 @@ class CoPushEnv(gym.Env):
             raise ValueError(f"start_mode must be in_contact or approach, got {self.start_mode!r}")
         self.rcfg = effective_reward(self.cfg)
         self.task = TaskReward(self.rcfg)
+        # per-episode box task (off by default): env.max_steps_by_mass = [[mass, steps], ...] makes the episode's step limit a
+        # function of its box mass; reward.time_penalty_total makes the per-step time penalty total / that episode's limit
+        pts = self.ecfg.get("max_steps_by_mass")
+        self.limit_points = None if pts is None else check_points(pts)
+        tpt = self.rcfg.get("time_penalty_total")
+        self.time_penalty_total = None if tpt is None else float(tpt)
+        if self.time_penalty_total is not None and self.time_penalty_total <= 0:
+            raise ValueError(f"reward.time_penalty_total must be positive, got {tpt!r}")
+        self.max_steps = int(self.ecfg["max_steps"])         # this episode's step limit (set at every reset)
         self.sim = CoPushSim(self.cfg)                       # shares self.cfg (randomize edits its box)
         self.box0 = dict(self.cfg["box"])
         sn = self.cfg.get("start_noise") or {}
@@ -263,7 +273,8 @@ class CoPushEnv(gym.Env):
         super().reset(seed=seed)
         box = self.cfg["box"]
         bs = self.ecfg["box_start"]
-        pose = (options or {}).get("box")
+        opts = options or {}
+        pose = opts.get("box")
         if pose is not None:                              # an explicit start (test sets)
             box.update({k: float(pose[k]) for k in ("x", "y", "yaw")})
             self.sim.set_box_mass(self.box0["mass"])
@@ -287,8 +298,11 @@ class CoPushEnv(gym.Env):
         else:
             box.update({k: self.box0[k] for k in ("x", "y", "yaw")})
             self.sim.set_box_mass(self.box0["mass"])
-        if self.mass_range:                               # a different box mass every episode (seeded by reset)
+        if opts.get("mass") is not None:                  # an explicit mass wins over the config's and over the draw
+            self.sim.set_box_mass(float(opts["mass"]))
+        elif self.mass_range:                             # a different box mass every episode (seeded by reset)
             self.sim.set_box_mass(float(self.np_random.uniform(*self.mass_range)))
+        self._set_episode_limit(opts.get("max_steps"))
         if self.start_mode == "in_contact":
             for attempt in range(self.max_resamples + 1):          # start noise: redraw starts that fail the check
                 noise = self._draw_start_noise() if self.start_noise_on else None
@@ -308,6 +322,18 @@ class CoPushEnv(gym.Env):
             st = self.sim.reset()
         return self._begin_episode(st, f"episode {self.episode + 1} box=({box['x']:.3f},{box['y']:.3f},"
                                        f"{box['yaw']:.1f}deg,{box['mass']:.3f}kg) seed={seed}")
+
+    def _set_episode_limit(self, explicit=None) -> None:
+        """This episode's step limit (an explicit options["max_steps"], else the table at the box mass now, else
+        env.max_steps) and, with reward.time_penalty_total, its per-step time penalty (total / limit)."""
+        if explicit is not None:
+            self.max_steps = int(explicit)
+        elif self.limit_points is not None:
+            self.max_steps = limit_for_mass(self.limit_points, self.cfg["box"]["mass"])
+        else:
+            self.max_steps = int(self.ecfg["max_steps"])
+        if self.time_penalty_total is not None:
+            self.task.c["time_penalty"] = self.time_penalty_total / self.max_steps
 
     def begin_push_phase(self, settle: bool = True):
         """Start a push episode from where the ducks stand now (after a rendezvous phase, copush.rendezvous): stand
@@ -453,7 +479,7 @@ class CoPushEnv(gym.Env):
         flags += self.monitor.update(st, reward=reward)[1]
         self.steps += 1
         self.ret += reward
-        truncated = not terminated and self.steps >= self.ecfg["max_steps"]
+        truncated = not terminated and self.steps >= self.max_steps
         if truncated:
             reason = "timeout"
         self.state = st
@@ -487,6 +513,7 @@ class CoPushEnv(gym.Env):
                 "return": self.ret, "terms": dict(s["terms"]), "reason": reason, "steps": self.steps,
                 "fell": dict(self.fell), "stood_up": dict(s["stood_up"]),
                 "reward_version": self.rcfg["version"], "layout": self.ecfg["layout"],
+                "mass": float(self.cfg["box"]["mass"]), "max_steps": self.max_steps, "time_penalty": self.task.c["time_penalty"],
                 "push_share": {d: (s["push"][d] / tot_push if tot_push > 0 else float("nan")) for d in DUCKS},
                 # cooperation (copush.cooperation): impulses in N s over the episode; contact = force magnitude on the
                 # box, push = its part toward the target. cooperative: success and each duck's contact share >= threshold

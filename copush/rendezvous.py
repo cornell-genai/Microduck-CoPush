@@ -231,12 +231,13 @@ class Rendezvous:
         self.episode = 0
         self.frame_hook = None          # callable(state, steps) after every control step (videos)
 
-    def reset(self, start: dict, seed: Optional[int] = None) -> dict:
+    def reset(self, start: dict, seed: Optional[int] = None, extra: Optional[dict] = None) -> dict:
+        """extra: more reset options for the env, e.g. {"mass": kg, "max_steps": n} (h2: a box mass and push limit per start)."""
         env = self.env
         for d in DUCKS:
             env.cfg[d].update({"x": float(start[d]["x"]), "y": float(start[d]["y"]), "yaw": float(start[d]["yaw"]),
                                "policy": "velstand"})
-        env.reset(seed=seed, options={"box": start["box"]})
+        env.reset(seed=seed, options={"box": start["box"], **(extra or {})})
         st = self.sim.step({"A": (0, 0, 0), "B": (0, 0, 0)}, duration=env.ecfg["settle_s"])
         st = self.sim.mark_start()
         env.state = st
