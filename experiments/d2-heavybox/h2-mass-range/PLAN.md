@@ -27,7 +27,7 @@ Open-loop pushes (both pushing ducks get a constant full-speed forward command, 
 
 - **Which one-duck speed.** An unsteered single duck soon turns the box and stalls, so its average over 130 steps is much lower (about 0.002 m/step at every mass). That is not what a trained duck does: in h1, single ducks that succeeded at 0.60 kg moved the box at about 0.004 m/step. So the one-duck speed used here is the first 50 steps, before the stall. It is the cautious choice for the "one duck must not manage alone" rule.
 - **The warning was right.** One duck on the 0.50 kg box (0.0043 m/step, 0.021 m/s) is not far below two ducks on the 0.75 kg box (0.0054 m/step, 0.027 m/s), and above two ducks at 0.80 kg. No single step limit can stop a solo push at the light end and still let two ducks finish at the heavy end.
-- The two-duck spread between runs is large (at 0.60 kg the box has moved 0.83 ± 0.31 m after 130 steps), so these are averages, not guarantees.
+- The two-duck spread between runs is large (at 0.60 kg the box has moved 1.08 ± 0.41 m after 130 steps (correction 2026-11-28: an earlier version of this line gave the 100-step figure, 0.83 ± 0.31 m)), so these are averages, not guarantees.
 
 ## The two rules, and the distances they use
 
