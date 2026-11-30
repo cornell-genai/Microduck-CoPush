@@ -307,6 +307,26 @@ def cmd_report(a) -> int:
     for name in ["all"] + list(PICKS) + sets:
         if name in res["pooled"]:
             L.append(row(f"{'ALL' if name == 'all' else ('seed ' + name[1] if name in PICKS else name)} (pooled)", res["pooled"][name]))
+    g = read_json(os.path.join(OUT, "geometry.json"))
+    if g:
+        t0, t15 = g["table"]["turned_0_deg"], g["table"]["turned_15_deg"]
+        L += ["", "## Geometry (box 28 x 10 cm, target 40 x 20 cm)", "",
+              "The target's long side (40 cm) is along world y and its short side (20 cm) along world x; the box starts with its long axis near world y. "
+              "On every start of every set a straight push toward the target centre crosses a SHORT (20 cm) edge first, so the zone's depth, 20 cm, is "
+              "the dimension along the push, and the box is 10 cm deep along it when it is square to the zone. The push direction is 12 to 41 degrees "
+              "off the depth axis (median about 26).", "",
+              "How far inside the zone edge the box centre must be (cm, entering across the depth, centred along the length) for a share of the box to be inside:", "",
+              "| share of the box inside | 50% | 60% | 70% | 80% | 90% | 100% |", "|---|---|---|---|---|---|---|"]
+        for name, t in (("square to the zone", t0), ("turned 15 degrees", t15)):
+            L.append(f"| {name} | " + " | ".join(f"{t['inside_edge_cm'][f'{x}%']['centre_inside_edge_cm']:.1f}" for x in (50, 60, 70, 80, 90, 100)) + " |")
+        L += ["", "Region of centre positions that give at least 80% inside (the 'centre window'; the centre rule accepts the whole 800 cm2 zone):", "",
+              "| box | depth, centre within (cm of the zone centre) | length, centre within (cm) | area (cm2) | share of the zone |", "|---|---|---|---|---|"]
+        for name, t in (("square to the zone", t0), ("turned 15 degrees", t15)):
+            w = t["centre_window_ge_80"]
+            L.append(f"| {name} | +-{w['half_depth_cm']:.1f} | +-{w['half_length_cm']:.1f} | {w['area_cm2']:.0f} | {100 * w['share_of_zone_area']:.0f}% |")
+        lo = g["lowest_overlap_with_centre_inside"]
+        L += ["", f"The lowest overlap a box with its centre just inside can have: {100 * lo['turned_0_deg']:.0f}% square to the zone (a corner), "
+                  f"{100 * lo['turned_15_deg']:.0f}% turned 15 degrees."]
     open(rp(os.path.join(OUT, "h1_overlap.md")), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
     return 0
