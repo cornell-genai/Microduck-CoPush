@@ -301,8 +301,11 @@ def record(config, policy, key, k, mode, label, base) -> dict:
     _init(config)
     _episode((policy, key, mode, k))                                    # builds the env and the policy; the episode is then replayed
     env = _W["env"][key]
-    rec = VideoRecorder(env.sim.m, base + ".mp4", fps=25, width=480, height=270)
-    every, count = max(1, round(2 / (25 * CONTROL_DT))), [0]
+    q = env.sim.m.vis                                                   # a lean offscreen renderer: the default 4096 shadow map and 1280x720
+    q.quality.shadowsize, q.quality.offsamples, q.global_.offwidth, q.global_.offheight = 512, 0, 480, 272   # buffer cost about 0.7 GB
+    # the gif plays at 5 frames per second at 2x speed, so one frame per 0.4 s of simulation (what h1's clips kept of 25 fps)
+    rec = VideoRecorder(env.sim.m, base + ".mp4", fps=5, width=480, height=270)
+    every, count = max(1, round(0.4 / CONTROL_DT)), [0]
     mass = float(env.sim.m.body_mass[env.sim.box_body])
 
     def hook(st, _):
