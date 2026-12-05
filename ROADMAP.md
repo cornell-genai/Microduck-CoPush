@@ -28,7 +28,9 @@ walk to the box and push it into the target together.
 - **Status:** the long-turn blind spot is fixed on the Stage 1 range. With a real stand-still action,
   two central-policy seeds win 96% and 98% overall and 92% and 97% on the long-turn side, against
   66% and 68% overall and 21% and 18% long-turn for matched continued-training controls (200
-  held-out starts). Both learned policies pivot on all 66 long-turn starts. Results:
+  held-out starts, light box). The old action-based pivot detector flags all 66 long-turn starts,
+  but the team's contact analysis found B never touched the box on the long-turn wins checked:
+  these are solo pushes, not evidence of a cooperative pivot. Results:
   [experiments/steering/](experiments/steering/README.md).
   Small duck-noise adaptation is also complete (two seeds, 200 starts per policy/set). It gives no
   measurable noisy-set gain (-1.25 points, 95% CI -4.75 to +2.25). Clean success was 3.75 points
@@ -36,13 +38,21 @@ walk to the box and push it into the target together.
   clean continuation control, this cannot be attributed to noise itself. Keep the original policies,
   which already win 94% and 91% on the noisy set. See the
   [noise result](experiments/steering/README.md#small-duck-start-noise).
+- **Heavy box (0.60 kg, 130 steps, ±45°):** fine-tuning both stand-still seeds for 1M steps gives
+  77.5% and 72.0% cooperative success on clean starts, and 72.0% and 68.5% on noisy starts
+  (200 starts per set). With either duck held idle, solo task success is 0–4.5% and cooperative
+  success is 0%. On the original light-box set, task success falls to 25.5% and 28.0% from 96.0% and 98.5%; keep separate light- and heavy-box
+  policies. A paired comparison on the same official heavy sets finds central +4.6 points over D2
+  on clean overall (+0.9 to +8.3), with non-overlapping seed rates; on noisy overall the +2.1 point
+  difference (-1.8 to +6.0) is not measurable. By angle, clean middle starts and noisy middle starts
+  favor central; the other per-angle comparisons show no measurable difference. The intervals are
+  conditional on these training seeds. Full results and methods:
+  [heavy-box summary](experiments/steering/heavy-box/SUMMARY.md).
 - **Next steps:**
-  1. Compare central and D2 on identical clean/noisy sets and document training histories; inspect
-     box-loss and long-turn regressions before another noise-training change.
-  2. Keep stand-still and widen the box angle range beyond ±45 deg with auto-widen.
-  3. Check every wider-angle policy on the Stage 1 set for forgetting.
-  4. Track the anchor/pusher role split (duck A currently does 77-80% of pushing), both-held stalls
-     and the remaining near-target time-outs as the range grows.
+  1. Keep the heavy-box policy separate from the light-box policy; evaluate any combined curriculum
+     against both test sets before considering one model for both tasks.
+  2. Continue the wider-angle track separately, carrying over the heavy-box cooperative metric and
+     checking each policy on both its training stage and earlier held-out sets.
 
 ### Rendezvous (Winston)
 

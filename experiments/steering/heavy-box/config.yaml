@@ -1,0 +1,28 @@
+name: central-steering-heavy-box
+change: official heavy-box task (0.60 kg, 130 steps, time penalty 3/130)
+base: configs/copush.yaml
+reference: configs/overnight.yaml
+warm_start: runs/steering/stand-still-s1/model.zip
+out: runs/steering/heavy-box-s1
+results: experiments/steering/heavy-box/results
+test_set: experiments/test_sets/stage1_heavy_clean_200.json
+check_set: experiments/test_sets/stage1_heavy_checks.json
+overrides:
+  controller: {mode: central}
+  box: {mass: 0.60, mass_range: null}
+  reward: {version: v1.1-t130, cooperation_mode: none}
+  rl: {eval_every: 20000}
+  metrics: {cooperative_share: 0.25}
+  env:
+    max_steps: 130
+    randomize: false
+    random: {box_mass: [0.40, 1.00]}
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}
+    stand_still: {enabled: true, vx_threshold: 0.02}
+  start_noise: {duck_heading_std_deg: 0.0, duck_spacing_std_m: 0.0, duck_setback_std_m: 0.0}
+steps: 1000000
+checkpoint_every: 100000
+max_videos: 6
+# Fixed budget, final model only; no test-set model selection or early stopping.
+widen: {levels: [1.0], threshold: 0.70, eval_every: 1000000000, episodes: 200, seed0: 20000}
+early_stop: {success: 0.80, evals: 0}
