@@ -42,8 +42,11 @@ improvements could not be separated from the effect of the proposed change.
 | **stand-still seed 1** | **96% (92 to 98)** | 97% | 99% | **92%** |
 | **stand-still seed 2** | **98% (96 to 99)** | 99% | 100% | **97%** |
 
-The policy learned the intended maneuver: both stand-still seeds pivot on all 66 long-turn starts,
-while neither control pivots. The stand-still seeds have no overshoots, only one fall across 400
+The old action-based detector flags a held duck during turning on all 66 long-turn starts for both
+stand-still seeds, while neither control triggers it. **Correction (2026-12-02):** the team's
+contact-impulse analysis found duck B never touched the box on the long-turn wins they checked.
+These are solo light-box pushes, not evidence of a cooperative pivot. The stand-still seeds have
+no overshoots, only one fall across 400
 episodes, and 7 and 3 time-outs. Simply enabling the action without retraining does not work: the
 Stage 1 policy falls from 60% to 20% overall and stays at 8% on the long-turn side.
 
@@ -55,13 +58,13 @@ not one duck quitting, but it should not grow into a permanent one-duck solution
 ### Before and after
 
 Original Stage 1 left, trained stand-still right, same +44.8-degree start. Stage 1 runs out of time;
-stand-still holds one duck as the pivot and wins in 46 steps.
+stand-still parks one duck while the other pushes and wins in 46 steps.
 
 ![Before: Stage 1 times out. After: stand-still wins.](results/gifs/before_after/start186_side_by_side.gif)
 
 ### Against the matched control
 
-Control left, stand-still right, same +39.8-degree start: the control times out; stand-still pivots
+Control left, stand-still right, same +39.8-degree start: the control times out; stand-still turns
 and wins in 56 steps.
 
 ![Control times out while stand-still wins](results/gifs/success/start45_side_by_side.gif)
@@ -205,6 +208,53 @@ Load stand-still models with `env.stand_still.enabled: true` (threshold 0.02); t
 `false`. All four are central controllers and need the frozen walking/pushing ONNX policies.
 These models and all results above used a **0.15 kg box and 100-step limit**. The team's new
 **0.60 kg / 130-step** setup needs its own evaluation; these old scores do not describe it.
+
+## Heavy-box regular steering (completed 2026-12-05)
+
+This experiment used the official **0.60 kg box, 130 steps, reward v1.1-t130** (time penalty
+0.023077), with the original **±45°** box angles and clean duck placements. Each of the two original
+stand-still seeds is fine-tuned for 1M additional simulator steps; the final checkpoint is the
+preselected model. No early stopping or checkpoint selection uses test sets. The only change to
+the task is the heavy-box package; no start noise or cooperation reward is added.
+
+Config: [heavy-box/config.yaml](heavy-box/config.yaml). Run or resume from this worktree with:
+
+```sh
+sh scripts/rl/central_heavy.sh --dry-run --workers 2
+sh scripts/rl/central_heavy.sh --workers 4
+```
+
+The launcher uses the installed project environment without syncing it, adds pinned RL packages,
+keeps the Mac awake, and enables the team's 3 GB per-process / 12 GB per-job memory watchdog in a
+separate process group. Set `COPUSH_PYTHON_PROJECT` to an existing compatible project environment
+if necessary. Evaluation reuses environments and recycles workers every 20 episodes.
+
+Frozen and adapted policies were compared on the same official 200-start heavy clean and small-noise
+sets (`stage1_heavy_clean_200.json`, `stage1_heavy_noisy_200.json`). These exclude short pushes within
+the estimated solo reach and preserve episode seeds `10000 + original id`, including non-contiguous
+IDs. The original light `stage1_large.json` is the 200-start forgetting check. Both solo diagnostics
+(A held idle / B held idle) run on the heavy clean set for all four policies. No test set is rewritten.
+
+Headline: task success **and each duck at least 25% of contact impulse**, using `copush/cooperation.py`.
+The report includes task and cooperative success, 95% intervals overall and by angle, impulse shares, falls,
+lost/tipped boxes, timeouts, overshoots, solo success and cooperative-success/failure videos.
+The predeclared evidence standard is a positive paired cooperative-success interval versus the
+matching frozen seeds, both seeds improving, and both solo task-success rates below 10% for each
+adapted seed. Otherwise report the failure and inspect causes before changing the reward. Intervals
+over starts are conditional on these two seeds; this is adaptation against frozen policies, without
+an equal-budget continuation control, and is not an architecture comparison with D2.
+
+Both 1M-step seeds and the full evaluation finished on 2026-12-05. Results, confidence intervals,
+angle breakdowns, solo diagnostics, and representative clips are in
+[heavy-box/SUMMARY.md](heavy-box/SUMMARY.md). On the shared held-out sets, central has a +4.6-point
+cooperative-success difference over D2 on clean starts (paired 95% CI +0.9 to +8.3;
+seed rates do not overlap) and +2.1 on noisy starts (-1.8 to +6.0; no measurable difference).
+The heavy-box policy has poor light-box retention, so preserve the original light-box policies.
+This is a policy comparison, not an architecture-only test: training histories and budgets differ,
+and intervals are conditional on two central and three D2 training seeds.
+
+Logs, hashed input manifest, checkpoints, and videos remain in ignored `runs/steering-heavy/` and
+`runs/steering/heavy-box-s1/`, `heavy-box-s2/`.
 
 ## Wider angles (separate work)
 
