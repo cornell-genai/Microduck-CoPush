@@ -1,90 +1,110 @@
 # AGENTS.md
 
 Shared context and rules for every AI coding agent (Codex, Claude Code, or any other) working in
-this repo. These rules are stable; the plan changes in [ROADMAP.md](ROADMAP.md).
+this repo, whoever runs it. These rules are stable; the plan changes in [ROADMAP.md](ROADMAP.md).
 
 ## The project
 
-Microduck-CoPush is a Cornell Generative AI club project (fall 2026). Two simulated MicroDuck robots
-learn to push a box into a target together, in MuJoCo. Each duck walks and pushes with frozen,
-pretrained ONNX policies from Pollen Robotics; we train, with PPO, the controller on top that picks
-each duck's forward speed and turn rate every 0.2 s.
+Microduck-CoPush is a Cornell Generative AI club project (fall 2026). Two or more simulated MicroDuck
+robots learn to push a box into a target together, in MuJoCo. Each duck walks and pushes with frozen,
+pretrained ONNX policies from Pollen Robotics; we train, with PPO (proximal policy optimization), the
+controller on top that picks each duck's forward speed and turn rate every 0.2 s.
 
-**Final goal:** both ducks and the box start anywhere within a set radius of the target, at any
-angle, and the ducks walk to the box and push it into the target together.
+The project runs in stages. **Read [ROADMAP.md](ROADMAP.md) first**: it has every stage's goal, owner,
+branch, status, decision rule and links. Then [README.md](README.md) (the short overview and headline
+numbers), [SETUP.md](SETUP.md) (every command) and the experiment folder of the stage you work on.
+
+## Stages, branches and owners
+
+| stage | what | owner | branch | folder |
+|---|---|---|---|---|
+| 1 | Two-duck cooperative push on the heavy box: rendezvous, then push. Closed once main is tagged `stage1-v1`. | Ashwin (decentralized), Anmol (central) | merged to `main`; Anmol's central heavy-box work is PR #27 (`steering`) | `experiments/d2-rendezvous/`, `experiments/d2-heavybox/`, `experiments/steering/` |
+| 2 | No-partner per-duck policy: each duck sees only itself, the box and the target, with a short history | Ashwin | `decentralized-nopartner` | `experiments/decentralized-nopartner/` |
+| 3 | Scaling to more ducks, per-duck control | Ashwin | `decentralized-scale` | `experiments/decentralized-scale/` |
+| 3 | Scaling to more ducks, central control | Anmol | `centralized-scale` | `experiments/centralized-scale/` |
+
+Older track names (`d2-steering`, `d2-heavybox`, `d2-massrange`, `d2-overlap`, `rendezvous`,
+`review-tool-v2`) are Stage 1 work; their folders stay where they are.
 
 ## Controllers
 
-- **Central:** one controller sees the whole scene and commands both ducks. This is the default
-  (`controller: {mode: central}` in [configs/copush.yaml](configs/copush.yaml)).
-- **Decentralized D2:** each duck runs the same network on its own view plus its partner's position
-  and heading (`controller: {mode: decentral, include_partner: true}`). D1 is own view only.
-- **Plan:** improve the central controller first, distill it into per-duck controllers at the end,
-  and compare that with D2 trained from scratch.
+- **Central:** one network sees the whole scene and commands every duck. Its inputs and outputs
+  depend on the number of ducks. `controller: {mode: central}`.
+- **Per-duck (decentralized):** every duck runs the same network on its own view, in its own frame.
+  D2 also sees its partner's position and heading (`controller: {mode: decentral, include_partner: true}`);
+  D1 sees only itself, the box and the target (`include_partner: false`). Stage 2 builds the D1-style
+  policy with a short observation history (`obs.history_steps`).
 
-## Tracks
+## Standards for every experiment
 
-| owner | track | controller | branch | folder |
-|---|---|---|---|---|
-| Anmol | steering: turn the box on hard starts, then wider box angles | central | `steering` | `experiments/steering/` |
-| Winston | rendezvous: ducks start apart and come together at the box | central | `rendezvous` | `experiments/rendezvous/` |
-| Ashwin | Decentralized pushing with shared weights (D2), warm-started from the distilled policy; currently widening start noise toward random starts. | D2 | `d2-steering` | `experiments/d2-steering/` |
+- **The heavy box** (0.60 kg, 130-step push limit, the default in `configs/copush.yaml`) for every
+  new push result. A light-box config must say so on purpose with `base: configs/copush-light-box.yaml`
+  and a one-line reason.
+- **Cooperative success is the headline**, with task success next to it. Task success: the box ends in
+  the target (angle within 15 degrees, both ducks standing, held 1 s). Cooperative success: task
+  success and each duck did at least 25% of the pushing by contact impulse (`copush/cooperation.py`;
+  with N ducks the share is at least 1/(2N)).
+- **Fixed 200-start test sets** in `experiments/test_sets/`, never trained on, for every number that
+  goes in a README, a PR or a decision. **Checkpoints are picked on a separate check set**
+  (`*_checks.json`), never on a test set. The 50-start sets are for quick looks only; a rate on 50
+  starts is only good to about +-13 points.
+- **95% intervals and paired comparisons.** A difference is "measurable" only when the paired 95%
+  interval excludes 0 and every seed is on the same side. Otherwise say "no measurable difference".
+- **3 seeds for a training result.** One seed is preliminary and is labelled as such. Report success
+  overall and per difficulty, with the number of episodes, the interval and the number of seeds.
+- **A PLAN.md with the decision rule, committed before launch.** It states what "works" means in
+  numbers, which policy is the baseline, and what is reported. A SUMMARY.md after the run answers it
+  directly. Never overstate; keep superseded numbers visible, marked with their size.
+- **One change per run,** compared with a named previous policy. **Every change is a config setting**
+  whose default keeps the old behavior, so earlier configs reproduce (there is a test that replays
+  old-config episodes and expects them identical).
+- **Model files on the policy release** (`policies/manifest.json`, `scripts/get_policies.sh`) with
+  SHA-256 hashes, for every policy a result depends on. Record the machine and library versions too:
+  the same policy gives different episodes on different machines.
+- **Watch clips before trusting a new metric.** Use the review tool (`scripts/review/`) on a sample of
+  episodes and keep the labels in the tracked `reviews/` folder of the run.
+- **Compare fairly:** equal training steps, the same kind of warm start, the same test sets, and one
+  machine type for every comparison inside one experiment.
+- **Memory.** Run anything long through `scripts/rl.sh`, which starts a memory watchdog
+  (`scripts/guard/memwatch.sh`). Before a new script loops over many episodes, check that its memory
+  stays flat on a few episodes. One simulator process is about 1 GB; eight workers is the ceiling on
+  a 16 GB machine.
 
-`d2-steering` supersedes `d2-from-scratch`: same track, renamed branch. Older notes and links that name
-`d2-from-scratch` mean this track; its finished comparison stays in `experiments/d2-from-scratch-comparison/`.
+## Working rules
 
-## Read first
-
-1. [ROADMAP.md](ROADMAP.md): the plan, each track's status and next steps, decisions so far
-2. [README.md](README.md): current status and results
-3. [SETUP.md](SETUP.md): every command (install, sim, training, tests, policies)
-4. [experiments/README.md](experiments/README.md) and the latest stage READMEs under `experiments/`
-5. [docs/REWARD_LOG.md](docs/REWARD_LOG.md): every reward version and why
-6. [configs/copush.yaml](configs/copush.yaml): all settings
-
-## Rules for experiments
-
-- **One change per run,** compared with a named previous policy.
-- **Every change is a config setting.** New behavior goes behind a setting whose default keeps the
-  old behavior, so earlier configs reproduce.
-- **Warm start from the released policies:** `scripts/get_policies.sh` puts them in `runs/` where
-  the configs expect them.
-- **Test on held-out starts** in `experiments/test_sets/` (never trained on). Training checks and early
-  stopping use the separate check sets (`*_checks.json`), never the test sets.
-- **Evaluation size.** Quick checks while working may use the 50-start sets. **Any result that goes in a
-  README, a PR or a decision uses `stage1_large.json` (or a 200-start set made for that stage) with 95%
-  confidence intervals.** A rate on 50 starts is only good to about +-13 points, which is how a
-  14-point gap between two policies turned out to be noise. **A difference inside the intervals is "no
-  measurable difference"**, and say so.
-- **Report success overall and per difficulty** (for example the box angle sides), with the number
-  of episodes, the 95% interval and the number of seeds. Keep superseded numbers visible, marked with
-  their size (for example "50-start, superseded").
-- **Never overstate.** One seed is preliminary; a difference inside the spread across seeds is "no
-  measurable effect"; compare by success rate, not return, when rewards differ.
-
-## Where to write
-
-- Results only in your own `experiments/<track>/` folder. Large outputs (checkpoints, videos,
-  logs) go in the git-ignored `runs/`, linked from your README.
-- Your track's PR also updates two things, and only those: your track's row in the README's
-  "Behaviors we're teaching" table, and your track's section of [ROADMAP.md](ROADMAP.md). Write them in
-  plain language and link your experiment folder.
-- Everything else in README.md, and docs/TIMELINE.md, docs/DEMO.md and docs/DIAGRAMS.md, is updated
-  by the lead when merging to main.
+- **One worktree per branch.** Never two agents writing in the same worktree. In a worktree, `runs/`
+  and `data/policies/` are symlinks into the main checkout.
+- **Never two compute-heavy jobs at once on one machine** (training, or an evaluation with more than
+  two workers). Check what is running first; queue and wait.
+- **Where results go:** `experiments/<stage or branch>/<run>/` with `PLAN.md` before launch,
+  `SUMMARY.md` after, and small outputs in `results/` (per-episode JSON, tables, a few GIFs under
+  about 1 MB). Large outputs (checkpoints, videos, logs) go in the git-ignored `runs/`, linked from the
+  SUMMARY.
+- **Shared Stage 3 setup** (the N-duck environment, box sizing per N, per-N check and test sets, the
+  generalized cooperative metric) lives on `main` or a shared branch, not copied separately into the
+  two scaling branches. Whoever builds it first opens a PR to main; the other merges main into their
+  branch (no rebasing).
+- **Each stage's PR updates two things outside its folder, and only those:** its stage's section of
+  [ROADMAP.md](ROADMAP.md) and, if the headline numbers change, the headline table in
+  [README.md](README.md). Everything else in README.md, SETUP.md and docs/ is updated by the lead when
+  merging.
 - Keep the number of .md files small: add to an existing file rather than starting a new one.
+  Plain language a new club member understands; explain each acronym the first time; no em dashes.
 
 ## Git
 
-- Commit under the teammate's own name and email only.
-- No AI tool as author or co-author. No `Co-authored-by` or "Generated with" lines, and no mention
-  of Codex, Claude or any AI in commits or PRs.
-- Before pushing, run `git log --format="%h %an <%ae> %s"` and check every commit.
-- Work on your track's branch and open a PR. Only the lead merges.
+- Work on your stage's branch and open a PR. **Only the lead merges.** Never merge someone else's PR
+  or push to their branch without being asked.
+- Commit under the teammate's own name and email only. Before pushing, run
+  `git log --format="%h %an <%ae> %s"` and check every commit.
+- No destructive git operations (force push, rebase of shared branches, deleting branches) without
+  asking the branch's owner.
 
 ## Report after each run
 
 1. Test-set success (200 starts, 95% intervals) against the previous policy, overall and per difficulty.
-2. Forgetting check: the new policy on earlier stages' test sets (at least stage 1).
-3. Falls, box lost, overshoots, and push share (is one duck doing all the work?).
-4. One success video and one failure video (paths).
+2. Forgetting check: the new policy on earlier stages' test sets (at least the Stage 1 heavy-box sets).
+3. Falls, box lost, overshoots, and push share (is one duck doing all the work?); the solo test (one
+   duck held still) for any push policy.
+4. One success clip and one failure clip (paths).
 5. What it means, in plain words, and the proposed next step.
