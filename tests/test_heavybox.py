@@ -1,4 +1,5 @@
-"""The heavy box is the default task; every earlier experiment config pins the light box; h1 is the heavy fine-tune."""
+"""The heavy box and the 80% overlap rule are the defaults; every earlier experiment config pins the light box and the
+centre rule; h1 is the heavy fine-tune."""
 from __future__ import annotations
 
 import json
@@ -93,22 +94,39 @@ def test_config_chooses_its_box_task(label):
         want = dict(LIGHT_BOX, **{"reward.time_penalty": LIGHT_TIME_PENALTY.get(label, 0.03)})
         assert got == want, f"{label} is not the light box: add `base: configs/copush-light-box.yaml` ({got})"
     assert s["env.randomize"] is False
-    # the overlap settings (h3) are off everywhere except h3's own config: every other config resolves to the centre rule
+    # every config written before 2026-12-08 is pinned to the centre rule (through configs/copush-light-box.yaml, or in h1's
+    # and h2's own overrides); h3 is the only one on the overlap rule, with its overlap reward
     if label.split("::")[0] == H3:
         assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("overlap", 8.0), label
     else:
-        assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("centre", 0.0), label
+        assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("centre", 0.0), \
+            f"{label} is not pinned to the centre rule (the 80% rule is the default now)"
         assert s["reward"]["success_overlap"] == 0.80, label
 
 
-def test_default_config_uses_the_centre_rule_explicitly():
+PINNED_TO_CENTRE = {"configs/copush-light-box.yaml": "reward", H1: "overrides.reward", H2: "overrides.reward"}
+
+
+def test_default_config_uses_the_overlap_rule_explicitly():
+    """The 80% overlap rule is the default (2026-12-08), with the overlap reward off; the three pin files say `centre`
+    in their own text (not through a parent), so an old result reproduces whatever the default is."""
     from copush.config import DEFAULT_PATH, DEFAULTS
     import yaml
-    assert DEFAULTS["reward"]["success_rule"] == "centre" and DEFAULTS["reward"]["w_overlap"] == 0.0
-    assert yaml.safe_load(open(repo_path("configs/copush.yaml")))["reward"]["success_rule"] == "centre"
+    assert DEFAULTS["reward"]["success_rule"] == "overlap" and DEFAULTS["reward"]["w_overlap"] == 0.0
+    assert yaml.safe_load(open(repo_path("configs/copush.yaml")))["reward"]["success_rule"] == "overlap"
     for path in (None, DEFAULT_PATH):
         r = effective_reward(load_config(path))
-        assert (r["success_rule"], r["w_overlap"], r["success_overlap"]) == ("centre", 0.0, 0.80)
+        assert (r["success_rule"], r["w_overlap"], r["success_overlap"]) == ("overlap", 0.0, 0.80)
+    for path, where in PINNED_TO_CENTRE.items():
+        doc = yaml.safe_load(open(repo_path(path)))
+        for k in where.split("."):
+            doc = doc[k]
+        assert doc.get("success_rule") == "centre", f"{path} must pin reward.success_rule: centre in its own text"
+    for path in (H1, H2):
+        r = effective_reward(load_stage(path)[1])
+        assert (r["success_rule"], r["w_overlap"]) == ("centre", 0.0), path
+    r = effective_reward(load_config(repo_path("configs/copush-light-box.yaml")))
+    assert (r["success_rule"], r["w_overlap"]) == ("centre", 0.0)
     with pytest.raises(ValueError, match="success_rule"):
         load_config(None, {"reward": {"success_rule": "nearly"}})
     with pytest.raises(ValueError, match="success_overlap"):

@@ -42,10 +42,14 @@ Older track names (`d2-steering`, `d2-heavybox`, `d2-massrange`, `d2-overlap`, `
   and a one-line reason.
 - **Cooperative success under the 80% rule is the headline**, with task success and the centre rule
   next to it. Task success (80% rule): at least 80% of the box ends inside the target (angle within 15
-  degrees, both ducks standing, held 1 s); set with `reward.success_rule: overlap` and
-  `success_overlap: 0.80`, as in `experiments/d2-heavybox/h3-overlap.yaml`. The default in
-  `configs/copush.yaml` is still the centre rule, so a new config must set the overlap rule itself.
-  Centre rule: only the box centre inside; every episode records both. Cooperative success: task
+  degrees, both ducks standing, held 1 s). It is the default in `configs/copush.yaml` since
+  2026-12-08 (`reward.success_rule: overlap`, `success_overlap: 0.80`; the overlap reward `w_overlap` stays
+  0 unless a config turns it on, as h3 did with 8.0). Centre rule: only the box centre inside; every
+  result before h3 used it, and every config from then is pinned to it on purpose
+  (`configs/copush-light-box.yaml`, h1, h2). A new config sets `success_rule: centre` only to reproduce
+  an old result, with a one-line reason. A run folder's resolved `config.yaml` written before
+  2026-12-08 has no `success_rule` line, so reload it through the experiment config, not on its own.
+  Every episode records both rules. Cooperative success: task
   success and each duck did at least 25% of the pushing by contact impulse (`copush/cooperation.py`;
   with N ducks the share is at least 1/(2N)).
 - **Fixed 200-start test sets** in `experiments/test_sets/`, never trained on, for every number that

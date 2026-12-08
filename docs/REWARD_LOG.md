@@ -348,3 +348,19 @@ a single duck holding (which pivoting needs).
 **Setting:** `both_held_penalty` in `reward_versions.v1.4` (default 0 elsewhere, so older versions reproduce).
 Results: [experiments/d2-steering/negative-results/night3-v1.4-penalty/](../experiments/d2-steering/negative-results/night3-v1.4-penalty/).
 
+
+## Success rule and overlap reward (2026-12-01 to 2026-12-08)
+
+**What changed:** two settings on top of v1.1-t130 (the heavy-box version: 0.60 kg, 130 steps, time penalty 0.023 per step).
+`reward.success_rule: overlap` counts a success only when at least `success_overlap` (0.80) of the box footprint is inside
+the target (angle within 15 degrees, both ducks standing, held 1 s); `centre` is the old rule, the box centre inside.
+`reward.w_overlap` adds w x (overlap this step - overlap last step) per step, 0 = off. Every episode records both rules.
+
+**Why:** under the centre rule a "success" can leave half the box outside the target. Replaying all 1,623 task
+successes of h1's three picks on the four heavy test sets, a third ended with less than 80% of the box inside
+([h3 plan](../experiments/d2-heavybox/h3-overlap/PLAN.md)). The overlap reward pays for the last few centimetres directly. Run h3 (overlap rule, w_overlap 8.0, 3 seeds) beat h1 by +15.5 points cooperative success
+on the clean heavy test set (200 starts, 95% interval 11.5 to 19.5): [h3 summary](../experiments/d2-heavybox/h3-overlap/SUMMARY.md).
+
+**Default:** since 2026-12-08 the 80% overlap rule is the default in `configs/copush.yaml` (the Stage 1 headline metric);
+`w_overlap` stays 0 unless a config sets it. `configs/copush-light-box.yaml`, h1 and h2 pin `success_rule: centre`, so every
+earlier result reproduces (checked: 20 episodes each of L2-s2, h1 s2, h3 s1 and the r6 pipeline, identical before and after).
