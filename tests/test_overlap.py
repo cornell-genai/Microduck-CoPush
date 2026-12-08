@@ -204,14 +204,11 @@ def test_centre_inside_but_overlap_below_threshold(env):
     assert st["overlap_at_centre_entry"] == pytest.approx(0.7, abs=0.02)
 
     use(env, "overlap")
-    obs, _ = env.reset(seed=1, options={"box": {"x": TX + 0.08, "y": 0.0, "yaw": 90.0}})
-    env.ecfg["max_steps"], saved = 12, env.ecfg["max_steps"]
-    try:
-        for _ in range(12):
-            obs, r, te, tr, info = env.step(STILL)
-            assert not te                                                          # never a success under the overlap rule
-    finally:
-        env.ecfg["max_steps"] = saved
+    # a 12-step limit for this episode only (options["max_steps"]; the limit is fixed at reset since h2)
+    obs, _ = env.reset(seed=1, options={"box": {"x": TX + 0.08, "y": 0.0, "yaw": 90.0}, "max_steps": 12})
+    for _ in range(12):
+        obs, r, te, tr, info = env.step(STILL)
+        assert not te                                                              # never a success under the overlap rule
     assert tr and info["episode_stats"]["reason"] == "timeout"
     st = info["episode_stats"]
     assert st["success_centre"] and st["success_centre_step"] == 5                  # the centre rule fired (and did not end it)
