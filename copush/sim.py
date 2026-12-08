@@ -38,6 +38,7 @@ import numpy as np
 from copush.config import policy_path
 from copush.duck_policy import DuckPolicy, load_sessions
 from copush.metrics import orientation_error, position_error
+from copush.overlap import overlap_fraction
 from copush.upstream import ROOT, b0lib
 
 _B0 = b0lib()
@@ -310,7 +311,8 @@ class CoPushSim:
             gravity (projected, body frame), tilt_deg, fallen, policy, cmd (vx, vy, vyaw)
         box: position, yaw, velocity, z;  goal: position, yaw, size
         box_to_target (m), yaw_error (rad; the box is 180-degree symmetric), inside (box centre
-            within the target rectangle)
+            within the target rectangle), overlap (0 to 1: the fraction of the box footprint inside the target
+            rectangle, copush.overlap; computed from the poses, read-only)
         contact[duck]: impulse / by_part over the last control step (N*s), total / total_by_part
             since reset; in_contact = any impulse in the last control step
         fallen[duck]: tilt > 60 deg or trunk z < 0.07 at any point since reset (sticky); the
@@ -355,6 +357,7 @@ class CoPushSim:
         lx = dx * math.cos(goal_yaw) + dy * math.sin(goal_yaw)
         ly = -dx * math.sin(goal_yaw) + dy * math.cos(goal_yaw)
         st["inside"] = abs(lx) <= t["size"][0] / 2 and abs(ly) <= t["size"][1] / 2
+        st["overlap"] = overlap_fraction(box_xy, box_yaw, (2 * BOX_HALF[0], 2 * BOX_HALF[1]), goal_xy, goal_yaw, t["size"])
         st["contact"] = {
             duck: {"impulse": sum(self.contact_step[duck].values(), 0.0),
                    "by_part": dict(self.contact_step[duck]),

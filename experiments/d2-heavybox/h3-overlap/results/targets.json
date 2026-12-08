@@ -1,0 +1,354 @@
+{
+ "limit_steps": 130,
+ "speed_two_m_per_step": {
+  "mean_20_runs": 0.00831,
+  "se": 0.0007,
+  "h1_single_run": 0.00714
+ },
+ "speed_one_m_per_step": {
+  "faster_duck_h1": 0.0039,
+  "mean_20_runs_first_50_steps": 0.00307
+ },
+ "note": "distances in metres the box centre travels straight toward the target centre (aligned box) to ENTER (centre inside, as h1), reach 80% overlap and reach 100% overlap. Reach = speed x limit.",
+ "sets": {
+  "experiments/test_sets/stage1_heavy_clean_200.json": {
+   "n": 200,
+   "distance_m": {
+    "enter": {
+     "n": 200,
+     "min": 0.5082817920357403,
+     "p10": 0.5263128495504735,
+     "p50": 0.603421046653422,
+     "p90": 0.6851490241389849,
+     "max": 0.7530871550879575,
+     "mean": 0.6056662925225796
+    },
+    "ov80": {
+     "n": 200,
+     "min": 0.5401452094745904,
+     "p10": 0.5632744791663106,
+     "p50": 0.6372270791904353,
+     "p90": 0.7186832089686668,
+     "max": 0.7880369788543828,
+     "mean": 0.6395372206110177
+    },
+    "ov100": {
+     "n": 200,
+     "min": 0.5609484296243568,
+     "p10": 0.5870400843440655,
+     "p50": 0.6594685005484536,
+     "p90": 0.7402694869210206,
+     "max": 0.811336861442999,
+     "mean": 0.6621129411635991
+    }
+   },
+   "two_ducks": {
+    "p90_to_full": 0.7402694869210206,
+    "mean_20_runs": {
+     "speed": 0.00831,
+     "reach_m": 1.0803,
+     "margin_over_p90_full": 0.45933341720358833,
+     "smallest_limit_for_30pct_margin_steps": 116,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.3315061244458166
+    },
+    "h1_single_run": {
+     "speed": 0.00714,
+     "reach_m": 0.9281999999999999,
+     "margin_over_p90_full": 0.2538677014240216,
+     "smallest_limit_for_30pct_margin_steps": 135,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.1440377531339505
+    }
+   },
+   "one_duck": {
+    "faster_duck_h1": {
+     "speed": 0.0039,
+     "reach_m": 0.507,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    },
+    "mean_20_runs": {
+     "speed": 0.00307,
+     "reach_m": 0.39909999999999995,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    }
+   }
+  },
+  "experiments/test_sets/stage1_heavy_noisy_200.json": {
+   "n": 200,
+   "distance_m": {
+    "enter": {
+     "n": 200,
+     "min": 0.5077638462322852,
+     "p10": 0.5226363080141511,
+     "p50": 0.5977278756648713,
+     "p90": 0.6843470887665791,
+     "max": 0.7501408469956908,
+     "mean": 0.6037134401843077
+    },
+    "ov80": {
+     "n": 200,
+     "min": 0.5407619905015157,
+     "p10": 0.5581463526897453,
+     "p50": 0.6326161891284898,
+     "p90": 0.7189221573540382,
+     "max": 0.7851412752191806,
+     "mean": 0.6375194877122619
+    },
+    "ov100": {
+     "n": 200,
+     "min": 0.5622131385283622,
+     "p10": 0.5815512164501272,
+     "p50": 0.656888392590032,
+     "p90": 0.7419204181810793,
+     "max": 0.8084748941126187,
+     "mean": 0.6600295627484992
+    }
+   },
+   "two_ducks": {
+    "p90_to_full": 0.7419204181810793,
+    "mean_20_runs": {
+     "speed": 0.00831,
+     "reach_m": 1.0803,
+     "margin_over_p90_full": 0.45608608892110714,
+     "smallest_limit_for_30pct_margin_steps": 117,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.3362196004685294
+    },
+    "h1_single_run": {
+     "speed": 0.00714,
+     "reach_m": 0.9281999999999999,
+     "margin_over_p90_full": 0.25107757820658283,
+     "smallest_limit_for_30pct_margin_steps": 136,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.14808759895851975
+    }
+   },
+   "one_duck": {
+    "faster_duck_h1": {
+     "speed": 0.0039,
+     "reach_m": 0.507,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    },
+    "mean_20_runs": {
+     "speed": 0.00307,
+     "reach_m": 0.39909999999999995,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    }
+   }
+  },
+  "experiments/test_sets/stage1_heavy_L1_200.json": {
+   "n": 200,
+   "distance_m": {
+    "enter": {
+     "n": 200,
+     "min": 0.5082817920357403,
+     "p10": 0.5263128495504735,
+     "p50": 0.603421046653422,
+     "p90": 0.6851490241389849,
+     "max": 0.7530871550879575,
+     "mean": 0.6056662925225796
+    },
+    "ov80": {
+     "n": 200,
+     "min": 0.5401452094745904,
+     "p10": 0.5632744791663106,
+     "p50": 0.6372270791904353,
+     "p90": 0.7186832089686668,
+     "max": 0.7880369788543828,
+     "mean": 0.6395372206110177
+    },
+    "ov100": {
+     "n": 200,
+     "min": 0.5609484296243568,
+     "p10": 0.5870400843440655,
+     "p50": 0.6594685005484536,
+     "p90": 0.7402694869210206,
+     "max": 0.811336861442999,
+     "mean": 0.6621129411635991
+    }
+   },
+   "two_ducks": {
+    "p90_to_full": 0.7402694869210206,
+    "mean_20_runs": {
+     "speed": 0.00831,
+     "reach_m": 1.0803,
+     "margin_over_p90_full": 0.45933341720358833,
+     "smallest_limit_for_30pct_margin_steps": 116,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.3315061244458166
+    },
+    "h1_single_run": {
+     "speed": 0.00714,
+     "reach_m": 0.9281999999999999,
+     "margin_over_p90_full": 0.2538677014240216,
+     "smallest_limit_for_30pct_margin_steps": 135,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.1440377531339505
+    }
+   },
+   "one_duck": {
+    "faster_duck_h1": {
+     "speed": 0.0039,
+     "reach_m": 0.507,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    },
+    "mean_20_runs": {
+     "speed": 0.00307,
+     "reach_m": 0.39909999999999995,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    }
+   }
+  },
+  "experiments/test_sets/stage1_heavy_L2_200.json": {
+   "n": 200,
+   "distance_m": {
+    "enter": {
+     "n": 200,
+     "min": 0.5082817920357403,
+     "p10": 0.5263128495504735,
+     "p50": 0.603421046653422,
+     "p90": 0.6851490241389849,
+     "max": 0.7530871550879575,
+     "mean": 0.6056662925225796
+    },
+    "ov80": {
+     "n": 200,
+     "min": 0.5401452094745904,
+     "p10": 0.5632744791663106,
+     "p50": 0.6372270791904353,
+     "p90": 0.7186832089686668,
+     "max": 0.7880369788543828,
+     "mean": 0.6395372206110177
+    },
+    "ov100": {
+     "n": 200,
+     "min": 0.5609484296243568,
+     "p10": 0.5870400843440655,
+     "p50": 0.6594685005484536,
+     "p90": 0.7402694869210206,
+     "max": 0.811336861442999,
+     "mean": 0.6621129411635991
+    }
+   },
+   "two_ducks": {
+    "p90_to_full": 0.7402694869210206,
+    "mean_20_runs": {
+     "speed": 0.00831,
+     "reach_m": 1.0803,
+     "margin_over_p90_full": 0.45933341720358833,
+     "smallest_limit_for_30pct_margin_steps": 116,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.3315061244458166
+    },
+    "h1_single_run": {
+     "speed": 0.00714,
+     "reach_m": 0.9281999999999999,
+     "margin_over_p90_full": 0.2538677014240216,
+     "smallest_limit_for_30pct_margin_steps": 135,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.1440377531339505
+    }
+   },
+   "one_duck": {
+    "faster_duck_h1": {
+     "speed": 0.0039,
+     "reach_m": 0.507,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    },
+    "mean_20_runs": {
+     "speed": 0.00307,
+     "reach_m": 0.39909999999999995,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    }
+   }
+  },
+  "experiments/test_sets/stage1_heavy_checks.json": {
+   "n": 200,
+   "distance_m": {
+    "enter": {
+     "n": 200,
+     "min": 0.508347209315964,
+     "p10": 0.5289908033903836,
+     "p50": 0.6054936710399812,
+     "p90": 0.6805477453953145,
+     "max": 0.7522360442194149,
+     "mean": 0.6080535630697298
+    },
+    "ov80": {
+     "n": 200,
+     "min": 0.5403953247882547,
+     "p10": 0.5625922897875665,
+     "p50": 0.6385285227441323,
+     "p90": 0.7147590487143269,
+     "max": 0.7871139961711932,
+     "mean": 0.6419126913697675
+    },
+    "ov100": {
+     "n": 200,
+     "min": 0.561760735174333,
+     "p10": 0.5858916477424554,
+     "p50": 0.6608770499704437,
+     "p90": 0.7375665843363607,
+     "max": 0.8103659642165519,
+     "mean": 0.6644714354162755
+    }
+   },
+   "two_ducks": {
+    "p90_to_full": 0.7375665843363607,
+    "mean_20_runs": {
+     "speed": 0.00831,
+     "reach_m": 1.0803,
+     "margin_over_p90_full": 0.46468132225922365,
+     "smallest_limit_for_30pct_margin_steps": 116,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.33310139826074225
+    },
+    "h1_single_run": {
+     "speed": 0.00714,
+     "reach_m": 0.9281999999999999,
+     "margin_over_p90_full": 0.25846265233824983,
+     "smallest_limit_for_30pct_margin_steps": 135,
+     "starts_whose_full_distance_fits_in_the_limit": 200,
+     "margin_over_max_full": 0.14540842161031264
+    }
+   },
+   "one_duck": {
+    "faster_duck_h1": {
+     "speed": 0.0039,
+     "reach_m": 0.507,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    },
+    "mean_20_runs": {
+     "speed": 0.00307,
+     "reach_m": 0.39909999999999995,
+     "starts_that_could_reach_80pct_overlap": 0,
+     "starts_that_could_enter": 0,
+     "starts_that_could_reach_100pct": 0
+    }
+   }
+  }
+ },
+ "smallest_limit_for_30pct_margin_over_all_sets": {
+  "mean_20_runs": 117,
+  "h1_single_run": 136
+ }
+}

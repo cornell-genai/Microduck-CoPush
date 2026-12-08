@@ -54,7 +54,8 @@ DEFAULTS = {
                "success_hold_s": 1.0, "time_penalty": 0.01, "fall_mode": "terminate",
                "fall_penalty": 10.0, "fall_min_down_s": 0.0, "fall_rate": 1.0, "box_fail_penalty": 5.0,
                "box_tilt_deg": 30.0, "box_lost_dist": 0.40, "cooperation_mode": "none", "coop_lambda": 5.0,
-               "contact_penalty": 0.0, "contact_off_s": 0.3, "both_held_penalty": 0.0, "time_penalty_total": None},
+               "contact_penalty": 0.0, "contact_off_s": 0.3, "both_held_penalty": 0.0, "time_penalty_total": None,
+               "w_overlap": 0.0, "success_rule": "centre", "success_overlap": 0.80},
     "reward_versions": {"v1": {},
                         "v1.1": {"fall_min_down_s": 0.2, "w_yaw": 1.0, "box_fail_penalty": 10.0,
                                  "time_penalty": 0.03},
@@ -84,6 +85,7 @@ DEFAULTS = {
 }
 FALL_MODES = ("terminate", "continuous")
 COOPERATION_MODES = ("none", "gated_balanced")
+SUCCESS_RULES = ("centre", "overlap")
 
 
 def _merge(base: dict, over: dict) -> dict:
@@ -126,6 +128,10 @@ def load_config(path: Optional[str] = DEFAULT_PATH, overrides: Optional[dict] = 
     if cfg["reward"]["cooperation_mode"] not in COOPERATION_MODES:
         raise ValueError(f"reward.cooperation_mode must be one of {COOPERATION_MODES}, "
                          f"got {cfg['reward']['cooperation_mode']!r}")
+    if cfg["reward"]["success_rule"] not in SUCCESS_RULES:
+        raise ValueError(f"reward.success_rule must be one of {SUCCESS_RULES}, got {cfg['reward']['success_rule']!r}")
+    if not 0.0 < float(cfg["reward"]["success_overlap"]) <= 1.0:
+        raise ValueError(f"reward.success_overlap must be in (0, 1], got {cfg['reward']['success_overlap']!r}")
     return cfg
 
 
