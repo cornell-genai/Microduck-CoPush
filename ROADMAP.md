@@ -5,10 +5,11 @@ means, written before the work) and links to its results. Owners edit their own 
 decisions are added at the bottom, one dated line each. Rules for every experiment are in
 [AGENTS.md](AGENTS.md); the older result tables are in [experiments/HISTORY.md](experiments/HISTORY.md).
 
-**Terms used throughout.** *Task success:* the box ends inside the target (angle within 15 degrees,
-both ducks standing, held 1 s). *Cooperative success:* task success and each duck did at least 25% of
-the pushing, measured by contact impulse (the contact force on the box, added up over the episode). It
-is the headline number everywhere. *Heavy box:* 0.60 kg with a 130-step (26 s) push limit, the
+**Terms used throughout.** *Task success:* at least 80% of the box ends inside the target (angle within
+15 degrees, both ducks standing, held 1 s); this "80% rule" is the headline since 2026-12-07. The earlier
+*centre rule* (only the box centre inside) is reported next to it, and every result before h3 used it.
+*Cooperative success:* task success and each duck did at least 25% of the pushing, measured by contact
+impulse (the contact force on the box, added up over the episode). It is the headline number everywhere. *Heavy box:* 0.60 kg with a 130-step (26 s) push limit, the
 official task since 2026-11-27; one duck cannot push it in alone. *Light box:* the original 0.15 kg box
 with a 100-step limit. *Central:* one network sees the whole scene and commands every duck.
 *Per-duck (decentralized):* every duck runs the same network on its own view; *D2* also sees its
@@ -25,13 +26,15 @@ pushes it into the target together, and the same policy keeps working as the tea
 
 - **Goal:** two ducks start apart, walk to the box, and push the heavy box into the target together.
 - **Owners:** Ashwin (per-duck D2 pipeline, the official one), Anmol (central controller).
-- **Branches:** all merged to `main` except Anmol's heavy-box central work (`steering`,
-  [PR #27](https://github.com/cornell-genai/Microduck-CoPush/pull/27)) and the review tool v2
-  (`review-tool-v2`, [PR #26](https://github.com/cornell-genai/Microduck-CoPush/pull/26)).
+- **Branches:** all merged to `main` except h3 (`d2-overlap`,
+  [PR #29](https://github.com/cornell-genai/Microduck-CoPush/pull/29)), h2 as a failed run
+  (`d2-massrange`, [PR #30](https://github.com/cornell-genai/Microduck-CoPush/pull/30)), Anmol's
+  heavy-box central work (`steering`, [PR #27](https://github.com/cornell-genai/Microduck-CoPush/pull/27))
+  and the review tool v2 (`review-tool-v2`, [PR #26](https://github.com/cornell-genai/Microduck-CoPush/pull/26)).
 - **Status (2026-12-07):** the pipeline works and the numbers are in
-  [experiments/STAGE1_SUMMARY.md](experiments/STAGE1_SUMMARY.md). What is still needed before the tag is
-  listed there (the official push policy has to be confirmed, h3 seed 1 or h1 seed 2; the full pipeline
-  run with all three push seeds; and the review labels committed).
+  [experiments/STAGE1_SUMMARY.md](experiments/STAGE1_SUMMARY.md). The push policy is h3 seed 1; its
+  release, forgetting check and three-seed pipeline are done. What is left before the tag (merging the
+  open PRs, the h3 review session) is listed there.
 - **Decision rule (what "done" meant):** on 200 held-out starts, the rendezvous-then-push pipeline
   reaches cooperative success measurably above the scripted baseline, and the push policy's cooperative
   success is measurably above the light-box policy's on the heavy box with both solo tests under 10%.
@@ -42,8 +45,8 @@ pushes it into the target together, and the same policy keeps working as the tea
 | part | policy | result (200 held-out starts, 95% interval) | where |
 |---|---|---|---|
 | rendezvous (walk to the box and dock) | r6 seed 1, `runs/d2-rendezvous-r6-dock-payout/s1/model.zip` | docks 87.0% (81.6 to 91.0); with the light-box push policy, cooperative success 47.0% (40.2 to 53.9) against 36.5% scripted | [r6 summary](experiments/d2-rendezvous/r6-dock-payout/SUMMARY.md) |
-| push (heavy box) | h1 seed 2, `runs/d2-heavybox-h1/s2/best.zip` (h3 seed 1 is recommended to replace it, to be confirmed; see the Stage 1 summary) | cooperative success 71.0% (64.4 to 76.8) on clean starts, 65.0% (58.2 to 71.3) with the widest start noise; light-box policy on the same box: 24.0% and 26.5% | [h1 summary](experiments/d2-heavybox/h1-heavy-finetune/SUMMARY.md) |
-| full pipeline (rendezvous, then push, heavy box) | r6 then h1 seed 2 | cooperative success 64.5% (57.7 to 70.8); one push seed, preliminary | [h1 summary](experiments/d2-heavybox/h1-heavy-finetune/SUMMARY.md) |
+| push (heavy box) | h3 seed 1, `runs/d2-heavybox-h3/s1/best.zip` (`d2-push-heavy-h3-s1` on the release) | cooperative success 74.5% (68.0 to 80.0) on clean starts, 76.0% (69.6 to 81.4) with the widest start noise; centre rule 80.5% and 81.5%. h1 seed 2, the previous one: 55.0% clean under the 80% rule (71.0% under the centre rule) | [h3 summary](experiments/d2-heavybox/h3-overlap/SUMMARY.md) |
+| full pipeline (rendezvous, then push, heavy box) | r6 then h3 seed 1 | cooperative success 65.0% (58.2 to 71.3); centre rule 75.0% (68.6 to 80.5). Push seeds 2 and 3: 58.5% and 56.0% | [h3 close-out](experiments/d2-heavybox/h3-overlap/results/closeout.md) |
 
 ### How Stage 1 was built (one line each; the numbers are in the linked summaries)
 
@@ -64,14 +67,12 @@ pushes it into the target together, and the same policy keeps working as the tea
   measured how heavy a box one duck cannot move (0.60 kg); h1 fine-tuned the push policy on it and
   cooperative success went from 24 to 27% to 60 to 71%, with no sharing reward: the task itself forced
   cooperation (the "lazy agent" problem, fixed through the task rather than the reward). h2 drew the box
-  mass per episode from 0.50 to 0.70 kg with a step limit scaled to the mass (branch `d2-massrange`,
-  `experiments/d2-heavybox/h2-mass-range/SUMMARY.md`, not yet merged): cooperative success rose 7 to 9
+  mass per episode from 0.50 to 0.70 kg with a step limit scaled to the mass ([h2 summary](experiments/d2-heavybox/h2-mass-range/SUMMARY.md), PR #30, a failed run): cooperative success rose 7 to 9
   points on held-out starts but a lone duck passed 10% in the heavy third, so it failed its rule. h3
-  rewarded how much of the box is inside the target and counted success only at 80% inside (branch
-  `d2-overlap`, `experiments/d2-heavybox/h3-overlap/SUMMARY.md`, not yet merged): it passed its rule,
-  and on the test sets cooperative success under the 80% rule rose about 15 points against h1 with no
-  loss under the old rule. The h1, h2 and h3 comparison and the recommended push policy are in the
-  [Stage 1 summary](experiments/STAGE1_SUMMARY.md#which-push-policy-should-be-official-h1-h2-or-h3).
+  rewarded how much of the box is inside the target and counted success only at 80% inside ([h3 summary](experiments/d2-heavybox/h3-overlap/SUMMARY.md), PR #29): it passed its rule, and on
+  the test sets cooperative success under the 80% rule rose 13.5 to 18.8 points against h1 with no
+  measurable loss under the centre rule. h3 seed 1 is the official push policy. The comparison is in the
+  [Stage 1 summary](experiments/STAGE1_SUMMARY.md#how-the-push-policy-was-chosen-h1-h2-and-h3).
 - **Review tool** ([scripts/review](scripts/review/), v1 merged, v2 in PR #26): a page that replays
   evaluation episodes and has a person label them before seeing what the metric said, so we can measure
   how often a person disagrees with the metric.
@@ -159,9 +160,9 @@ release with hashes; watch clips (review tool) before trusting a new metric.
 - 2026-12-07: h2 (random box mass 0.50 to 0.70 kg) is not adopted: cooperative success rose, but a lone
   duck passed 10% in the heavy third (longest step limit). A shorter heavy-end limit is the next thing
   to try if the mass range is revisited.
-- 2026-12-07: h3 (overlap reward, success at 80% of the box inside) passed its decision rule. Whether it
-  replaces h1 seed 2 as the official push policy, and whether the 80% rule becomes the headline, is
-  open for the lead.
+- 2026-12-07: h3 seed 1 is the official heavy-box push policy (it passed its decision rule; h2 did not),
+  and the 80% rule is the headline metric, with the centre rule reported next to it. L2-s2 stays the
+  light-box policy: h3, like h1, forgets the light box.
 - 2026-11-27: the heavy box (0.60 kg, 130 steps) is the official push task and the default config;
   every earlier config pins the light box.
 - 2026-11-25: cooperative success (contact impulse, 25%) is the headline metric; every eval reports it
