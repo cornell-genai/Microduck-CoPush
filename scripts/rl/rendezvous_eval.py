@@ -130,7 +130,7 @@ def make_check(a) -> int:
     return 0
 
 
-def _init(set_path, rendezvous, push, no_push, episode_steps, box_task_from=None):
+def _init(set_path, rendezvous, push, no_push, episode_steps, box_task_from=None, mass_range=None, mass_seed=None):
     import torch
     torch.set_num_threads(1)
     from copush.env import CoPushEnv
@@ -142,7 +142,13 @@ def _init(set_path, rendezvous, push, no_push, episode_steps, box_task_from=None
     env = CoPushEnv(cfg, split="eval")
     rv = Rendezvous(env)
     doc = json.load(open(os.path.join(ROOT, set_path)))
-    _W.update(env=env, rv=rv, starts=doc["starts"], no_push=no_push, episode_steps=episode_steps,
+    masses = None
+    if mass_range:                                       # h2: a box mass per start (stratified, seeded, the same for every policy)
+        from copush.massrange import stratified_masses
+        masses = stratified_masses(len(doc["starts"]), mass_range[0], mass_range[1], mass_seed)
+        if env.limit_points is None:
+            raise SystemExit("--mass-range needs a box task with env.max_steps_by_mass (--box-task-from)")
+    _W.update(env=env, rv=rv, starts=doc["starts"], masses=masses, no_push=no_push, episode_steps=episode_steps,
               seed0=doc.get("episode_seed0", cfg["env"]["heldout_seeds"][0]))
     if rendezvous == "scripted":
         from copush.rendezvous import ScriptedRendezvous
@@ -160,7 +166,12 @@ def episode(i: int) -> dict:
     env, rv, act = _W["env"], _W["rv"], _W["rv_act"]
     start = _W["starts"][i]
     seed = _W["seed0"] + i
-    rv.reset(start, seed=seed)
+    extra = None
+    if _W["masses"]:
+        from copush.massrange import limit_for_mass
+        m = _W["masses"][i]
+        extra = {"mass": m, "max_steps": limit_for_mass(env.limit_points, m)}
+    rv.reset(start, seed=seed, extra=extra)
     budget = _W["episode_steps"] or rv.r["handoff_steps"]
     fell = False
     while rv.steps < budget:
@@ -177,6 +188,8 @@ def episode(i: int) -> dict:
            "pos_err_cm": {d: round(100 * e[d][0], 2) for d in DUCKS},
            "yaw_err_deg": {d: round(math.degrees(e[d][1]), 2) for d in DUCKS},
            "hit_box": dict(rv.collisions["box"]), "hit_ducks": rv.collisions["ducks"]}
+    if extra:
+        out.update(mass=extra["mass"], max_steps=extra["max_steps"])
     if _W["no_push"] or _W["episode_steps"] is not None:
         return out
     obs, _ = env.begin_push_phase()
@@ -286,14 +299,14 @@ def evaluate(a) -> int:
     starts = sdoc["starts"]
     n = min(a.starts or len(starts), len(starts))
     with Pool(a.workers, initializer=_init, initargs=(a.set, a.rendezvous, a.push, a.no_push, a.episode_steps,
-                                                           a.box_task_from)) as p:
+                                                           a.box_task_from, a.mass_range, a.mass_seed)) as p:
         eps = sorted(p.map(episode, range(n), chunksize=2), key=lambda e: e["i"])
     push = not a.no_push and a.episode_steps is None
     groups = {"all": eps, **{k: [e for e in eps if e["kind"] == k] for k in KINDS},
               "target_side_1+": [e for e in eps if e["flags"]["ducks_on_target_side"] > 0],
               "pairing_margin<5cm": [e for e in eps if e["flags"]["pairing_margin_m"] < 0.05]}
     doc = {"rendezvous": a.rendezvous, "push": None if a.no_push else a.push, "set": a.set,
-           "box_task_from": a.box_task_from,
+           "box_task_from": a.box_task_from, "mass_range": a.mass_range, "mass_seed": a.mass_seed,
            "episode_seed0": sdoc.get("episode_seed0", 10000), "n": n, "no_push": a.no_push,
            "episode_steps": a.episode_steps, "handoff_steps": None if a.episode_steps else 50,
            "summary": {g: summarize(v, push) for g, v in groups.items() if v}, "wall_s": round(time.time() - t0, 1),
@@ -325,7 +338,13 @@ def main() -> int:
     e.add_argument("--box-task-from", default=None,
                    help="a stage config whose box mass, step limit and reward version replace the rendezvous config's "
                         "(e.g. experiments/d2-heavybox/h1-heavy-finetune.yaml)")
+    e.add_argument("--mass-range", type=float, nargs=2, default=None, metavar=("LO", "HI"),
+                   help="h2: a box mass per start, stratified over [LO, HI] kg (needs --mass-seed and a --box-task-from with "
+                        "env.max_steps_by_mass); each start's mass and push limit are recorded. Default: the box task's fixed mass.")
+    e.add_argument("--mass-seed", type=int, default=None, help="rng seed of the --mass-range masses")
     a = ap.parse_args()
+    if a.cmd == "eval" and bool(a.mass_range) != (a.mass_seed is not None):
+        ap.error("--mass-range and --mass-seed go together")
     return make(a) if a.cmd == "make" else evaluate(a)
 
 
