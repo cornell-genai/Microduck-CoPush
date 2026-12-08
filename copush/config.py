@@ -55,7 +55,7 @@ DEFAULTS = {
                "fall_penalty": 10.0, "fall_min_down_s": 0.0, "fall_rate": 1.0, "box_fail_penalty": 5.0,
                "box_tilt_deg": 30.0, "box_lost_dist": 0.40, "cooperation_mode": "none", "coop_lambda": 5.0,
                "contact_penalty": 0.0, "contact_off_s": 0.3, "both_held_penalty": 0.0, "time_penalty_total": None,
-               "w_overlap": 0.0, "success_rule": "centre", "success_overlap": 0.80},
+               "w_overlap": 0.0, "success_rule": "overlap", "success_overlap": 0.80},
     "reward_versions": {"v1": {},
                         "v1.1": {"fall_min_down_s": 0.2, "w_yaw": 1.0, "box_fail_penalty": 10.0,
                                  "time_penalty": 0.03},

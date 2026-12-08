@@ -105,6 +105,10 @@ def test_defaults_are_off_and_unchanged(starts):
     d, h1, light = load_config(), load_stage(H1)[1], load_config(LIGHT_BOX_PATH)
     for c in (d, h1, light):
         assert c["env"]["max_steps_by_mass"] is None and c["reward"]["time_penalty_total"] is None
+    # the "default" episode was recorded when the centre rule was the default; since 2026-12-08 the default is the 80%
+    # overlap rule, so the case pins the centre rule and checks the default apart from it
+    assert d["reward"]["success_rule"] == "overlap"
+    d = {**d, "reward": {**d["reward"], "success_rule": "centre"}}
     cases = [("default", d, 20000, {"box": starts[0]}, "db84c25569c0", 12.255215351656993, 36, "success", 0.6, 130, 0.023077),
              ("light", light, 20000, {"box": starts[0]}, "cc9227ed66ed", 12.763329050566469, 21, "success", 0.15, 100, 0.03),
              ("h1", h1, 7, None, "afccff117558", -8.359829605808097, 130, "timeout", 0.6, 130, 0.023077)]

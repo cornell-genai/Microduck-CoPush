@@ -8,7 +8,8 @@ same episodes still come out identical afterwards.
 Cases (all deterministic, one env built once and reused, one worker):
   h1_s2_own_config   h1 seed 2 (runs/d2-heavybox-h1/s2/best.zip) on h1's own config, the first 20 starts of
                      experiments/test_sets/stage1_heavy_L2_200.json (the L2 duck start noise, 0.60 kg, 130 steps)
-  default_config     the same policy on configs/copush.yaml (the default), the first 5 starts of the clean heavy 200 set
+  default_config     the same policy on configs/copush.yaml as it was when recorded (the centre rule; since 2026-12-08 the
+                     default is the 80% overlap rule, so this case pins success_rule: centre), first 5 clean heavy starts
   light_box_config   the same policy on configs/copush-light-box.yaml, the first 5 starts of the clean heavy 200 set
 Recorded per episode, at full precision: reason, steps, return, contact_share_a, push_share_a, final_dist, final_yaw_deg.
 """
@@ -38,6 +39,8 @@ def case_cfg(name: str) -> dict:
         return H.set_cfg("heavy_L2")                     # h1's own evaluation config for the L2 sets
     cfg = load_config(LIGHT_BOX_PATH if name == "light_box_config" else None)
     cfg["env"]["stand_still"] = {**cfg["env"]["stand_still"], "enabled": True}
+    if name == "default_config":
+        cfg["reward"]["success_rule"] = "centre"        # the default at recording time (the overlap rule is the default now)
     return cfg
 
 

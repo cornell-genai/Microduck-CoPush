@@ -11,4 +11,5 @@ box: {mass: 0.15}
 env:
   max_steps: 100                      # 20 s episodes
   random: {box_mass: [0.10, 0.25]}    # only used when env.randomize is on
-reward: {version: v1.1}               # time penalty 0.03 x 100 steps = 3
+reward: {version: v1.1, success_rule: centre}   # time penalty 0.03 x 100 steps = 3; success = the box CENTRE inside
+                                      #   (the rule every light-box result used; the 80% overlap rule is the default since 2026-12-08)
