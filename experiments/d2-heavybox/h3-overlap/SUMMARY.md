@@ -73,6 +73,8 @@ For h3 seed 1, 22 of its 30 "under 50%" episodes end with overlap 0. For h1 seed
 
 h3 seed 1 minus h1 seed 2, paired: +14.0 (+7.3 to +20.7) new rule, +11.0 (+5.1 to +16.9) old rule. One push seed each, from the main run.
 
+In the pipeline, h1 seed 2's centre-rule task success is 69.5%, the same as in the h1 report. Its centre-rule cooperative success (64.0%) is one episode below the 64.5% in that report. The likely reason is that push share is measured over the whole episode, which here runs on after the centre enters.
+
 **All three push seeds** (added 2026-12-07 by `scripts/rl/h3_closeout.py`; full table in [results/closeout.md](results/closeout.md)):
 
 | push policy | cooperative, new rule | cooperative, old rule | mean final overlap |
@@ -90,9 +92,7 @@ h3 minus h1, three seeds each averaged per start: **+14.8 (+10.7 to +19.0) new r
 | h1 seeds 1 / 2 / 3 | 43.5 / 56.5 / 24.5% | 40.0 / 43.0 / 17.5% |
 | h3 seeds 1 / 2 / 3 | 46.0 / 50.5 / 37.5% | 46.0 / 47.0 / 33.5% |
 
-**h3 forgot the light box, as h1 did.** Against frozen L2-s2, task success is -52.8 points (-58.9 to -46.8) and cooperative success -8.3 (-12.4 to -4.3), both measurable. Against h1, task success shows no measurable difference (+3.2, -1.0 to +7.3), and cooperative success is measurably higher (+8.7, +5.6 to +11.7). The light-box policy wins mostly by one duck pushing alone (97.5% task, 50.5% cooperative). h3 is a heavy-box policy; L2-s2 stays the light-box one. The frozen and h1 rows match the h1 run's own forgetting check of 2026-11-25 exactly (same machine).
-
-h1's task success here is 69.5%, the same as in the h1 report. Its old-rule cooperative success here (64.0%) is one episode below the 64.5% in that report. The likely reason is that push share is measured over the whole episode, which here runs on after the centre enters.
+**h3 forgot the light box, as h1 did.** Against frozen L2-s2, task success is -52.8 points (-58.9 to -46.8) and cooperative success -8.3 (-12.4 to -4.3), both measurable. Against h1, task success shows no measurable difference (+3.2, -1.0 to +7.3), and cooperative success is measurably higher (+8.7, +5.6 to +11.7). About half of the light-box policy's wins are one duck pushing alone: in 94 of its 195 wins, the weaker duck did under 10% of the pushing (97.5% task, 50.5% cooperative). h3 is a heavy-box policy; L2-s2 stays the light-box one. The frozen and h1 rows match the h1 run's own forgetting check of 2026-11-25 exactly (same machine).
 
 ## Clips
 
@@ -110,6 +110,6 @@ h1's task success here is 69.5%, the same as in the h1 report. Its old-rule coop
 
 ## What it means and next step
 
-Rewarding the box's overlap and asking for 80% inside makes the ducks finish the push. They place the box deeper and win more often under the stricter rule (about +15 points, three seeds averaged), with no measurable loss under the old rule (some single-seed differences are below 0, the lowest being seed 2 on L1 at -8.0 against h1's three seeds). The gain holds through the full pipeline (+14.8 points under the new rule, three seeds each).
+Rewarding the box's overlap and asking for 80% inside makes the ducks finish the push. They place the box deeper and win more often under the stricter rule (about +15 points, three seeds averaged), with no measurable loss under the old rule (some single-seed differences are below 0, the lowest being seed 2 on L1 at -8.0 against h1 seed 2). The gain holds through the full pipeline (+14.8 points under the new rule, three seeds each).
 
 **Decided 2026-12-07 by the team lead: h3 seed 1 is the official heavy-box push policy** (`d2-push-heavy-h3-s1` on the policy release, sha256 `2027c2ee4ee72dc845bbba4926e32415fdf08762f065494422be71ef006c7929`). The 80% rule is the headline metric, with the centre rule reported next to it. Seeds 2 and 3 are on the release as `d2-push-heavy-h3-s2` and `-s3`. The light-box policy stays L2-s2.
