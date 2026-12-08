@@ -28,7 +28,7 @@ All rates are on 200 held-out starts the policy never trained on, with 95% inter
 
 | part | policy | cooperative success, 80% rule | cooperative success, centre rule | source |
 |---|---|---|---|---|
-| rendezvous | r6 seed 1 (`d2-rendezvous-r6-s1`) | docks 87.0% (81.6 to 91.0) | with the light-box push: 47.0% (40.2 to 53.9), against 36.5% scripted | [r6 summary](d2-rendezvous/r6-dock-payout/SUMMARY.md) |
+| rendezvous | r6 seed 1 (`d2-rendezvous-r6-s1`) | docks 168 of 200 (84.0%) in the heavy-box pipeline; 87.0% (81.6 to 91.0) in its own light-box run | light box, with the light-box push: 47.0% (40.2 to 53.9), against 36.5% scripted | [r6 summary](d2-rendezvous/r6-dock-payout/SUMMARY.md) |
 | push, heavy box | **h3 seed 1** (`d2-push-heavy-h3-s1`, sha256 `2027c2ee...7929`) | **74.5%** (68.0 to 80.0) clean starts; 76.0% (69.6 to 81.4) with the widest start noise (L2) | 80.5% (74.5 to 85.4) clean; 81.5% (75.5 to 86.3) L2 | [h3 summary](d2-heavybox/h3-overlap/SUMMARY.md) |
 | full pipeline | r6 seed 1, then h3 seed 1 | **65.0%** (58.2 to 71.3) | 75.0% (68.6 to 80.5) | [h3 close-out](d2-heavybox/h3-overlap/results/closeout.md) |
 | full pipeline, three push seeds | r6 seed 1, then h3 seeds 1 / 2 / 3 | 65.0 / 58.5 / 56.0% | 75.0 / 65.0 / 64.0% | [h3 close-out](d2-heavybox/h3-overlap/results/closeout.md) |
@@ -59,13 +59,13 @@ All three are D2 push policies fine-tuned on the heavy box, each with 3 seeds. h
 | light-box forgetting, task success against the light-box policy | -56.0 points | not run | -52.8 points |
 | PR | merged | [#30](https://github.com/cornell-genai/Microduck-CoPush/pull/30), labelled `failed-run` | [#29](https://github.com/cornell-genai/Microduck-CoPush/pull/29) |
 
-h2 is kept on record as a negative result: a heavier box got a longer step limit, which gave one duck enough time to push it in alone. [h2 summary](d2-heavybox/h2-mass-range/SUMMARY.md)
+h2 is kept on record as a negative result. The likely cause is that a heavier box got a longer step limit, giving one duck time to push it in alone. That is inferred from the success counts, since no solo speed was measured, and one of the two failing cells was in the middle third. [h2 summary](d2-heavybox/h2-mass-range/SUMMARY.md)
 
 ## Known limits
 
 - **The ducks see everything.** D2 gets its partner's exact position and heading, and the box and target poses, with no noise and no field of view. "Decentralized" in Stage 1 means each duck picks its own action, not that it knows less. Stage 2 removes the partner from the view. [d1-revisited notes](d1-revisited/NOTES.md)
 - **Most failures are timeouts.** h3 seed 1 timed out in 42 of 200 clean-set episodes (h1 seed 2: 86), and timeouts are still its main failure. In the pipeline it timed out in 58 of 200.
-- **The heavy-box policies forget the light box.** On the light box, h3's task success is 52.8 points (46.8 to 58.9) below the light-box policy L2-s2 (97.5%), and its cooperative success 8.3 points (4.3 to 12.4) below (50.5%). That is about where h1 is (no measurable difference in task success; h3 is measurably higher on cooperative success). L2-s2 stays the light-box policy. Most of L2-s2's light-box wins are one duck pushing alone.
+- **The heavy-box policies forget the light box.** On the light box, h3's task success is 52.8 points (46.8 to 58.9) below the light-box policy L2-s2 (97.5%), and its cooperative success 8.3 points (4.3 to 12.4) below (50.5%). That is about where h1 is (no measurable difference in task success; h3 is measurably higher on cooperative success). L2-s2 stays the light-box policy. About half of L2-s2's light-box wins are one duck pushing alone (in 94 of its 195 wins the weaker duck did under 10% of the pushing).
 - **Results differ between machines.** The same model file, run on Anmol's machine and on this one, gave different episodes: a replay of his frozen seed 1 matched his saved episodes in only 4 of 10 starts. On one machine, results repeat: the November forgetting check was reproduced exactly on 2026-12-07. Compare policies only within one run on one machine.
 - **The rendezvous policy was trained on the light box** and has not been retrained for the heavy one. The pipeline numbers use it as it is (168 of 200 dock).
 - **Every D2 heavy-box push policy descends from one policy** (L2-s2, then h1 seed 2). Seeds differ only in the PPO seed. h3's seeds spread widely: in the pipeline, 56.0 to 65.0% under the 80% rule.

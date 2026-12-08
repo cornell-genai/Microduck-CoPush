@@ -65,10 +65,10 @@ pushes it into the target together, and the same policy keeps working as the tea
   did under 25% of the pushing. The new headline needs both ducks to push.
 - **Heavy box h0 to h3** ([d2-heavybox](experiments/d2-heavybox/h1-heavy-finetune/SUMMARY.md)): h0
   measured how heavy a box one duck cannot move (0.60 kg); h1 fine-tuned the push policy on it and
-  cooperative success went from 24 to 27% to 60 to 71%, with no sharing reward: the task itself forced
+  cooperative success went from 24 to 28% to 60 to 71%, with no sharing reward: the task itself forced
   cooperation (the "lazy agent" problem, fixed through the task rather than the reward). h2 drew the box
   mass per episode from 0.50 to 0.70 kg with a step limit scaled to the mass ([h2 summary](experiments/d2-heavybox/h2-mass-range/SUMMARY.md), PR #30, a failed run): cooperative success rose 7 to 9
-  points on held-out starts but a lone duck passed 10% in the heavy third, so it failed its rule. h3
+  points on held-out starts but a lone duck passed 10% in the heavy and middle thirds, so it failed its rule. h3
   rewarded how much of the box is inside the target and counted success only at 80% inside ([h3 summary](experiments/d2-heavybox/h3-overlap/SUMMARY.md), PR #29): it passed its rule, and on
   the test sets cooperative success under the 80% rule rose 13.5 to 18.8 points against h1 with no
   measurable loss under the centre rule. h3 seed 1 is the official push policy. The comparison is in the
@@ -158,8 +158,9 @@ release with hashes; watch clips (review tool) before trusting a new metric.
   no-partner per-duck policy (Ashwin); Stage 3 compares per-duck and central control as the team grows
   (Ashwin per-duck, Anmol central) on a shared N-duck setup.
 - 2026-12-07: h2 (random box mass 0.50 to 0.70 kg) is not adopted: cooperative success rose, but a lone
-  duck passed 10% in the heavy third (longest step limit). A shorter heavy-end limit is the next thing
-  to try if the mass range is revisited.
+  duck passed 10% in the heavy third (longest step limit) and in the middle third. A shorter heavy-end
+  limit is the next thing to try if the mass range is revisited. It stays on record as a failed run
+  (PR #30).
 - 2026-12-07: h3 seed 1 is the official heavy-box push policy (it passed its decision rule; h2 did not),
   and the 80% rule is the headline metric, with the centre rule reported next to it. L2-s2 stays the
   light-box policy: h3, like h1, forgets the light box.
