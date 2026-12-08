@@ -14,11 +14,13 @@ from copush.config import effective_reward, load_config
 from copush.experiments import copy_box_task, load_stage, load_test_set, repo_path, target_entry_m
 
 H1 = "experiments/d2-heavybox/h1-heavy-finetune.yaml"
+H3 = "experiments/d2-heavybox/h3-overlap.yaml"
 RUN_L2 = "experiments/d2-steering/night5/run-l2/config.yaml"
 LIGHT = {"clean": "stage1_large", "noisy": "stage1_noisy_large", "L1": "stage1_L1_large", "L2": "stage1_L2_large"}
 
 
-HEAVY_CONFIGS = {H1}        # the configs that are meant to be the heavy box; every other config on disk must be the light box
+H2 = "experiments/d2-heavybox/h2-mass-range.yaml"
+HEAVY_CONFIGS = {H1, H2, H3}    # the configs that are meant to be the heavy box; every other config on disk must be the light box
 LIGHT_TIME_PENALTY = {"experiments/stage1b-turn-direction-fix/b-lower-time-penalty/config.yaml": 0.01}   # its ONE change (reward v1.3)
 LIGHT_BOX = {"box.mass": 0.15, "env.max_steps": 100, "reward.time_penalty": 0.03, "env.random.box_mass": [0.10, 0.25]}
 
@@ -91,6 +93,26 @@ def test_config_chooses_its_box_task(label):
         want = dict(LIGHT_BOX, **{"reward.time_penalty": LIGHT_TIME_PENALTY.get(label, 0.03)})
         assert got == want, f"{label} is not the light box: add `base: configs/copush-light-box.yaml` ({got})"
     assert s["env.randomize"] is False
+    # the overlap settings (h3) are off everywhere except h3's own config: every other config resolves to the centre rule
+    if label.split("::")[0] == H3:
+        assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("overlap", 8.0), label
+    else:
+        assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("centre", 0.0), label
+        assert s["reward"]["success_overlap"] == 0.80, label
+
+
+def test_default_config_uses_the_centre_rule_explicitly():
+    from copush.config import DEFAULT_PATH, DEFAULTS
+    import yaml
+    assert DEFAULTS["reward"]["success_rule"] == "centre" and DEFAULTS["reward"]["w_overlap"] == 0.0
+    assert yaml.safe_load(open(repo_path("configs/copush.yaml")))["reward"]["success_rule"] == "centre"
+    for path in (None, DEFAULT_PATH):
+        r = effective_reward(load_config(path))
+        assert (r["success_rule"], r["w_overlap"], r["success_overlap"]) == ("centre", 0.0, 0.80)
+    with pytest.raises(ValueError, match="success_rule"):
+        load_config(None, {"reward": {"success_rule": "nearly"}})
+    with pytest.raises(ValueError, match="success_overlap"):
+        load_config(None, {"reward": {"success_overlap": 1.5}})
 
 
 def test_h1_still_resolves_exactly_as_before():
@@ -103,7 +125,9 @@ def test_h1_still_resolves_exactly_as_before():
                                    "fall_mode": "terminate", "fall_penalty": 10.0, "fall_min_down_s": 0.2, "fall_rate": 1.0,
                                    "box_fail_penalty": 10.0, "box_tilt_deg": 30.0, "box_lost_dist": 0.40,
                                    "cooperation_mode": "none", "coop_lambda": 5.0, "contact_penalty": 0.0,
-                                   "contact_off_s": 0.3, "both_held_penalty": 0.0}
+                                   "contact_off_s": 0.3, "both_held_penalty": 0.0,
+                                   "time_penalty_total": None,                  # h2's setting, off by default
+                                   "w_overlap": 0.0, "success_rule": "centre", "success_overlap": 0.80}
 
 
 def test_extends_chain_and_loop(tmp_path):

@@ -38,6 +38,12 @@ explicit box pose instead (test sets, scripts/rl/test_set.py). Seeds in
 env.heldout_seeds are refused with split="train" (keep them for eval). env.curriculum (off) moves
 the target with set_curriculum_level(k), driven by copush.rl_callbacks.CurriculumCallback.
 
+Overlap (h3, copush.overlap): the state carries `overlap`, the fraction of the box footprint inside the target. Always
+measured: episode stats final_overlap, max_overlap, overlap_at_centre_entry, and both success rules (success_centre /
+success_overlap with their steps: the rule's condition held for success_hold_s at the end of some env step). Which rule
+ENDS the episode is reward.success_rule (centre by default; overlap needs overlap >= reward.success_overlap instead of the
+centre being inside); reward.w_overlap (0 = off) pays for the change in overlap each step.
+
 Reward: TaskReward(effective_reward(cfg)), i.e. reward.version from reward_versions. A fall counts
 once a duck has been down fall_min_down_s without a break (v1: immediately).
 
@@ -67,6 +73,7 @@ from gymnasium import spaces
 from copush import cooperation
 from copush.chirp import ChirpSensor
 from copush.config import effective_reward, load_config
+from copush.massrange import check_points, limit_for_mass
 from copush.rewards import TERMS, RewardMonitor, StepSummary, TaskReward, balance
 from copush.sim import BOX_HALF, CONTROL_DT, DUCKS, CoPushSim
 from copush.state import wrap_angle
@@ -80,7 +87,7 @@ OBS_NAMES = (["box_x", "box_y", "box_sin2e", "box_cos2e", "box_vx", "box_vy", "b
                 for n in ("dx", "dy", "sin_h", "cos_h", "contact", "shoepush", "speed")])
 LOG_COLUMNS = (["episode", "step", "t", "a_vx", "a_vyaw", "b_vx", "b_vyaw"]
                + [f"r_{k}" for k in TERMS] + ["reward", "return", "box_to_target", "yaw_error_deg",
-                                              "inside", "box_tilt_deg", "b"]
+                                              "inside", "overlap", "box_tilt_deg", "b"]
                + [f"{d}_{n}" for d in ("a", "b")
                   for n in ("policy", "contact_time", "push_force", "contact_force", "fallen", "down")]
                + ["reason", "flags"])
@@ -140,6 +147,15 @@ class CoPushEnv(gym.Env):
             raise ValueError(f"start_mode must be in_contact or approach, got {self.start_mode!r}")
         self.rcfg = effective_reward(self.cfg)
         self.task = TaskReward(self.rcfg)
+        # per-episode box task (off by default): env.max_steps_by_mass = [[mass, steps], ...] makes the episode's step limit a
+        # function of its box mass; reward.time_penalty_total makes the per-step time penalty total / that episode's limit
+        pts = self.ecfg.get("max_steps_by_mass")
+        self.limit_points = None if pts is None else check_points(pts)
+        tpt = self.rcfg.get("time_penalty_total")
+        self.time_penalty_total = None if tpt is None else float(tpt)
+        if self.time_penalty_total is not None and self.time_penalty_total <= 0:
+            raise ValueError(f"reward.time_penalty_total must be positive, got {tpt!r}")
+        self.max_steps = int(self.ecfg["max_steps"])         # this episode's step limit (set at every reset)
         self.sim = CoPushSim(self.cfg)                       # shares self.cfg (randomize edits its box)
         self.box0 = dict(self.cfg["box"])
         sn = self.cfg.get("start_noise") or {}
@@ -263,7 +279,8 @@ class CoPushEnv(gym.Env):
         super().reset(seed=seed)
         box = self.cfg["box"]
         bs = self.ecfg["box_start"]
-        pose = (options or {}).get("box")
+        opts = options or {}
+        pose = opts.get("box")
         if pose is not None:                              # an explicit start (test sets)
             box.update({k: float(pose[k]) for k in ("x", "y", "yaw")})
             self.sim.set_box_mass(self.box0["mass"])
@@ -287,8 +304,11 @@ class CoPushEnv(gym.Env):
         else:
             box.update({k: self.box0[k] for k in ("x", "y", "yaw")})
             self.sim.set_box_mass(self.box0["mass"])
-        if self.mass_range:                               # a different box mass every episode (seeded by reset)
+        if opts.get("mass") is not None:                  # an explicit mass wins over the config's and over the draw
+            self.sim.set_box_mass(float(opts["mass"]))
+        elif self.mass_range:                             # a different box mass every episode (seeded by reset)
             self.sim.set_box_mass(float(self.np_random.uniform(*self.mass_range)))
+        self._set_episode_limit(opts.get("max_steps"))
         if self.start_mode == "in_contact":
             for attempt in range(self.max_resamples + 1):          # start noise: redraw starts that fail the check
                 noise = self._draw_start_noise() if self.start_noise_on else None
@@ -308,6 +328,18 @@ class CoPushEnv(gym.Env):
             st = self.sim.reset()
         return self._begin_episode(st, f"episode {self.episode + 1} box=({box['x']:.3f},{box['y']:.3f},"
                                        f"{box['yaw']:.1f}deg,{box['mass']:.3f}kg) seed={seed}")
+
+    def _set_episode_limit(self, explicit=None) -> None:
+        """This episode's step limit (an explicit options["max_steps"], else the table at the box mass now, else
+        env.max_steps) and, with reward.time_penalty_total, its per-step time penalty (total / limit)."""
+        if explicit is not None:
+            self.max_steps = int(explicit)
+        elif self.limit_points is not None:
+            self.max_steps = limit_for_mass(self.limit_points, self.cfg["box"]["mass"])
+        else:
+            self.max_steps = int(self.ecfg["max_steps"])
+        if self.time_penalty_total is not None:
+            self.task.c["time_penalty"] = self.time_penalty_total / self.max_steps
 
     def begin_push_phase(self, settle: bool = True):
         """Start a push episode from where the ducks stand now (after a rendezvous phase, copush.rendezvous): stand
@@ -332,7 +364,10 @@ class CoPushEnv(gym.Env):
         self.episode += 1
         self.steps, self.ret = 0, 0.0
         self.no_contact = {d: 0.0 for d in DUCKS}
-        self.success_held = 0.0
+        self.success_held = 0.0                           # the held time of the rule that ends the episode
+        self.held_c = self.held_o = 0.0                   # held times of the centre rule and of the overlap rule
+        self.ov = {"max": st["overlap"], "entry": st["overlap"] if st["inside"] else None,
+                   "success_centre_step": None, "success_overlap_step": None}
         self.was_down = {d: False for d in DUCKS}
         self.down_run = {d: 0.0 for d in DUCKS}
         self.fell = {d: False for d in DUCKS}             # counted falls (fall_min_down_s)
@@ -413,6 +448,8 @@ class CoPushEnv(gym.Env):
         rc = self.rcfg
         newly_fell = False
         tol = math.radians(rc["success_yaw_deg"])
+        by_overlap = rc.get("success_rule", "centre") == "overlap"
+        ov_th = float(rc.get("success_overlap", 0.80)) - 1e-9
         self._track_switches(st0)                        # e.g. set_hold() between steps
         for k in range(self.n_ctrl):
             st = self.sim.step(cmds if k == 0 else None)
@@ -435,8 +472,14 @@ class CoPushEnv(gym.Env):
                 self.was_down[d] = down
                 any_down |= down
             down_s += CONTROL_DT if any_down else 0.0
-            ok = st["inside"] and st["yaw_error"] <= tol and not any_down
-            self.success_held = self.success_held + CONTROL_DT if ok else 0.0
+            ok_c = st["inside"] and st["yaw_error"] <= tol and not any_down
+            ok_o = st["overlap"] >= ov_th and st["yaw_error"] <= tol and not any_down
+            self.held_c = self.held_c + CONTROL_DT if ok_c else 0.0
+            self.held_o = self.held_o + CONTROL_DT if ok_o else 0.0
+            ok = ok_o if by_overlap else ok_c
+            self.success_held = self.held_o if by_overlap else self.held_c
+            if st["inside"] and self.ov["entry"] is None:
+                self.ov["entry"] = st["overlap"]          # the box centre has just come inside
             self._track_switches(st)
             if k < self.n_ctrl - 1:
                 flags += self.monitor.update(st, reward=0.0)[1]
@@ -447,15 +490,23 @@ class CoPushEnv(gym.Env):
                               success_held_s=self.success_held,
                               fell=newly_fell, down_s=down_s, box_tilt_deg=st["box"]["tilt_deg"], box_lost=lost,
                               inside=st["inside"], off_box_s=dict(self.no_contact), push=push,
-                              both_held=both_held, in_success_state=ok)
+                              both_held=both_held, in_success_state=ok,
+                              overlap_before=st0["overlap"], overlap_after=st["overlap"])
         terms, terminated, reason = self.task.step(summary)
         reward = float(sum(terms.values()))
         flags += self.monitor.update(st, reward=reward)[1]
         self.steps += 1
         self.ret += reward
-        truncated = not terminated and self.steps >= self.ecfg["max_steps"]
+        truncated = not terminated and self.steps >= self.max_steps
         if truncated:
             reason = "timeout"
+        self.ov["max"] = max(self.ov["max"], st["overlap"])
+        if reason in (None, "success", "timeout"):         # both rules are measured whichever one ends the episode
+            hold = rc["success_hold_s"] - 1e-9
+            if self.ov["success_centre_step"] is None and self.held_c >= hold:
+                self.ov["success_centre_step"] = self.steps
+            if self.ov["success_overlap_step"] is None and self.held_o >= hold:
+                self.ov["success_overlap_step"] = self.steps
         self.state = st
         self._sense(st, st0)
         b = balance(push["duck_a"], push["duck_b"])
@@ -472,7 +523,8 @@ class CoPushEnv(gym.Env):
         s["flags"] += flags
         info = {"terms": terms, "b": b, "push_force": push, "contact_force": force,
                 "contact_time": ctime, "reason": reason, "flags": flags,
-                "box_to_target": st["box_to_target"], "yaw_error": st["yaw_error"], "inside": st["inside"]}
+                "box_to_target": st["box_to_target"], "yaw_error": st["yaw_error"], "inside": st["inside"],
+                "overlap": st["overlap"]}
         for t, kind, msg in self.sim.pop_events():
             self._event(t, kind, msg)
         for f in flags:
@@ -487,6 +539,7 @@ class CoPushEnv(gym.Env):
                 "return": self.ret, "terms": dict(s["terms"]), "reason": reason, "steps": self.steps,
                 "fell": dict(self.fell), "stood_up": dict(s["stood_up"]),
                 "reward_version": self.rcfg["version"], "layout": self.ecfg["layout"],
+                "mass": float(self.cfg["box"]["mass"]), "max_steps": self.max_steps, "time_penalty": self.task.c["time_penalty"],
                 "push_share": {d: (s["push"][d] / tot_push if tot_push > 0 else float("nan")) for d in DUCKS},
                 # cooperation (copush.cooperation): impulses in N s over the episode; contact = force magnitude on the
                 # box, push = its part toward the target. cooperative: success and each duck's contact share >= threshold
@@ -496,7 +549,12 @@ class CoPushEnv(gym.Env):
                 "contact_time": dict(s["contact_time"]), "start_dist": s["start_dist"],
                 "cmd_vx_mean": {d: s["cmd_vx"][d] / self.steps for d in DUCKS},
                 "final_dist": st["box_to_target"], "min_dist": s["min_dist"],
-                "final_yaw_deg": math.degrees(st["yaw_error"]), "flags": list(s["flags"])}
+                "final_yaw_deg": math.degrees(st["yaw_error"]), "flags": list(s["flags"]),
+                "success_rule": rc.get("success_rule", "centre"), "success_overlap_threshold": float(rc.get("success_overlap", 0.80)),
+                "final_overlap": st["overlap"], "max_overlap": self.ov["max"], "overlap_at_centre_entry": self.ov["entry"],
+                "success_centre": self.ov["success_centre_step"] is not None, "success_centre_step": self.ov["success_centre_step"],
+                "success_overlap": self.ov["success_overlap_step"] is not None,
+                "success_overlap_step": self.ov["success_overlap_step"]}
         self._log_row(action, terms, reward, st, b, push, force, ctime, reason, flags)
         return self._stacked_obs(st), reward, terminated, truncated, info
 
@@ -564,7 +622,7 @@ class CoPushEnv(gym.Env):
                **{f"r_{k}": f"{v:.5f}" for k, v in terms.items()},
                "reward": f"{reward:.5f}", "return": f"{self.ret:.5f}",
                "box_to_target": f"{st['box_to_target']:.5f}", "yaw_error_deg": f"{math.degrees(st['yaw_error']):.3f}",
-               "inside": int(st["inside"]), "box_tilt_deg": f"{st['box']['tilt_deg']:.3f}", "b": f"{b:.4f}",
+               "inside": int(st["inside"]), "overlap": f"{st['overlap']:.4f}", "box_tilt_deg": f"{st['box']['tilt_deg']:.3f}", "b": f"{b:.4f}",
                "reason": reason or "", "flags": " | ".join(flags)}
         for d, p in (("duck_a", "a"), ("duck_b", "b")):
             row.update({f"{p}_policy": st[d]["policy"], f"{p}_contact_time": f"{ctime[d]:.2f}",

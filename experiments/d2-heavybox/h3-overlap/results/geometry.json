@@ -1,0 +1,224 @@
+{
+ "target": {
+  "size_m": [
+   0.4,
+   0.2
+  ],
+  "yaw_deg": 90,
+  "area_cm2": 800.0
+ },
+ "box_footprint_m": [
+  0.28,
+  0.1
+ ],
+ "sets": {
+  "clean": {
+   "n": 200,
+   "target": {
+    "x": 0.95,
+    "y": -0.3,
+    "yaw": 90
+   },
+   "first_edge_crossed_is_a_depth_edge_(0.20_dim)": 200,
+   "first_edge_crossed_is_a_length_edge_(0.40_dim)": 0,
+   "push_direction_off_the_depth_axis_deg": {
+    "n": 200,
+    "min": 11.987978953238091,
+    "p10": 15.950747121671418,
+    "p50": 26.495546679303523,
+    "p90": 36.49612608922326,
+    "max": 41.148427492976104,
+    "mean": 26.190352411277864
+   },
+   "start_box_yaw_error_deg": {
+    "n": 200,
+    "min": 0.06100000000000705,
+    "p10": 4.1419000000000015,
+    "p50": 21.630000000000003,
+    "p90": 39.7881,
+    "max": 44.827,
+    "mean": 21.716615
+   }
+  },
+  "noisy": {
+   "n": 200,
+   "target": {
+    "x": 0.95,
+    "y": -0.3,
+    "yaw": 90
+   },
+   "first_edge_crossed_is_a_depth_edge_(0.20_dim)": 200,
+   "first_edge_crossed_is_a_length_edge_(0.40_dim)": 0,
+   "push_direction_off_the_depth_axis_deg": {
+    "n": 200,
+    "min": 11.57145673244901,
+    "p10": 15.878046789501521,
+    "p50": 26.87185644650372,
+    "p90": 35.36643114476516,
+    "max": 42.90808866803222,
+    "mean": 26.041915417469475
+   },
+   "start_box_yaw_error_deg": {
+    "n": 200,
+    "min": 0.15500000000000114,
+    "p10": 5.707499999999999,
+    "p50": 22.835,
+    "p90": 40.497099999999996,
+    "max": 44.716,
+    "mean": 23.074105
+   }
+  },
+  "L1": {
+   "n": 200,
+   "target": {
+    "x": 0.95,
+    "y": -0.3,
+    "yaw": 90
+   },
+   "first_edge_crossed_is_a_depth_edge_(0.20_dim)": 200,
+   "first_edge_crossed_is_a_length_edge_(0.40_dim)": 0,
+   "push_direction_off_the_depth_axis_deg": {
+    "n": 200,
+    "min": 11.987978953238091,
+    "p10": 15.950747121671418,
+    "p50": 26.495546679303523,
+    "p90": 36.49612608922326,
+    "max": 41.148427492976104,
+    "mean": 26.190352411277864
+   },
+   "start_box_yaw_error_deg": {
+    "n": 200,
+    "min": 0.06100000000000705,
+    "p10": 4.1419000000000015,
+    "p50": 21.630000000000003,
+    "p90": 39.7881,
+    "max": 44.827,
+    "mean": 21.716615
+   }
+  },
+  "L2": {
+   "n": 200,
+   "target": {
+    "x": 0.95,
+    "y": -0.3,
+    "yaw": 90
+   },
+   "first_edge_crossed_is_a_depth_edge_(0.20_dim)": 200,
+   "first_edge_crossed_is_a_length_edge_(0.40_dim)": 0,
+   "push_direction_off_the_depth_axis_deg": {
+    "n": 200,
+    "min": 11.987978953238091,
+    "p10": 15.950747121671418,
+    "p50": 26.495546679303523,
+    "p90": 36.49612608922326,
+    "max": 41.148427492976104,
+    "mean": 26.190352411277864
+   },
+   "start_box_yaw_error_deg": {
+    "n": 200,
+    "min": 0.06100000000000705,
+    "p10": 4.1419000000000015,
+    "p50": 21.630000000000003,
+    "p90": 39.7881,
+    "max": 44.827,
+    "mean": 21.716615
+   }
+  },
+  "check": {
+   "n": 200,
+   "target": {
+    "x": 0.95,
+    "y": -0.3,
+    "yaw": 90
+   },
+   "first_edge_crossed_is_a_depth_edge_(0.20_dim)": 200,
+   "first_edge_crossed_is_a_length_edge_(0.40_dim)": 0,
+   "push_direction_off_the_depth_axis_deg": {
+    "n": 200,
+    "min": 11.724913727135023,
+    "p10": 15.467358114803556,
+    "p50": 26.57914655416166,
+    "p90": 35.953500188652306,
+    "max": 41.72408594199656,
+    "mean": 26.152884788322066
+   },
+   "start_box_yaw_error_deg": {
+    "n": 200,
+    "min": 0.07699999999999818,
+    "p10": 4.333299999999999,
+    "p50": 23.201500000000003,
+    "p90": 39.93869999999999,
+    "max": 44.726,
+    "mean": 22.607685
+   }
+  }
+ },
+ "table": {
+  "turned_0_deg": {
+   "inside_edge_cm": {
+    "50%": {
+     "centre_inside_edge_cm": 0.0
+    },
+    "60%": {
+     "centre_inside_edge_cm": 1.0000000000000009
+    },
+    "70%": {
+     "centre_inside_edge_cm": 2.0000000000000004
+    },
+    "80%": {
+     "centre_inside_edge_cm": 3.0
+    },
+    "90%": {
+     "centre_inside_edge_cm": 4.000000000000001
+    },
+    "100%": {
+     "centre_inside_edge_cm": 4.99999999
+    }
+   },
+   "centre_window_ge_80": {
+    "half_depth_cm": 7.000000000000001,
+    "half_length_cm": 11.600000000000001,
+    "area_cm2": 306.33000000000004,
+    "share_of_zone_area": 0.38291249999999993
+   }
+  },
+  "turned_15_deg": {
+   "inside_edge_cm": {
+    "50%": {
+     "centre_inside_edge_cm": 1.3877787807814457e-15
+    },
+    "60%": {
+     "centre_inside_edge_cm": 0.9659258262890685
+    },
+    "70%": {
+     "centre_inside_edge_cm": 1.9723550644727723
+    },
+    "80%": {
+     "centre_inside_edge_cm": 3.1615931407514495
+    },
+    "90%": {
+     "centre_inside_edge_cm": 4.711438376106693
+    },
+    "100%": {
+     "centre_inside_edge_cm": 8.452721597150518
+    }
+   },
+   "centre_window_ge_80": {
+    "half_depth_cm": 6.800000000000001,
+    "half_length_cm": 11.8,
+    "area_cm2": 291.9700000000001,
+    "share_of_zone_area": 0.3649624999999999
+   }
+  },
+  "centre_rule_window": {
+   "area_cm2": 800.0,
+   "share_of_zone_area": 1.0,
+   "note": "the centre rule accepts any centre inside the zone (inside edge >= 0 cm; overlap can be as low as 25% at a corner, 50% on a long edge)"
+  }
+ },
+ "box_area_cm2": 280.00000000000006,
+ "lowest_overlap_with_centre_inside": {
+  "turned_0_deg": 0.25,
+  "turned_15_deg": 0.16817980016835368
+ }
+}
