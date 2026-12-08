@@ -193,7 +193,12 @@ def episode(i: int) -> dict:
                contact_share_a=None if ch != ch else round(float(ch), 4),
                contact_impulse={d: round(float(es["contact_impulse"][d]), 4) for d in DUCKS},
                push_impulse={d: round(float(es["push_impulse"][d]), 4) for d in DUCKS},
-               cooperative=bool(es["cooperative"]), cooperative_threshold=es["cooperative_threshold"])
+               cooperative=bool(es["cooperative"]), cooperative_threshold=es["cooperative_threshold"],
+               # h3: both success rules and the box's overlap with the target are always measured; push_success is the rule that
+               # ends the episode (the centre rule unless the box task says otherwise: --box-task-from experiments/d2-heavybox/h3-overlap.yaml)
+               push_rule=es["success_rule"], push_success_centre=bool(es["success_centre"]), push_success_centre_step=es["success_centre_step"],
+               push_success_overlap=bool(es["success_overlap"]), push_success_overlap_step=es["success_overlap_step"],
+               push_final_overlap=round(float(es["final_overlap"]), 5), push_max_overlap=round(float(es["max_overlap"]), 5))
     return out
 
 

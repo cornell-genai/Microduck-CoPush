@@ -51,7 +51,7 @@ REWARDS: Dict[str, RewardFn] = {"progress": progress_reward}
 
 # ── RL reward (copush.env) ───────────────────────────────────────────────────
 
-TERMS = ("pos", "yaw", "success", "time", "fall", "box_fail", "coop", "contact", "both_held")
+TERMS = ("pos", "yaw", "success", "time", "fall", "box_fail", "coop", "contact", "both_held", "overlap")
 
 
 def balance(f_a: float, f_b: float) -> float:
@@ -81,6 +81,8 @@ class StepSummary:
     # averaged over every substep of the env step (N)
     both_held: bool = False             # both ducks commanded stand-still (vx below the threshold) this step
     in_success_state: bool = False      # the success condition (box in target, yaw ok, ducks up) holds at the end
+    overlap_before: float = 0.0         # fraction of the box footprint inside the target (copush.overlap), start of the step
+    overlap_after: float = 0.0          # ... and at the end
 
 
 class TaskReward:
@@ -96,6 +98,8 @@ class TaskReward:
       coop     gated_balanced: coop_lambda * max(0, dist_before - dist_after) * balance(F_A, F_B)
       contact  -contact_penalty per duck off the box for > contact_off_s, unless the box is inside
       both_held -both_held_penalty when both ducks hold (stand-still) and the success condition does not hold
+      overlap  w_overlap * (overlap_after - overlap_before): the CHANGE in the share of the box inside the target, so a
+               box that sits still earns nothing and one pushed out is charged what pushing it in paid (0 when w_overlap = 0)
 
     `step()` returns (terms, terminated, reason); every term in TERMS is present (0 if unused),
     so logs always have the same columns. Failures are checked before success.
@@ -118,6 +122,8 @@ class TaskReward:
             t["contact"] = -c["contact_penalty"] * n_off
         if c.get("both_held_penalty", 0.0) and s.both_held and not s.in_success_state:
             t["both_held"] = -c["both_held_penalty"]
+        if c.get("w_overlap", 0.0):
+            t["overlap"] = c["w_overlap"] * (s.overlap_after - s.overlap_before)
         reason = None
         if c["fall_mode"] == "terminate":
             if s.fell:
