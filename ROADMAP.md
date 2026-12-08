@@ -22,19 +22,18 @@ episode, to check that the other cannot do the task alone.
 A team of ducks, each deciding for itself from what it can sense, starts anywhere near a box and
 pushes it into the target together, and the same policy keeps working as the team grows.
 
-## Stage 1: two-duck cooperative push (closing; done once main is tagged `stage1-v1`)
+## Stage 1: two-duck cooperative push (closed 2026-12-08, tag `stage1-v1`)
 
 - **Goal:** two ducks start apart, walk to the box, and push the heavy box into the target together.
 - **Owners:** Ashwin (per-duck D2 pipeline, the official one), Anmol (central controller).
-- **Branches:** all merged to `main` except h3 (`d2-overlap`,
-  [PR #29](https://github.com/cornell-genai/Microduck-CoPush/pull/29)), h2 as a failed run
-  (`d2-massrange`, [PR #30](https://github.com/cornell-genai/Microduck-CoPush/pull/30)), Anmol's
+- **Branches:** all merged to `main` (h3 in [PR #29](https://github.com/cornell-genai/Microduck-CoPush/pull/29),
+  h2 as a failed run in [PR #30](https://github.com/cornell-genai/Microduck-CoPush/pull/30)) except Anmol's
   heavy-box central work (`steering`, [PR #27](https://github.com/cornell-genai/Microduck-CoPush/pull/27))
-  and the review tool v2 (`review-tool-v2`, [PR #26](https://github.com/cornell-genai/Microduck-CoPush/pull/26)).
-- **Status (2026-12-07):** the pipeline works and the numbers are in
+  and the review tool v2 (`review-tool-v2`, [PR #26](https://github.com/cornell-genai/Microduck-CoPush/pull/26)),
+  which are not needed for the tag.
+- **Status (2026-12-08):** closed. The pipeline works and the numbers are in
   [experiments/STAGE1_SUMMARY.md](experiments/STAGE1_SUMMARY.md). The push policy is h3 seed 1; its
-  release, forgetting check and three-seed pipeline are done. What is left before the tag (merging the
-  open PRs, the h3 review session) is listed there.
+  release, forgetting check and three-seed pipeline are done, and the 80% rule is the default.
 - **Decision rule (what "done" meant):** on 200 held-out starts, the rendezvous-then-push pipeline
   reaches cooperative success measurably above the scripted baseline, and the push policy's cooperative
   success is measurably above the light-box policy's on the heavy box with both solo tests under 10%.
@@ -106,7 +105,7 @@ pushes it into the target together, and the same policy keeps working as the tea
   the teacher's (paired on the same starts, 3 seeds averaged, the 95% interval's lower end above
   -5 points), with both solo tests under 10%. If it falls short, the fallback is seeing neighbours only
   within a short range (a distance-limited partner view).
-- **Status:** not started. Starts when Stage 1 is tagged.
+- **Status:** starting 2026-12-08, after the Stage 1 tag.
 
 ## Stage 3: scaling to more ducks (starts after Stage 2 passes)
 

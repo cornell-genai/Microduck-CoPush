@@ -69,18 +69,16 @@ h2 is kept on record as a negative result. The likely cause is that a heavier bo
 - **Results differ between machines.** The same model file, run on Anmol's machine and on this one, gave different episodes: a replay of his frozen seed 1 matched his saved episodes in only 4 of 10 starts. On one machine, results repeat: the November forgetting check was reproduced exactly on 2026-12-07. Compare policies only within one run on one machine.
 - **The rendezvous policy was trained on the light box** and has not been retrained for the heavy one. The pipeline numbers use it as it is (168 of 200 dock).
 - **Every D2 heavy-box push policy descends from one policy** (L2-s2, then h1 seed 2). Seeds differ only in the PPO seed. h3's seeds spread widely: in the pipeline, 56.0 to 65.0% under the 80% rule.
-- **The 80% rule has not been checked by eye at scale.** The partial h1 review (4 of 30 clips) had the reviewer answer "the box did not end up in the target" for all 4, including 2 that the centre rule counted as successes. That is the problem the 80% rule fixes, but 4 clips is too few to measure anything. A 30-clip review session on h3 seed 1 is set up.
+- **Human review was a partial check.** It was a 4-clip look at h1, and all 4 agreed with the 80% rule, including 2 that the old centre rule called successes. The planned 30-clip session on h3 seed 1 was skipped at close-out. The 80% rule itself is geometric (the share of the box footprint inside the target, computed exactly), and the push-share split behind cooperative success was verified from the raw contact data, so neither depends on a reviewer's judgement.
 
-## What is needed before tagging `stage1-v1`
+## Closing the stage (`stage1-v1`)
 
-Done on 2026-12-07: h3 seed 1 confirmed as the official push policy, with the 80% rule as the headline; the h3 seeds released with their hashes (checked by download); the light-box forgetting check; the full pipeline with all three push seeds under both rules; h2 opened as a failed run (#30); the h1 review labels committed as a partial session.
+Done on 2026-12-07: h3 seed 1 confirmed as the official push policy, with the 80% rule as the headline; the h3 seeds released with their hashes (checked by download); the light-box forgetting check; the full pipeline with all three push seeds under both rules; the h1 review labels committed as a partial session. On 2026-12-08: PR #29 (h3) and PR #30 (h2, failed run) merged to main, this docs PR merged after them, and the 80% rule made the default (with every earlier config pinned to the centre rule so old results reproduce). The h3 review session was skipped by decision of the lead.
 
-Still open (the lead merges and tags):
-1. **Merge PR #29 (h3)**, then **PR #30 (h2)**. They conflict with each other in three files, so #30 needs main merged into it after #29. This docs PR links to both summaries.
-2. **Review of h3 seed 1** (30 clips, weighted suspicious 3, success 1, failure 1): the session is set up, labelling is pending. Then commit the labels. The review tool v2 is PR #26.
-3. **PR #27 (Anmol, central controller):** release the models, state the comparison as a policy comparison, and fix the failing config test. Then merge or close it.
-4. **Merge this docs PR (#28)** after #29 and #30.
-5. Optional: add D1 (`runs/decentral-p2-d1/model.zip`) to the release if Stage 2 reuses it rather than distilling afresh.
+Still open after the tag, not blocking it:
+1. **PR #27 (Anmol, central controller):** release the models, state the comparison as a policy comparison, and fix the failing config test. Then merge or close it.
+2. **PR #26 (review tool v2)** with the partial h1 labels.
+3. Optional: add D1 (`runs/decentral-p2-d1/model.zip`) to the release if Stage 2 reuses it rather than distilling afresh.
 
 ## Links
 

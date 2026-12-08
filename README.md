@@ -13,10 +13,11 @@ AI club project, fall 2026.
 
 One line per stage; the plan, owners, branches and decision rules are in [ROADMAP.md](ROADMAP.md).
 
-- **Stage 1, two-duck cooperative push: closing.** The ducks start apart, walk to a 0.60 kg box that one
-  duck cannot move alone, and push it fully into the target together. Headline numbers below. What
-  remains before the `stage1-v1` tag is in [experiments/STAGE1_SUMMARY.md](experiments/STAGE1_SUMMARY.md).
-- **Stage 2, no-partner per-duck policy: next.** A duck that sees only itself, the box and the target
+- **Stage 1, two-duck cooperative push: closed (tag `stage1-v1`).** The ducks start apart, walk to a 0.60 kg box that one
+  duck cannot move alone, and push it fully into the target together. Headline numbers below; the full
+  story, the official numbers and the known limits are in
+  [experiments/STAGE1_SUMMARY.md](experiments/STAGE1_SUMMARY.md).
+- **Stage 2, no-partner per-duck policy: in progress.** A duck that sees only itself, the box and the target
   (no partner positions), with a short memory, distilled from the Stage 1 policy. Branch
   `decentralized-nopartner`.
 - **Stage 3, scaling to more ducks: planned.** Per-duck control (`decentralized-scale`) against a
