@@ -1,0 +1,441 @@
+{
+ "version": 2,
+ "run": "h1-heavy-finetune",
+ "policy": "s2",
+ "policy_file": "runs/d2-heavybox-h1/s2/best.zip",
+ "policy_sha256": "73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c",
+ "results_file": "experiments/d2-heavybox/h1-heavy-finetune/results/episodes_200.json",
+ "reviewer": "ashwin",
+ "coop_source": {
+  "contact_impulse": 200
+ },
+ "sampling": {
+  "n": 30,
+  "group": null,
+  "seed": 0,
+  "coop_min": 0.25,
+  "group_sizes": {
+   "success": 126,
+   "failure": 67,
+   "suspicious": 7
+  },
+  "weights": {
+   "success": 1.0,
+   "failure": 1.0,
+   "suspicious": 3.0
+  },
+  "selected": {
+   "set": "heavy200_L2",
+   "mode": "both"
+  },
+  "seed_by": "id"
+ },
+ "variant": "heavy200_L2/both",
+ "test_set": "experiments/test_sets/stage1_heavy_L2_200.json",
+ "config": "experiments/d2-heavybox/h1-heavy-finetune.yaml",
+ "max_steps": 130,
+ "sample_counts": {
+  "success": 12,
+  "failure": 11,
+  "suspicious": 7
+ },
+ "date": "2026-11-28",
+ "session_status": "partial",
+ "session_note": "Partial session: 4 of 30 clips labelled, stopped on 2026-12-07 when h3 seed 1 became the official push policy; the next review session is on h3 seed 1. Too few labels to estimate how often a person disagrees with the metric.",
+ "sample": [
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|39|10039",
+   "i": 30,
+   "start_id": 39,
+   "episode_seed": 10039,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|200|10200",
+   "i": 141,
+   "start_id": 200,
+   "episode_seed": 10200,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|164|10164",
+   "i": 116,
+   "start_id": 164,
+   "episode_seed": 10164,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|160|10160",
+   "i": 112,
+   "start_id": 160,
+   "episode_seed": 10160,
+   "group": "suspicious"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|252|10252",
+   "i": 193,
+   "start_id": 252,
+   "episode_seed": 10252,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|82|10082",
+   "i": 54,
+   "start_id": 82,
+   "episode_seed": 10082,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|192|10192",
+   "i": 135,
+   "start_id": 192,
+   "episode_seed": 10192,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|253|10253",
+   "i": 194,
+   "start_id": 253,
+   "episode_seed": 10253,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|249|10249",
+   "i": 190,
+   "start_id": 249,
+   "episode_seed": 10249,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|227|10227",
+   "i": 168,
+   "start_id": 227,
+   "episode_seed": 10227,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|86|10086",
+   "i": 58,
+   "start_id": 86,
+   "episode_seed": 10086,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|218|10218",
+   "i": 159,
+   "start_id": 218,
+   "episode_seed": 10218,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|217|10217",
+   "i": 158,
+   "start_id": 217,
+   "episode_seed": 10217,
+   "group": "suspicious"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|128|10128",
+   "i": 85,
+   "start_id": 128,
+   "episode_seed": 10128,
+   "group": "suspicious"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|72|10072",
+   "i": 46,
+   "start_id": 72,
+   "episode_seed": 10072,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|114|10114",
+   "i": 74,
+   "start_id": 114,
+   "episode_seed": 10114,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|85|10085",
+   "i": 57,
+   "start_id": 85,
+   "episode_seed": 10085,
+   "group": "suspicious"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|64|10064",
+   "i": 42,
+   "start_id": 64,
+   "episode_seed": 10064,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|203|10203",
+   "i": 144,
+   "start_id": 203,
+   "episode_seed": 10203,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|174|10174",
+   "i": 124,
+   "start_id": 174,
+   "episode_seed": 10174,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|137|10137",
+   "i": 93,
+   "start_id": 137,
+   "episode_seed": 10137,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|21|10021",
+   "i": 17,
+   "start_id": 21,
+   "episode_seed": 10021,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|238|10238",
+   "i": 179,
+   "start_id": 238,
+   "episode_seed": 10238,
+   "group": "suspicious"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|26|10026",
+   "i": 22,
+   "start_id": 26,
+   "episode_seed": 10026,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|97|10097",
+   "i": 61,
+   "start_id": 97,
+   "episode_seed": 10097,
+   "group": "suspicious"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|225|10225",
+   "i": 166,
+   "start_id": 225,
+   "episode_seed": 10225,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|81|10081",
+   "i": 53,
+   "start_id": 81,
+   "episode_seed": 10081,
+   "group": "suspicious"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|130|10130",
+   "i": 87,
+   "start_id": 130,
+   "episode_seed": 10130,
+   "group": "success"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|142|10142",
+   "i": 98,
+   "start_id": 142,
+   "episode_seed": 10142,
+   "group": "failure"
+  },
+  {
+   "key": "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|212|10212",
+   "i": 153,
+   "start_id": 212,
+   "episode_seed": 10212,
+   "group": "failure"
+  }
+ ],
+ "shown": {
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|39|10039": "2026-11-28T14:03:15",
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|200|10200": "2026-11-28T14:04:46",
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|164|10164": "2026-11-28T14:05:07",
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|160|10160": "2026-11-28T14:05:49",
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|252|10252": "2026-11-28T14:06:00"
+ },
+ "labels": {
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|39|10039": {
+   "run": "h1-heavy-finetune",
+   "policy_sha256": "73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c",
+   "start_id": 39,
+   "episode_seed": 10039,
+   "group": "failure",
+   "reviewer": "ashwin",
+   "q1": "no",
+   "q2": "both",
+   "reasons": [],
+   "note": "",
+   "shown_at": "2026-11-28T14:03:15",
+   "saved_at": "2026-11-28T14:04:30",
+   "first_answers": {
+    "q1": "no",
+    "q2": "both",
+    "saved_at": "2026-11-28T14:04:30"
+   },
+   "changed_after_reveal": false,
+   "human_task": false,
+   "human_coop": false,
+   "metric": {
+    "task_success": false,
+    "coop_success": false,
+    "coop_source": "contact_impulse",
+    "push_share_a": 0.6307,
+    "start_type": null,
+    "falls": 0,
+    "collisions": null,
+    "steps": 130,
+    "max_steps": 130,
+    "reason": "timeout",
+    "arrived": null,
+    "dock": null,
+    "overshoot": null,
+    "box_lost": null
+   },
+   "suspicious_because": [],
+   "agree_task": true,
+   "agree_coop": true,
+   "agree_task_now": true,
+   "agree_coop_now": true
+  },
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|200|10200": {
+   "run": "h1-heavy-finetune",
+   "policy_sha256": "73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c",
+   "start_id": 200,
+   "episode_seed": 10200,
+   "group": "failure",
+   "reviewer": "ashwin",
+   "q1": "no",
+   "q2": "mostly_a",
+   "reasons": [],
+   "note": "",
+   "shown_at": "2026-11-28T14:04:46",
+   "saved_at": "2026-11-28T14:05:04",
+   "first_answers": {
+    "q1": "no",
+    "q2": "mostly_a",
+    "saved_at": "2026-11-28T14:05:04"
+   },
+   "changed_after_reveal": false,
+   "human_task": false,
+   "human_coop": false,
+   "metric": {
+    "task_success": false,
+    "coop_success": false,
+    "coop_source": "contact_impulse",
+    "push_share_a": 1.0,
+    "start_type": null,
+    "falls": 0,
+    "collisions": null,
+    "steps": 130,
+    "max_steps": 130,
+    "reason": "timeout",
+    "arrived": null,
+    "dock": null,
+    "overshoot": null,
+    "box_lost": null
+   },
+   "suspicious_because": [],
+   "agree_task": true,
+   "agree_coop": true,
+   "agree_task_now": true,
+   "agree_coop_now": true
+  },
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|164|10164": {
+   "run": "h1-heavy-finetune",
+   "policy_sha256": "73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c",
+   "start_id": 164,
+   "episode_seed": 10164,
+   "group": "success",
+   "reviewer": "ashwin",
+   "q1": "unclear",
+   "q2": "both",
+   "reasons": [],
+   "note": "",
+   "shown_at": "2026-11-28T14:05:07",
+   "saved_at": "2026-11-28T14:05:46",
+   "first_answers": {
+    "q1": "no",
+    "q2": "both",
+    "saved_at": "2026-11-28T14:05:16"
+   },
+   "changed_after_reveal": true,
+   "human_task": null,
+   "human_coop": null,
+   "metric": {
+    "task_success": true,
+    "coop_success": true,
+    "coop_source": "contact_impulse",
+    "push_share_a": 0.5161,
+    "start_type": null,
+    "falls": 0,
+    "collisions": null,
+    "steps": 62,
+    "max_steps": 130,
+    "reason": "success",
+    "arrived": null,
+    "dock": null,
+    "overshoot": null,
+    "box_lost": null
+   },
+   "suspicious_because": [],
+   "agree_task": false,
+   "agree_coop": false,
+   "agree_task_now": null,
+   "agree_coop_now": null
+  },
+  "h1-heavy-finetune#heavy200_L2/both|73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c|160|10160": {
+   "run": "h1-heavy-finetune",
+   "policy_sha256": "73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c",
+   "start_id": 160,
+   "episode_seed": 10160,
+   "group": "suspicious",
+   "reviewer": "ashwin",
+   "q1": "no",
+   "q2": "mostly_a",
+   "reasons": [],
+   "note": "",
+   "shown_at": "2026-11-28T14:05:49",
+   "saved_at": "2026-11-28T14:06:03",
+   "first_answers": {
+    "q1": "no",
+    "q2": "mostly_a",
+    "saved_at": "2026-11-28T14:06:03"
+   },
+   "changed_after_reveal": false,
+   "human_task": false,
+   "human_coop": false,
+   "metric": {
+    "task_success": true,
+    "coop_success": false,
+    "coop_source": "contact_impulse",
+    "push_share_a": 0.8153,
+    "start_type": null,
+    "falls": 0,
+    "collisions": null,
+    "steps": 117,
+    "max_steps": 130,
+    "reason": "success",
+    "arrived": null,
+    "dock": null,
+    "overshoot": null,
+    "box_lost": null
+   },
+   "suspicious_because": [
+    "task success but not cooperative",
+    "success in the last 10% of the time limit"
+   ],
+   "agree_task": false,
+   "agree_coop": true,
+   "agree_task_now": false,
+   "agree_coop_now": true
+  }
+ }
+}
