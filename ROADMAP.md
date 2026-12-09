@@ -86,7 +86,7 @@ pushes it into the target together, and the same policy keeps working as the tea
 
 ## Stage 2: no-partner per-duck policy
 
-- **Owner:** Ashwin. **Branch:** `decentralized-nopartner`. **Folder:** `experiments/decentralized-nopartner/`.
+- **Owner:** Ashwin. **Branch:** `decentralized-nopartner`. **Folder:** `experiments/stage2-nopartner/` (first run: [n1-distill](experiments/stage2-nopartner/n1-distill/PLAN.md)).
 - **Goal:** a per-duck push policy that sees only itself, the box and the target, relative to itself,
   with a short history of recent observations so it can feel the partner through the box's motion. No
   partner positions.
@@ -99,13 +99,18 @@ pushes it into the target together, and the same policy keeps working as the tea
   Push phase only (the ducks start docked, with L2 start noise). The D1 code path from November
   (`include_partner: false`) still works on main and the history setting already exists; what has to
   change is the distillation script (its teacher is central, h1 is per-duck) and an `@own` option in the
-  heavy-box evaluation scripts. Details and the D1 re-score:
+  heavy-box evaluation scripts (both done 2026-12-09: `scripts/rl/distill.py` takes a per-duck teacher,
+  the evaluation scripts take `@own` / `@partner` and `@hist:N` tags, and a policy trained without history
+  can act inside an env that stacks views). Details and the D1 re-score:
   [experiments/d1-revisited/NOTES.md](experiments/d1-revisited/NOTES.md).
 - **Decision rule:** the student's cooperative success on the heavy-box check set is within 5 points of
   the teacher's (paired on the same starts, 3 seeds averaged, the 95% interval's lower end above
   -5 points), with both solo tests under 10%. If it falls short, the fallback is seeing neighbours only
   within a short range (a distance-limited partner view).
-- **Status:** starting 2026-12-08, after the Stage 1 tag.
+- **Status:** n1 launched 2026-12-09 (teacher h3 seed 1; the student sees no partner entries and its last 4
+  views; distillation with 3 DAgger rounds, then PPO, 3 seeds, 2M duck steps each, as h3). Plan and
+  decision rule, written before the run: [experiments/stage2-nopartner/n1-distill/PLAN.md](experiments/stage2-nopartner/n1-distill/PLAN.md).
+  D1's November model is on the policy release as `stage1-d1` (hash in `policies/manifest.json`).
 
 ## Stage 3: scaling to more ducks (starts after Stage 2 passes)
 

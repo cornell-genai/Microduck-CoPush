@@ -21,7 +21,9 @@ LIGHT = {"clean": "stage1_large", "noisy": "stage1_noisy_large", "L1": "stage1_L
 
 
 H2 = "experiments/d2-heavybox/h2-mass-range.yaml"
-HEAVY_CONFIGS = {H1, H2, H3}    # the configs that are meant to be the heavy box; every other config on disk must be the light box
+N1 = "experiments/stage2-nopartner/n1-distill/config.yaml"     # Stage 2: h3's box task, overlap reward and rule (the view is the change)
+HEAVY_CONFIGS = {H1, H2, H3, N1}    # the configs that are meant to be the heavy box; every other config on disk must be the light box
+OVERLAP_CONFIGS = {H3, N1}          # ... and the ones on the overlap rule with the overlap reward
 LIGHT_TIME_PENALTY = {"experiments/stage1b-turn-direction-fix/b-lower-time-penalty/config.yaml": 0.01}   # its ONE change (reward v1.3)
 LIGHT_BOX = {"box.mass": 0.15, "env.max_steps": 100, "reward.time_penalty": 0.03, "env.random.box_mass": [0.10, 0.25]}
 
@@ -95,8 +97,8 @@ def test_config_chooses_its_box_task(label):
         assert got == want, f"{label} is not the light box: add `base: configs/copush-light-box.yaml` ({got})"
     assert s["env.randomize"] is False
     # every config written before 2026-12-08 is pinned to the centre rule (through configs/copush-light-box.yaml, or in h1's
-    # and h2's own overrides); h3 is the only one on the overlap rule, with its overlap reward
-    if label.split("::")[0] == H3:
+    # and h2's own overrides); h3 and n1 (Stage 2, built on h3) are the only ones on the overlap rule, with the overlap reward
+    if label.split("::")[0] in OVERLAP_CONFIGS:
         assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("overlap", 8.0), label
     else:
         assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("centre", 0.0), \

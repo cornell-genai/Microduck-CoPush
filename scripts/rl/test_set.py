@@ -50,7 +50,8 @@ def policy_path(spec) -> str:
 
 def make_act_factory(name: str, path=None):
     """-> make_act(env, seed) for test_set_episodes. path: a model.zip, or {path, decentral:
-    {include_partner}} for a decentralized policy (copush.decentral, run once per duck). With {..., sample: k} the
+    {include_partner[, history_steps]}} for a decentralized policy (copush.decentral, run once per duck; history_steps
+    = how many stacked views it takes, default the env's obs.history_steps). With {..., sample: k} the
     actions are SAMPLED from the policy's Gaussian instead of its mean; torch is seeded per episode from (k, the
     episode seed), so a sampled run is reproducible and independent of worker order."""
     from copush.env import baseline
@@ -67,8 +68,8 @@ def make_act_factory(name: str, path=None):
             torch.manual_seed(int(sample) * 1_000_003 + int(seed))
     if isinstance(path, dict) and path.get("decentral") is not None:
         from copush.decentral import decentral_action
-        ip = bool(path["decentral"].get("include_partner"))
-        return lambda env, seed: (seeded(seed), lambda obs: decentral_action(model, env.state, ip, det))[1]
+        ip, hist = bool(path["decentral"].get("include_partner")), path["decentral"].get("history_steps")
+        return lambda env, seed: (seeded(seed), lambda obs: decentral_action(model, env.state, ip, det, hist))[1]
     return lambda env, seed: (seeded(seed), lambda obs: model.predict(obs, deterministic=det)[0])[1]
 
 

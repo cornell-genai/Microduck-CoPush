@@ -1,0 +1,25 @@
+# Stage 2, n1: distil h3 seed 1 (the official heavy-box push policy; each duck sees its partner) into a student that does not
+# see its partner, on the heavy box. scripts/rl.sh scripts/rl/distill.py --config experiments/stage2-nopartner/n1-distill/distill.yaml
+# (the run script scripts/rl/run_n1_nopartner.py does this as its first step).
+teacher: runs/d2-heavybox-h3/s1/best.zip
+teacher_sha256: 2027c2ee4ee72dc845bbba4926e32415fdf08762f065494422be71ef006c7929
+teacher_controller: {mode: decentral, include_partner: true, history_steps: 1}   # h3: a per-duck policy on its own FULL view (19 numbers, no history)
+env_config: experiments/stage2-nopartner/n1-distill/config.yaml                  # the student's env: h3's box task and start noise, 4 stacked views
+variants:
+  n1: {include_partner: false}             # the student: own view only (15 numbers) x 4 views = 60 inputs
+out: runs/stage2-nopartner-n1/distill      # n1.zip (+ n1_bc.zip and per-round copies), git-ignored
+results: experiments/stage2-nopartner/n1-distill/results/distill
+
+train_seed0: 50000                         # training seeds (never env.heldout_seeds 10000..10099, never the test or check sets' seeds)
+train_episodes: 600                        # as the November distillation
+val_episodes: 100                          # held-out episodes for copy quality (teacher driving)
+noise_frac: 0.5                            # share of training episodes with action noise ...
+noise_std: 0.15                            # ... of this sd (in action units, [-1, 1]); labels stay noise-free
+dagger_rounds: 3                           # student drives, teacher labels, refit (November used 1 round of 300)
+dagger_episodes: 200
+test: false                                # the run script evaluates the student on the heavy check set with the full machinery
+workers: 8
+
+epochs: 40
+lr: 0.001
+batch: 512
