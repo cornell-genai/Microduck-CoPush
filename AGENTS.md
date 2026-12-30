@@ -77,7 +77,9 @@ Older track names (`d2-steering`, `d2-heavybox`, `d2-massrange`, `d2-overlap`, `
 - **Memory.** Run anything long through `scripts/rl.sh`, which starts a memory watchdog
   (`scripts/guard/memwatch.sh`). Before a new script loops over many episodes, check that its memory
   stays flat on a few episodes. One simulator process is about 1 GB; eight workers is the ceiling on
-  a 16 GB machine.
+  a 16 GB machine. `scripts/rl.sh` also keeps 4 GB free for the rest of the computer: it sizes
+  evaluation worker pools to what is free, pauses a run when memory is critical and resumes it after
+  (`sh scripts/guard/memcheck.sh` shows what is free now; details in SETUP.md).
 
 ## Working rules
 

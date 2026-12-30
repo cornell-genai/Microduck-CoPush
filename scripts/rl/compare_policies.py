@@ -204,7 +204,8 @@ def main() -> int:
     n = len(load_test_set(args.test_set)["starts"])
     if args.workers > 1:
         res = {}
-        with Pool(args.workers) as pool:
+        from copush.memguard import cap_workers
+        with Pool(cap_workers(args.workers)) as pool:
             for job in jobs:
                 t0 = time.time()
                 parts = pool.map(_run, [job[:4] + (set(range(w, n, args.workers)), args.max_steps) for w in range(args.workers)])
@@ -212,7 +213,8 @@ def main() -> int:
                 walls[job[2]] = round(time.time() - t0, 1)
                 print(f"{job[2]}: {n} starts on {args.workers} workers in {walls[job[2]]} s", flush=True)
     else:
-        with Pool(len(jobs)) as pool:
+        from copush.memguard import cap_workers
+        with Pool(cap_workers(len(jobs))) as pool:
             res = dict(pool.map(_run, jobs))
         res = {j[2]: res[j[2]] for j in jobs}
     os.makedirs(repo_path(args.out), exist_ok=True)

@@ -183,7 +183,8 @@ def main() -> int:
     os.makedirs(out, exist_ok=True)
     t0 = time.time()
     jobs = [(c, s, i) for s in SETS for c in CONFIGS for i in range(a.starts)]
-    with Pool(a.workers, initializer=_init) as p:
+    from copush.memguard import cap_workers
+    with Pool(cap_workers(a.workers), initializer=_init) as p:
         eps = p.map(_episode, jobs, chunksize=4)
     res = {c: {s: sorted((e for e in eps if e["cfg"] == c and e["set"] == s), key=lambda e: e["i"]) for s in SETS} for c in CONFIGS}
     ver = {} if a.no_verify else verify_baseline(res, a.starts)
