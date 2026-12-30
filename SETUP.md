@@ -396,15 +396,67 @@ Settings live in [configs/copush.yaml](configs/copush.yaml):
 
 ## Memory guard
 
-Every job started with `scripts/rl.sh` gets a watchdog (`scripts/guard/memwatch.sh`) that adds up the memory of all
-the job's processes every 5 s. If one process passes 3 GB, or the whole job passes 12 GB, it prints
-`MEMORY GUARD: ...`, adds a line to `runs/memguard.log` and stops the whole job. It exists because a leaking
-measurement script once grew to 32 GB on a 16 GB machine. A normal evaluation or training process uses about 1 GB.
+Two guards run next to every job started with `scripts/rl.sh`.
+
+**The job's own cap** (`scripts/guard/memwatch.sh`) adds up the memory of all the job's processes every 5 s. If one
+process passes 3 GB, or the whole job passes 12 GB, it prints `MEMORY GUARD: ...`, adds a line to
+`runs/memguard.log` and stops the whole job. It exists because a leaking measurement script once grew to 32 GB on a
+16 GB machine. A normal evaluation or training process uses about 1 GB.
 
 - Change the limits for one command: `COPUSH_MEM_LIMIT_GB=5 COPUSH_MEM_TOTAL_GB=14 scripts/rl.sh ...`.
   `COPUSH_MEM_LIMIT_GB=0` turns the watchdog off.
 - Before a long run of a new script, run a small case first and check that memory stays flat from one episode to the
   next. A script that builds a new `CoPushEnv` for every episode must close it (`env.close()`) or, better, reuse one.
+
+**The system guard** (`scripts/guard/memlib.sh`, `memguard.sh`) looks after the rest of the computer: a run plus other
+apps can push the Mac into heavy swap and make everything slow. It keeps a reserve free (4 GB by default).
+
+- **Before a run starts,** `rl.sh` measures the memory available to new work (free, inactive and purgeable pages) and
+  the system memory pressure level, and sizes the evaluation worker pools to what fits after the reserve, at 1.1 GB per
+  worker, never more than the script asked for (every worker pool goes through `copush.memguard.cap_workers`). It
+  prints the choice and why. If not even one worker fits, or pressure is already critical, the run does not start: it
+  prints the 5 biggest apps, notifies you, and exits with code 75.
+- **While a run is going,** the monitor checks every 30 s. Warning (available memory under the reserve, pressure
+  "warn", or swap up by 2 GB within 10 minutes): one notification naming the 3 biggest apps, at most one every 10
+  minutes. Critical (available under half the reserve, or pressure "critical" on 2 checks in a row): the run is
+  **paused** (SIGSTOP to the run's own process group, nothing else), you are told, and it **resumes** by itself once
+  available memory is back above the reserve on 2 checks in a row; you are told again. Every pause and resume is
+  logged with a timestamp in the run's guard log, `runs/memguard/<run>-<time>.log`. Nothing is ever killed. A paused
+  run just waits: training continues from where it was, and evaluations keep their per-episode caches.
+- **When a run ends** (after at least 5 minutes), you get one line: the run name, finished or crashed, and the log path.
+- **Quick check:** `sh scripts/guard/memcheck.sh` prints available memory, swap, pressure, the 5 biggest apps and how
+  many workers a run would get right now.
+- A run started from an interactive terminal is in its own job group; a pause looks to the shell like Ctrl-Z, and the
+  resume continues it in the background (its output still goes where it was redirected).
+
+Settings, all environment variables with defaults, all in one place at the top of `scripts/guard/memlib.sh`:
+
+| setting | default | what |
+|---|---|---|
+| `MEMGUARD` | `on` | `off` turns the system guard off (the job's own cap stays) |
+| `MEMGUARD_RESERVE_GB` | `4` | memory kept free for the rest of the computer |
+| `MEMGUARD_GB_PER_WORKER` | `1.1` | what one simulator worker needs |
+| `MEMGUARD_INTERVAL_S` | `30` | how often the monitor checks |
+| `MEMGUARD_WARN_SPACING_S` | `600` | at most one warning per this many seconds |
+| `MEMGUARD_SWAP_GROWTH_GB`, `MEMGUARD_SWAP_WINDOW_S` | `2`, `600` | swap growing by 2 GB within 10 minutes is a warning |
+| `MEMGUARD_BANNER` | `on` | macOS notification banner with a sound |
+| `MEMGUARD_VOICE` | `critical` | the `say` command: `off`, `critical` (pauses and refusals) or `all` |
+| `MEMGUARD_NTFY_TOPIC` | unset (off) | phone pushes through ntfy, see below |
+| `MEMGUARD_IMESSAGE_TO` | unset (off) | an iMessage number or address, sent through the Messages app |
+| `MEMGUARD_STATUS_MIN_S` | `300` | finished or crashed notifications only for runs at least this long |
+
+How it tells you:
+
+- **Banner:** a macOS notification titled "CoPush run", with a sound. Banners slide away after a few seconds; to make
+  them stay on screen until clicked, open System Settings > Notifications, find the app that sends them (Script Editor,
+  or whichever app `osascript` shows up as the first time) and set it to "Alerts".
+- **Voice:** `say "CoPush run paused. Memory is low..."`. On by default for critical events only.
+- **Phone (off by default):** install the free ntfy app (ntfy.sh, iOS or Android), subscribe to a topic of your own,
+  then put `export MEMGUARD_NTFY_TOPIC=<your topic>` in your shell profile (`~/.zshrc`). The topic name is the only
+  secret: anyone who knows it can read the messages, so make it long and random (for example 24 random letters and
+  digits), and never commit it. Messages are plain HTTP POSTs to `ntfy.sh/<topic>`.
+- **iMessage (off by default):** `export MEMGUARD_IMESSAGE_TO=<number or Apple ID email>` in your shell profile; the
+  message is sent from your own Messages app through `osascript`. Never commit the number.
 
 ## Troubleshooting
 

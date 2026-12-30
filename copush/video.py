@@ -36,7 +36,7 @@ class VideoRecorder:
 
     def frame(self, data: mujoco.MjData, state: dict, lines) -> None:
         # follow the midpoint of the ducks and the box, smoothed so the camera does not jitter
-        pts = [state["box"]["position"], state["duck_a"]["position"], state["duck_b"]["position"]]
+        pts = [state["box"]["position"]] + [state[k]["position"] for k in state if k.startswith("duck_")]
         target = np.array([np.mean([p[0] for p in pts]), np.mean([p[1] for p in pts]), 0.05])
         self._lookat = target if self._lookat is None else 0.9 * self._lookat + 0.1 * target
         self.cam.lookat[:] = self._lookat
@@ -66,7 +66,7 @@ def overlay_lines(st: dict, ret: float) -> list:
             f"box->target {st['box_to_target']:.2f} m  yaw err {math.degrees(st['yaw_error']):.0f} deg"
             + ("  INSIDE" if st["inside"] else ""),
             "  ".join(f"{d[-1].upper()}: {st[d]['policy']} ({pol.get(st[d]['policy'], '?')})"
-                      + (" DOWN" if st[d]["down"] else "") for d in ("duck_a", "duck_b"))]
+                      + (" DOWN" if st[d]["down"] else "") for d in st if d.startswith("duck_"))]
 
 
 def record_episode(env, act: Callable, path: str, seed: Optional[int] = None,

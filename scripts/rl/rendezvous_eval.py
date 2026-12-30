@@ -298,7 +298,8 @@ def evaluate(a) -> int:
     sdoc = json.load(open(os.path.join(ROOT, a.set)))
     starts = sdoc["starts"]
     n = min(a.starts or len(starts), len(starts))
-    with Pool(a.workers, initializer=_init, initargs=(a.set, a.rendezvous, a.push, a.no_push, a.episode_steps,
+    from copush.memguard import cap_workers
+    with Pool(cap_workers(a.workers), initializer=_init, initargs=(a.set, a.rendezvous, a.push, a.no_push, a.episode_steps,
                                                            a.box_task_from, a.mass_range, a.mass_seed)) as p:
         eps = sorted(p.map(episode, range(n), chunksize=2), key=lambda e: e["i"])
     push = not a.no_push and a.episode_steps is None

@@ -23,6 +23,9 @@ Action of one duck: [vx, vyaw] in [-1, 1], mapped exactly like that duck's half 
 DuckPairEnv is one simulation seen as two agents: observation (2, n), action (2, 2), so one
 SubprocVecEnv worker steps both ducks together. DuckVecEnv flattens N of them into 2N entries
 (duck A of sim i is entry 2i, duck B is 2i + 1) so Stable-Baselines3 trains one shared policy.
+With env.n_ducks = D ducks (Stage 3) the same classes hold D agents per simulation: observation (D, n), action
+(D, 2), D x N entries (duck k of sim i is entry D i + k). The own view is independent of D, so a no-partner policy
+(include_partner false, the Stage 2 student) runs on any number of ducks unchanged; include_partner needs D = 2.
 
 The config's `controller` block picks the mode (default: central; decentral with the partner in view is D2):
     partner_view(cfg)           None for a central controller, else include_partner
@@ -51,6 +54,12 @@ PARTNER_NAMES = ["mate_dx", "mate_dy", "mate_sin", "mate_cos"]
 
 def local_names(include_partner: bool) -> list:
     return OWN_NAMES + (PARTNER_NAMES if include_partner else [])
+
+
+def ducks_in(st: dict) -> tuple:
+    """The ducks of a state dict, in order (duck_a, duck_b, ...)."""
+    from copush.sim import ALL_DUCKS
+    return tuple(d for d in ALL_DUCKS if d in st)
 
 
 def local_obs(st: dict, duck: str, include_partner: bool, history_n: Optional[int] = None) -> np.ndarray:
@@ -85,7 +94,10 @@ def _one_view(st: dict, duck: str, include_partner: bool) -> np.ndarray:
          *tf(*st["box"]["velocity"]), st["box"]["yaw_rate"],
          *tf(*me["velocity"]), float(st["contact"][duck]["in_contact"]), float(me["policy"] == "shoepush")]
     if include_partner:
-        mate = st[DUCK_ORDER[1 - DUCK_ORDER.index(duck)]]
+        ducks = ducks_in(st)
+        if len(ducks) != 2:
+            raise ValueError(f"include_partner (the D2 view) is a two-duck view; the state has {len(ducks)} ducks")
+        mate = st[ducks[1 - ducks.index(duck)]]
         if st.get("chirp") and not (st.get("vision") or {}).get(duck):   # chirps (copush.chirp): what this duck last
             dh = wrap_angle(mate["yaw"] - h)             # heard, in its own frame; the heading is 0 (not heard), or
             mode = st.get("chirp_heading")               # (diagnostics) the exact one now, or the one at the last chirp
@@ -100,16 +112,17 @@ def _one_view(st: dict, duck: str, include_partner: bool) -> np.ndarray:
 
 
 def pair_obs(st: dict, include_partner: bool, history_n: Optional[int] = None) -> np.ndarray:
-    return np.stack([local_obs(st, d, include_partner, history_n) for d in DUCK_ORDER])
+    """One row per duck of the state (two rows in the two-duck world)."""
+    return np.stack([local_obs(st, d, include_partner, history_n) for d in ducks_in(st)])
 
 
 def decentral_action(model, st: dict, include_partner: bool, deterministic: bool = True,
                      history_n: Optional[int] = None) -> np.ndarray:
-    """The central 4-vector [A vx, A vyaw, B vx, B vyaw]: the shared policy run once per duck on that
-    duck's own observation (deterministic by default; deterministic=False samples from the policy's Gaussian;
+    """The central action [A vx, A vyaw, B vx, B vyaw, ...] (2 numbers per duck): the shared policy run once per duck
+    on that duck's own observation (deterministic by default; deterministic=False samples from the policy's Gaussian;
     history_n: how many stacked views this policy takes, default the env's obs.history_steps)."""
     a, _ = model.predict(pair_obs(st, include_partner, history_n), deterministic=deterministic)
-    return np.clip(np.asarray(a, dtype=np.float32), -1.0, 1.0).reshape(4)
+    return np.clip(np.asarray(a, dtype=np.float32), -1.0, 1.0).reshape(-1)
 
 
 def partner_view(cfg: dict) -> Optional[bool]:
@@ -148,16 +161,18 @@ class DuckPairEnv(gym.Env):
         super().__init__()
         self.env = CoPushEnv(cfg, split=split)
         self.include_partner = include_partner
+        if include_partner and self.env.n_ducks != 2:
+            raise ValueError(f"include_partner is a two-duck view; env.n_ducks is {self.env.n_ducks}")
         n = len(local_names(include_partner)) * self.env.history_steps
-        self.observation_space = spaces.Box(-np.inf, np.inf, shape=(2, n), dtype=np.float32)
-        self.action_space = spaces.Box(-1.0, 1.0, shape=(2, 2), dtype=np.float32)
+        self.observation_space = spaces.Box(-np.inf, np.inf, shape=(self.env.n_ducks, n), dtype=np.float32)
+        self.action_space = spaces.Box(-1.0, 1.0, shape=(self.env.n_ducks, 2), dtype=np.float32)
 
     def reset(self, *, seed=None, options=None):
         _, info = self.env.reset(seed=seed, options=options)
         return pair_obs(self.env.state, self.include_partner), info
 
     def step(self, action):
-        _, r, te, tr, info = self.env.step(np.asarray(action, dtype=np.float32).reshape(4))
+        _, r, te, tr, info = self.env.step(np.asarray(action, dtype=np.float32).reshape(-1))
         return pair_obs(self.env.state, self.include_partner), r, te, tr, info
 
     def set_box_range(self, scale: float) -> float:
@@ -177,15 +192,16 @@ def make_pair_env(cfg: Optional[dict] = None, include_partner: bool = False, spl
 
 
 class DuckVecEnv(VecEnvWrapper):
-    """N DuckPairEnv workers -> 2N single-duck entries: observation (n,), action (2,). Reward,
-    done and info are the sim's, repeated for both ducks; the terminal observation is split too."""
+    """N DuckPairEnv workers -> N x D single-duck entries (D ducks per sim, 2 unless Stage 3): observation (n,), action
+    (2,). Reward, done and info are the sim's, repeated for its ducks; the terminal observation is split too."""
 
     def __init__(self, venv):
         pair_obs_space, pair_act_space = venv.observation_space, venv.action_space
+        self.per_sim = int(pair_obs_space.shape[0])                   # ducks per simulation
         obs_space = spaces.Box(-np.inf, np.inf, shape=pair_obs_space.shape[1:], dtype=np.float32)
         act_space = spaces.Box(-1.0, 1.0, shape=pair_act_space.shape[1:], dtype=np.float32)
         self.venv = venv
-        VecEnv.__init__(self, num_envs=2 * venv.num_envs, observation_space=obs_space, action_space=act_space)
+        VecEnv.__init__(self, num_envs=self.per_sim * venv.num_envs, observation_space=obs_space, action_space=act_space)
         self.class_attributes = dict(inspect.getmembers(self.__class__))
 
     def reset(self):
@@ -193,22 +209,22 @@ class DuckVecEnv(VecEnvWrapper):
         return obs.reshape(self.num_envs, -1)
 
     def step_async(self, actions):
-        self.venv.step_async(np.asarray(actions).reshape(self.venv.num_envs, 2, -1))
+        self.venv.step_async(np.asarray(actions).reshape(self.venv.num_envs, self.per_sim, -1))
 
     def step_wait(self):
         obs, rew, done, infos = self.venv.step_wait()
         out = []
         for info in infos:
-            for k in range(2):
+            for k in range(self.per_sim):
                 d = dict(info)
                 if "terminal_observation" in info:
                     d["terminal_observation"] = info["terminal_observation"][k]
                 out.append(d)
-        return obs.reshape(self.num_envs, -1), np.repeat(rew, 2), np.repeat(done, 2), out
+        return obs.reshape(self.num_envs, -1), np.repeat(rew, self.per_sim), np.repeat(done, self.per_sim), out
 
     def env_method(self, method_name, *args, indices=None, **kwargs):
         if indices is not None:                          # entry indices -> sim indices
-            indices = sorted({i // 2 for i in (indices if hasattr(indices, "__iter__") else [indices])})
+            indices = sorted({i // self.per_sim for i in (indices if hasattr(indices, "__iter__") else [indices])})
         return self.venv.env_method(method_name, *args, indices=indices, **kwargs)
 
     def seed(self, seed=None):

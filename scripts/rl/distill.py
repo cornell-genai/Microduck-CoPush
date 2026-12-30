@@ -111,7 +111,8 @@ def collect(dc, seeds, noise_frac, noise_std, gamma, driver=None, rng_seed=0):
     noisy = set(int(s) for s in rng.choice(seeds, int(noise_frac * len(seeds)), replace=False)) if driver is None else set()
     chunks = [[int(x) for x in c] for c in np.array_split(seeds, workers) if len(c)]
     variants = dc.get("variants") or DEFAULT_VARIANTS
-    with Pool(len(chunks)) as pool:
+    from copush.memguard import cap_workers
+    with Pool(cap_workers(len(chunks))) as pool:
         parts = pool.map(_collect, [(dc["env_config"], dc["teacher"], dc.get("teacher_controller"), variants, c, noisy, noise_std,
                                      driver, gamma) for c in chunks])
     return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
@@ -244,7 +245,8 @@ def main() -> int:
             ip = bool(spec["include_partner"])
             jobs += [(dc["env_config"], stage["test_set"], f"{name} BC only", {"path": os.path.join(out, f"{name}_bc.zip"), "decentral": {"include_partner": ip}}),
                      (dc["env_config"], stage["test_set"], f"{name} after DAgger", {"path": os.path.join(out, f"{name}.zip"), "decentral": {"include_partner": ip}})]
-        with Pool(len(jobs)) as pool:
+        from copush.memguard import cap_workers
+        with Pool(cap_workers(len(jobs))) as pool:
             tests = pool.map(_test_one, jobs)
         for name, stats, fixed in tests:
             side = lambda s: 0 if s["start"]["dyaw"] < -15 else (2 if s["start"]["dyaw"] > 15 else 1)   # noqa: E731

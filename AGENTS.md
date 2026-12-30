@@ -13,6 +13,7 @@ controller on top that picks each duck's forward speed and turn rate every 0.2 s
 The project runs in stages. **Read [ROADMAP.md](ROADMAP.md) first**: it has every stage's goal, owner,
 branch, status, decision rule and links. Then [README.md](README.md) (the short overview and headline
 numbers), [SETUP.md](SETUP.md) (every command) and the experiment folder of the stage you work on.
+For Stage 3, read [experiments/stage3-scaling/PLAN.md](experiments/stage3-scaling/PLAN.md) before starting.
 
 ## Stages, branches and owners
 
@@ -76,7 +77,9 @@ Older track names (`d2-steering`, `d2-heavybox`, `d2-massrange`, `d2-overlap`, `
 - **Memory.** Run anything long through `scripts/rl.sh`, which starts a memory watchdog
   (`scripts/guard/memwatch.sh`). Before a new script loops over many episodes, check that its memory
   stays flat on a few episodes. One simulator process is about 1 GB; eight workers is the ceiling on
-  a 16 GB machine.
+  a 16 GB machine. `scripts/rl.sh` also keeps 4 GB free for the rest of the computer: it sizes
+  evaluation worker pools to what is free, pauses a run when memory is critical and resumes it after
+  (`sh scripts/guard/memcheck.sh` shows what is free now; details in SETUP.md).
 
 ## Working rules
 

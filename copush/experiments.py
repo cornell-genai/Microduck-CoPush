@@ -109,7 +109,7 @@ def test_set_episodes(cfg: dict, starts: List[dict], make_act: Callable, first_s
     for i, s in enumerate(starts):
         act = make_act(env, seed0 + i)
         obs, _ = env.reset(seed=seed0 + i, options={"box": s})
-        touch, k = {"duck_a": 0.0, "duck_b": 0.0}, 0
+        touch, k = {d: 0.0 for d in env.ducks}, 0
         while True:
             obs, _, te, tr, info = env.step(act(obs))
             k += 1

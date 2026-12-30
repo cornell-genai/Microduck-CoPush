@@ -201,7 +201,8 @@ def cmd_eval(stage: dict, cfg: dict, cfg_path: str) -> int:
             print(f"skipping {name}: {path} not found")
     from copush import cooperation
     from copush.rl_eval import summarize
-    with Pool(len(jobs)) as pool:
+    from copush.memguard import cap_workers
+    with Pool(cap_workers(len(jobs))) as pool:
         res = dict(pool.map(_eval_one, jobs))
     res = {j[1]: res[j[1]] for j in jobs}
     summ = {n: summarize(s) for n, s in res.items()}

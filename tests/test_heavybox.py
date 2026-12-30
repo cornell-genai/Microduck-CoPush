@@ -24,6 +24,7 @@ H2 = "experiments/d2-heavybox/h2-mass-range.yaml"
 N1 = "experiments/stage2-nopartner/n1-distill/config.yaml"     # Stage 2: h3's box task, overlap reward and rule (the view is the change)
 HEAVY_CONFIGS = {H1, H2, H3, N1}    # the configs that are meant to be the heavy box; every other config on disk must be the light box
 OVERLAP_CONFIGS = {H3, N1}          # ... and the ones on the overlap rule with the overlap reward
+SCALING_PREFIX = "experiments/stage3-scaling/configs/"   # Stage 3's N-duck boxes: each config's `scaling` block says its mass and limit
 LIGHT_TIME_PENALTY = {"experiments/stage1b-turn-direction-fix/b-lower-time-penalty/config.yaml": 0.01}   # its ONE change (reward v1.3)
 LIGHT_BOX = {"box.mass": 0.15, "env.max_steps": 100, "reward.time_penalty": 0.03, "env.random.box_mass": [0.10, 0.25]}
 
@@ -90,6 +91,15 @@ def test_config_chooses_its_box_task(label):
     s = _RES[label]["summary"]
     got = {"box.mass": s["box.mass"], "env.max_steps": s["env.max_steps"],
            "reward.time_penalty": s["reward"]["time_penalty"], "env.random.box_mass": s["env.random.box_mass"]}
+    if label.startswith(SCALING_PREFIX):                                    # an N-duck box (tests/test_scaling.py checks the rest)
+        import yaml
+        sc = yaml.safe_load(open(repo_path(label)))["scaling"]
+        assert got["box.mass"] == pytest.approx(sc["mass_kg"]) and got["env.max_steps"] == sc["step_limit"], label
+        total = s["reward"].get("time_penalty_total") or got["reward.time_penalty"] * sc["step_limit"]
+        assert total == pytest.approx(3.0, abs=1e-3), label                      # a full episode costs 3 in time penalty, as h3
+        assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("overlap", 8.0), label
+        assert s["env.randomize"] is False
+        return
     if label.split("::")[0] in HEAVY_CONFIGS:
         assert got["box.mass"] == 0.60 and got["env.max_steps"] == 130, label
     else:

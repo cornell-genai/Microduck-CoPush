@@ -107,41 +107,62 @@ pushes it into the target together, and the same policy keeps working as the tea
   the teacher's (paired on the same starts, 3 seeds averaged, the 95% interval's lower end above
   -5 points), with both solo tests under 10%. If it falls short, the fallback is seeing neighbours only
   within a short range (a distance-limited partner view).
-- **Status:** n1 launched 2026-12-09 (teacher h3 seed 1; the student sees no partner entries and its last 4
-  views; distillation with 3 DAgger rounds, then PPO, 3 seeds, 2M duck steps each, as h3). Plan and
-  decision rule, written before the run: [experiments/stage2-nopartner/n1-distill/PLAN.md](experiments/stage2-nopartner/n1-distill/PLAN.md).
+- **Status (2026-12-30): passed.** n1 (teacher h3 seed 1; the student sees no partner entries and its last 4
+  views; distillation with 3 DAgger rounds, then PPO, 3 seeds, 2M duck steps each, as h3) beats the teacher on the
+  check set by 5.5 points of cooperative success (+0.1 to +10.9, 3 seeds, measurable) with 0% solo-test success,
+  and shows no measurable difference from the teacher on any of the four 200-start test sets (clean 73.5, 78.0 and
+  75.5% against 74.5%). Long clockwise turns stay the weak spot for every policy (32 to 59% against the teacher's
+  41 to 46%). Summary: [experiments/stage2-nopartner/n1-distill/SUMMARY.md](experiments/stage2-nopartner/n1-distill/SUMMARY.md);
+  plan: [PLAN.md](experiments/stage2-nopartner/n1-distill/PLAN.md). The three picks are on the policy release as
+  `d2-push-nopartner-n1-s1/s2/s3`.
   D1's November model is on the policy release as `stage1-d1` (hash in `policies/manifest.json`).
 
 ## Stage 3: scaling to more ducks (starts after Stage 2 passes)
 
-- **Question:** as the team grows from 1 to 2 to 3 ducks (4 if the physics allows), how do central and
-  per-duck control compare, in cooperative success and in the training needed for each new team size?
-- **Shared setup, built once and used by both branches** (on `main` or a shared branch, never copied
-  into both scaling branches; whoever builds it first opens a PR to main, the other merges main):
-  - N ducks start docked along a box widened to fit them;
-  - the box mass is set so that N-1 ducks cannot push it and N can (measured, as h0 did for N=2);
-  - per-N check and test sets, 200 starts each, with the same box, target and distance distributions;
-  - the step limit checked for each N (two-duck margin rule as in the heavy-box plans);
-  - cooperative success generalized to "each duck does at least 1/(2N) of the pushing".
-  - Physics note: the window between what N-1 and N ducks can move shrinks with N (2x at N=2, 1.25x at
-    N=5), so 5 ducks may not be possible; 4 is to be checked.
-- **decentralized-scale** (owner: Ashwin, branch `decentralized-scale`, folder
-  `experiments/decentralized-scale/`): run the Stage 2 policy on N ducks with no changes (zero-shot),
-  then fine-tune it for 50k, 200k and 1M steps; compare with a specialist trained only on that N with
-  a full budget.
-- **centralized-scale** (owner: Anmol, branch `centralized-scale`, folder
-  `experiments/centralized-scale/`): the central controller retrained for each N (its inputs and
-  outputs depend on N), on the same tasks with a fixed training budget; "not reached within budget" is
-  a valid result.
-- **Fairness rules:** compare at equal training steps; give both the same kind of warm start; run every
-  comparison inside one experiment on the same machine type (the same policy gives different episodes
-  on different machines); 3 seeds for headline points.
-- **Headline graphs:** cooperative success against N (lines: per-duck zero-shot, per-duck fine-tuned,
-  central); training steps to reach the specialist's level against N.
-- **Decision rule (set now):** per-duck control "scales" if, at N=3, fine-tuning from the N=2 policy
-  reaches within 5 points of the N=3 specialist using under 20% of the specialist's training steps.
-- **Rendezvous for N ducks** comes after the push-phase results exist.
-- **Status:** not started.
+The full plan is [experiments/stage3-scaling/PLAN.md](experiments/stage3-scaling/PLAN.md); read it
+before starting Stage 3 work. In short:
+
+- **Question:** can ducks split up a coordinated turn without being told who does what? To rotate the
+  box, the ducks on the outside of the turn must push harder and the inside ducks less, and with more
+  ducks on a longer box each duck's job depends on where it stands. We compare a central controller
+  (one network sees and commands every duck) with one shared per-duck policy (each duck sees only
+  itself, the box and the target) at every team size: how well each does, how much training each new
+  team size costs, and whether each learns the "outer ducks push harder" pattern. Expectation: central
+  does as well or better when trained per team size; per-duck is much cheaper to extend. At 2 ducks the
+  two are level (central against h3: +0.08 points clean, -1.25 noisy, from PR #27).
+- **Shared setup (built, PR #32, folder `experiments/stage3-scaling/`):** N = 1 to 5 ducks docked
+  along a box that grows 20 cm per duck; mass set so a team with one duck held still moves the box at
+  most half as fast (1 duck 0.45 kg / 115 steps, 2 ducks 0.60 kg / 130 as today, 3 ducks 1.20 kg / 117,
+  4 ducks 1.80 kg / 135, 5 ducks 2.70 kg / 198); a check set and clean and L2 test sets of 200 starts
+  per N; cooperative success is each duck at least 1/(2N) of the pushing. 2 ducks reproduces today's
+  task bit for bit. Details in `experiments/stage3-scaling/SETUP.md`.
+- **Scope:** the push phase only (ducks start docked, clean and L2 noise). A short approach and then
+  rendezvous for N ducks come later. The steering range (up to 45 degrees) stays until Stage 2's
+  per-angle results are in.
+- **decentralized-scale** (owner: Ashwin, folder `experiments/decentralized-scale/`): the Stage 2
+  student on N = 1 to 5 with no changes (zero-shot), then fine-tuned for 50k, 200k and 1M steps, against
+  a specialist trained only on that N for 2M steps from the same student. Decision rule: per-duck
+  "scales" if, at N = 3, fine-tuning from the 2-duck student reaches within 5 points of the N = 3
+  specialist using under 20% of its steps.
+- **centralized-scale** (owner: Anmol, folder `experiments/centralized-scale/`): the central controller
+  retrained for each N (its inputs and outputs depend on N) from the same kind of warm start, 2M steps
+  per N, under the 80% rule; "not reached within budget" is a valid result; models on the release with
+  hashes and library versions.
+- **Fairness:** same per-N sets, limits and rule; equal training steps; one machine type per
+  experiment; 3 seeds for headline points; checkpoints picked on the check set; 95% intervals and paired
+  comparisons; PLAN.md before and SUMMARY.md after each launch. No reward for how the push is split
+  between ducks: keep reward v1.1 plus the overlap term, as in h3.
+- **Every evaluation reports:** cooperative success, task success, share of the box inside, the
+  one-duck-held-still test per duck; straight pushes and big turns separately; push share by position
+  along the box during turns (the key figure); per-step force and position logs; a big-turn GIF at the
+  largest working N.
+- **Headline figures:** cooperative success against team size (per-duck zero-shot, fine-tuned,
+  specialist, central); training steps to the specialist's level against team size; push share by
+  position during turns.
+- **Order:** Stage 2 final results with the per-angle breakdown; decide the steering range; merge PR
+  #32; add the per-duck force and position logging (one PR to main); per-duck zero-shot, fine-tune
+  curve, specialists, with the central track in parallel on its own machine; figures, then the blog.
+- **Status:** shared setup built and measured (PR #32); plan written 2026-12-30; training not started.
 
 ## Later (not scheduled)
 

@@ -7,7 +7,8 @@
     "git_commit is the commit that recorded the run's results on its branch",
     "running a policy also needs the frozen walk/push ONNX policies: sh scripts/fetch_policies.sh",
     "the d2-push-l2-s2 and d2-rendezvous-r6-s1 assets were added to the release on 2026-11-25; their test_set numbers are on 200 starts with cooperative success (each duck at least 25% of the contact impulse) next to task success",
-    "the d2-push-heavy-h3-s1/s2/s3 assets were added to the release on 2026-12-07; h3-s1 is the official heavy-box push policy; their success numbers are under the 80% overlap rule, with the centre rule next to them"
+    "the d2-push-heavy-h3-s1/s2/s3 assets were added to the release on 2026-12-07; h3-s1 is the official heavy-box push policy; their success numbers are under the 80% overlap rule, with the centre rule next to them",
+    "the d2-push-nopartner-n1-s1/s2/s3 assets were added to the release on 2026-12-30: the Stage 2 no-partner students (3 seeds, all passed the n1 rule; no single official seed yet); their success numbers are under the 80% overlap rule on the clean heavy test set, with the centre rule next to them"
   ],
   "policies": [
     {
@@ -404,6 +405,132 @@
           "dest": "runs/d2-heavybox-h3/s3/config.yaml",
           "bytes": 3543,
           "sha256": "d9166c167f743f1f41d5b4bc8ab2a948448dbd758fdd2e982534dabf7a87fb99"
+        }
+      ]
+    },
+    {
+      "name": "d2-push-nopartner-n1-s1",
+      "run": "runs/stage2-nopartner-n1/s1",
+      "description": "Stage 2 per-duck push policy with NO partner in view (each duck sees only itself, the box and the target, the last 4 views stacked), heavy box (0.60 kg, 130-step limit), overlap reward and the 80% success rule as h3: distilled from d2-push-heavy-h3-s1 (3 DAgger rounds), then PPO seed 1, the checkpoint picked on the heavy check set by cooperative success under the 80% rule (step 1201408).",
+      "use": "the Stage 2 no-partner student; the starting point for Stage 3 per-duck scaling (it runs on any number of ducks). Evaluate with experiments/stage2-nopartner/n1-distill/config.yaml; it takes @own (no partner) and 4 stacked views.",
+      "branch": "decentralized-nopartner",
+      "pr": null,
+      "git_commit": "4ba34c5",
+      "experiment_config": "experiments/stage2-nopartner/n1-distill/config.yaml",
+      "controller": {
+        "mode": "decentral",
+        "include_partner": false,
+        "history_steps": 4
+      },
+      "training_steps": 1201408,
+      "steps_counted": null,
+      "warm_start": "runs/stage2-nopartner-n1/distill/n1.zip (distilled from runs/d2-heavybox-h3/s1/best.zip)",
+      "reward_version": "v1.1-t130",
+      "test_set": {
+        "file": "experiments/test_sets/stage1_heavy_clean_200.json",
+        "n": 200,
+        "success": 0.735,
+        "cooperative_success": 0.735,
+        "success_centre_rule": 0.775,
+        "cooperative_success_centre_rule": 0.775,
+        "note": "one deterministic episode per start, 200 clean heavy-box starts, h3 environment; success and cooperative_success are under the 80% overlap rule; experiments/stage2-nopartner/n1-distill/SUMMARY.md"
+      },
+      "files": [
+        {
+          "asset": "d2-push-nopartner-n1-s1.zip",
+          "dest": "runs/stage2-nopartner-n1/s1/best.zip",
+          "bytes": 238414,
+          "sha256": "dbf709acd617fdbae1762046365fbd8ba7f4612b546c22600154b8252a7cbf3e"
+        },
+        {
+          "asset": "d2-push-nopartner-n1-s1.config.yaml",
+          "dest": "runs/stage2-nopartner-n1/s1/config.yaml",
+          "bytes": 3597,
+          "sha256": "fa2cc453973a16478b508651a0f0422ca2d0f70f6316be5df161d90f969c4bfd"
+        }
+      ]
+    },
+    {
+      "name": "d2-push-nopartner-n1-s2",
+      "run": "runs/stage2-nopartner-n1/s2",
+      "description": "Stage 2 per-duck push policy with NO partner in view (each duck sees only itself, the box and the target, the last 4 views stacked), heavy box (0.60 kg, 130-step limit), overlap reward and the 80% success rule as h3: distilled from d2-push-heavy-h3-s1 (3 DAgger rounds), then PPO seed 2, the checkpoint picked on the heavy check set by cooperative success under the 80% rule (step 2002944).",
+      "use": "the Stage 2 no-partner student; the starting point for Stage 3 per-duck scaling (it runs on any number of ducks). Evaluate with experiments/stage2-nopartner/n1-distill/config.yaml; it takes @own (no partner) and 4 stacked views.",
+      "branch": "decentralized-nopartner",
+      "pr": null,
+      "git_commit": "4ba34c5",
+      "experiment_config": "experiments/stage2-nopartner/n1-distill/config.yaml",
+      "controller": {
+        "mode": "decentral",
+        "include_partner": false,
+        "history_steps": 4
+      },
+      "training_steps": 2002944,
+      "steps_counted": null,
+      "warm_start": "runs/stage2-nopartner-n1/distill/n1.zip (distilled from runs/d2-heavybox-h3/s1/best.zip)",
+      "reward_version": "v1.1-t130",
+      "test_set": {
+        "file": "experiments/test_sets/stage1_heavy_clean_200.json",
+        "n": 200,
+        "success": 0.78,
+        "cooperative_success": 0.78,
+        "success_centre_rule": 0.81,
+        "cooperative_success_centre_rule": 0.81,
+        "note": "one deterministic episode per start, 200 clean heavy-box starts, h3 environment; success and cooperative_success are under the 80% overlap rule; experiments/stage2-nopartner/n1-distill/SUMMARY.md"
+      },
+      "files": [
+        {
+          "asset": "d2-push-nopartner-n1-s2.zip",
+          "dest": "runs/stage2-nopartner-n1/s2/best.zip",
+          "bytes": 238416,
+          "sha256": "ce8efaeb81a718e9d30c78c24156efacd8f666e23d29364dfdf4d3f1a9f2da69"
+        },
+        {
+          "asset": "d2-push-nopartner-n1-s2.config.yaml",
+          "dest": "runs/stage2-nopartner-n1/s2/config.yaml",
+          "bytes": 3597,
+          "sha256": "b9064f754f42184b6c37f326f37af8b49defe341eae76605f8f3abdbaef3d2c4"
+        }
+      ]
+    },
+    {
+      "name": "d2-push-nopartner-n1-s3",
+      "run": "runs/stage2-nopartner-n1/s3",
+      "description": "Stage 2 per-duck push policy with NO partner in view (each duck sees only itself, the box and the target, the last 4 views stacked), heavy box (0.60 kg, 130-step limit), overlap reward and the 80% success rule as h3: distilled from d2-push-heavy-h3-s1 (3 DAgger rounds), then PPO seed 3, the checkpoint picked on the heavy check set by cooperative success under the 80% rule (step 2002944).",
+      "use": "the Stage 2 no-partner student; the starting point for Stage 3 per-duck scaling (it runs on any number of ducks). Evaluate with experiments/stage2-nopartner/n1-distill/config.yaml; it takes @own (no partner) and 4 stacked views.",
+      "branch": "decentralized-nopartner",
+      "pr": null,
+      "git_commit": "4ba34c5",
+      "experiment_config": "experiments/stage2-nopartner/n1-distill/config.yaml",
+      "controller": {
+        "mode": "decentral",
+        "include_partner": false,
+        "history_steps": 4
+      },
+      "training_steps": 2002944,
+      "steps_counted": null,
+      "warm_start": "runs/stage2-nopartner-n1/distill/n1.zip (distilled from runs/d2-heavybox-h3/s1/best.zip)",
+      "reward_version": "v1.1-t130",
+      "test_set": {
+        "file": "experiments/test_sets/stage1_heavy_clean_200.json",
+        "n": 200,
+        "success": 0.755,
+        "cooperative_success": 0.755,
+        "success_centre_rule": 0.765,
+        "cooperative_success_centre_rule": 0.765,
+        "note": "one deterministic episode per start, 200 clean heavy-box starts, h3 environment; success and cooperative_success are under the 80% overlap rule; experiments/stage2-nopartner/n1-distill/SUMMARY.md"
+      },
+      "files": [
+        {
+          "asset": "d2-push-nopartner-n1-s3.zip",
+          "dest": "runs/stage2-nopartner-n1/s3/best.zip",
+          "bytes": 238416,
+          "sha256": "9f164b361621b5f968253850ee3d5358b3931df1086b4541dcacf294e80212a9"
+        },
+        {
+          "asset": "d2-push-nopartner-n1-s3.config.yaml",
+          "dest": "runs/stage2-nopartner-n1/s3/config.yaml",
+          "bytes": 3597,
+          "sha256": "8cdbeda1036e802a9614655477d6976bf6573ee6f80e38b28bd8e8d0a3da822a"
         }
       ]
     }

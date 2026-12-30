@@ -1,4 +1,4 @@
-"""Cooperative success: a task success counts as cooperative only if both ducks contributed to the push.
+"""Cooperative success: a task success counts as cooperative only if every duck contributed to the push.
 
 Two measures of a duck's contribution over the push episode (both accumulated by copush.env):
 
@@ -7,8 +7,13 @@ Two measures of a duck's contribution over the push episode (both accumulated by
     push     push impulse (N s): the part of that force along the box-to-target line (clipped at 0), integrated. The
              measure behind the existing push_share numbers.
 
-A duck's share is its measure divided by both ducks' total. An episode is cooperative if it is a task success and each
+A duck's share is its measure divided by all the ducks' total. An episode is cooperative if it is a task success and each
 duck's share is at least the threshold (metrics.cooperative_share in configs/copush.yaml, default 0.25).
+
+N ducks (Stage 3): the threshold is metrics.cooperative_share x 2 / N, i.e. 1 / (2N) with the default: 25% for two ducks
+(the Stage 1 metric, unchanged), 16.7% for three, 12.5% for four, 10% for five (threshold_of(cfg, n)). An episode is
+cooperative when its smallest share (min_share) reaches it (is_cooperative_shares); for two ducks that is exactly
+is_cooperative on duck A's share.
 """
 from __future__ import annotations
 
@@ -58,8 +63,26 @@ def is_cooperative(success: bool, a_share, threshold: float = DEFAULT_THRESHOLD)
     return bool(success) and w is not None and w >= threshold - _EPS
 
 
-def threshold_of(cfg: Optional[dict]) -> float:
-    return float(((cfg or {}).get("metrics") or {}).get("cooperative_share", DEFAULT_THRESHOLD))
+def min_share(shares: dict) -> Optional[float]:
+    """The smallest duck's share of {duck: share}; None when there is no share (nan or empty)."""
+    vals = [v for v in shares.values() if v is not None and v == v]
+    return min(vals) if vals and len(vals) == len(shares) else None
+
+
+def is_cooperative_shares(success: bool, shares: dict, threshold: float) -> bool:
+    """Task success and every duck's share >= threshold, from {duck: share} (any number of ducks). With two ducks this is
+    exactly is_cooperative(success, duck A's share, threshold)."""
+    if len(shares) == 2:
+        return is_cooperative(success, shares[next(iter(shares))], threshold)
+    w = min_share(shares)
+    return bool(success) and w is not None and w >= threshold - _EPS
+
+
+def threshold_of(cfg: Optional[dict], n_ducks: int = 2) -> float:
+    """The cooperative share threshold for n ducks: metrics.cooperative_share (0.25) scaled by 2 / n, so 1 / (2n) by
+    default and unchanged (0.25) for the two-duck world."""
+    base = float(((cfg or {}).get("metrics") or {}).get("cooperative_share", DEFAULT_THRESHOLD))
+    return base if n_ducks == 2 else base * 2.0 / n_ducks
 
 
 def summarize(episodes: Iterable[dict], threshold: float = DEFAULT_THRESHOLD, sweep=SWEEP) -> dict:
@@ -80,12 +103,18 @@ def summarize(episodes: Iterable[dict], threshold: float = DEFAULT_THRESHOLD, sw
         return {"k": k, "n": of, "rate": (k / of if of else float("nan")), "ci": [lo, hi]}
 
     key = {m: m + "_share_a" for m in MEASURES}
-    coop = {m: [e for e in ok if is_cooperative(True, e.get(key[m]), threshold)] for m in MEASURES}
-    dis = [e for e in ok if is_cooperative(True, e.get(key["contact"]), threshold)
-           != is_cooperative(True, e.get(key["push"]), threshold)]
+
+    def is_coop(e, m, t):
+        """Two ducks: duck A's share as always. N ducks: the smallest share must reach the threshold."""
+        if e.get("n_ducks", 2) != 2:
+            w = e.get(m + "_share_min")
+            return w is not None and w == w and w >= t - _EPS
+        return is_cooperative(True, e.get(key[m]), t)
+    coop = {m: [e for e in ok if is_coop(e, m, threshold)] for m in MEASURES}
+    dis = [e for e in ok if is_coop(e, "contact", threshold) != is_coop(e, "push", threshold)]
     return {"n": n, "threshold": threshold, "task": cell(len(ok)),
             "cooperative": {m: cell(len(coop[m])) for m in MEASURES},
-            "sweep": {m: {f"{t:.2f}": cell(sum(is_cooperative(True, e.get(key[m]), t) for e in ok)) for t in sweep}
+            "sweep": {m: {f"{t:.2f}": cell(sum(is_coop(e, m, t) for e in ok)) for t in sweep}
                       for m in MEASURES},
             "one_duck_under": {m: cell(len(ok) - len(coop[m]), len(ok)) for m in MEASURES},
             "disagree": {"k": len(dis), "of_successes": len(ok),
@@ -99,7 +128,11 @@ def from_stats(stats: Iterable[dict]) -> list:
     return [{"i": s.get("start", {}).get("id", i) if isinstance(s.get("start"), dict) else i,
              "success": s["reason"] == "success",
              "contact_share_a": (s.get("contact_share") or {}).get("duck_a"),
-             "push_share_a": (s.get("push_share") or {}).get("duck_a")} for i, s in enumerate(stats)]
+             "push_share_a": (s.get("push_share") or {}).get("duck_a"),
+             # N ducks (Stage 3): the smallest shares, used instead of duck A's when there are not two ducks
+             "n_ducks": s.get("n_ducks", 2),
+             "contact_share_min": min_share(s.get("contact_share") or {}),
+             "push_share_min": min_share(s.get("push_share") or {})} for i, s in enumerate(stats)]
 
 
 def summarize_stats(stats: Iterable[dict], threshold: Optional[float] = None, sweep=SWEEP) -> dict:

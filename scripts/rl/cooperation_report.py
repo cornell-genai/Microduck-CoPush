@@ -45,7 +45,8 @@ EARLIER_PUSH_20 = {"scripted": 0.365, "r6_s1": 0.480, "r6_s2": 0.460}     # alon
 def cmd_push(a) -> int:
     import docking_sweep as D
     jobs = [("baseline", s, i) for s in D.SETS for i in range(a.starts)]
-    with Pool(a.workers, initializer=D._init) as p:
+    from copush.memguard import cap_workers
+    with Pool(cap_workers(a.workers), initializer=D._init) as p:
         eps = p.map(D._episode, jobs, chunksize=4)
     res = {s: sorted((e for e in eps if e["set"] == s), key=lambda e: e["i"]) for s in D.SETS}
     ver = D.verify_baseline({"baseline": res}, a.starts)

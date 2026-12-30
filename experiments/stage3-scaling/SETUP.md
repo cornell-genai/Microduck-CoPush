@@ -1,0 +1,225 @@
+# Stage 3 shared setup: N ducks push one box (N = 1 to 5)
+
+Built 2026-12-30 on branch `scaling-env`. Both Stage 3 branches (per-duck `decentralized-scale`, central
+`centralized-scale`) use this setup unchanged. It covers the push phase only: the ducks start docked
+along the box. Rendezvous for N ducks comes later.
+
+Everything here was measured with `scripts/rl/scaling_setup.py` (commands at the end). Nothing was
+trained. The smoke episodes at the end are checks that the code runs, not results.
+
+## What changed in the code
+
+- `env.n_ducks` (1 to 5, default 2) picks how many ducks the scene has (`duck_a` to `duck_e`). Each
+  duck keeps its own walking policy entry under `ducks:`; a missing entry copies duck A's.
+- `box.size: [length, width, height]` overrides the Shoe Push box (0.28 x 0.10 x 0.09 m).
+- Docking spots for N ducks: evenly spaced `env.contact_spacing` apart along the long face away from
+  the target, centred on the box, duck A on the left of the push direction. N = 2 is bit for bit the
+  old placement (`tests/test_scaling.py` pins the old formula). With 3 or more ducks an outer duck is
+  never placed past the end of the box (the spacing start noise widens every gap; with 5 ducks it put
+  the outer ducks 0.56 m from the centre of a 0.88 m box, and they touched nothing).
+- The central controller's action has 2N entries, ordered A, B, C, ... (forward speed, turn rate per
+  duck). The per-duck controller runs the same network on every duck's own view; `include_partner`
+  (D2's partner view) is refused for N other than 2.
+- Cooperative success for N ducks: task success and every duck's contact-impulse share at least
+  1/(2N) (25% at N = 2, 16.7% at N = 3, 12.5% at N = 4, 10% at N = 5). Every episode records the
+  smallest share (`min_contact_share`). At N = 2 the metric is exactly the old one.
+- Chirp, vision and the D2 partner view are two-duck only and raise an error otherwise.
+
+**N = 2 reproduces today's task.** 20 h3 seed-1 episodes on the heavy clean 200-start set, run through
+the h3 evaluator's own worker code on this branch, match the cached records field by field
+(`results/replay_n2.json`: 20 of 20 identical, including returns, push shares and step counts).
+
+## The task per N
+
+| N | spacing | box (L x W x H) | target (L x W) | mass | step limit | how chosen |
+|---|---|---|---|---|---|---|
+| 1 | - | 0.28 x 0.10 x 0.09 m | 0.40 x 0.20 m | 0.45 kg | 115 (23 s) | one duck moves it at today's two-duck speed; no N - 1 case |
+| 2 | 0.20 m | 0.28 x 0.10 x 0.09 m | 0.40 x 0.20 m | 0.60 kg | 130 (26 s) | today's task (h0, h1, h3), unchanged |
+| 3 | 0.20 m | 0.48 x 0.10 x 0.09 m | 0.60 x 0.20 m | 1.20 kg | 117 (23.4 s) | lightest mass where 2 of 3 ducks reach at most half the 3-duck speed |
+| 4 | 0.20 m | 0.68 x 0.10 x 0.09 m | 0.80 x 0.20 m | 1.80 kg | 135 (27 s) | lightest mass where 3 of 4 ducks reach at most half the 4-duck speed |
+| 5 | 0.20 m | 0.88 x 0.10 x 0.09 m | 1.00 x 0.20 m | 2.70 kg | 198 (39.6 s) | lightest mass where 4 of 5 ducks reach at most half the 5-duck speed |
+
+Box length is 0.28 + 0.20 (N - 2) m for N of 2 or more: each extra duck adds one spacing. The target
+is 0.12 m longer than the box, as today's 0.40 m target is for the 0.28 m box, and 0.20 m wide. Depth
+and height stay 0.10 and 0.09 m. Everything else is h3's task: the overnight layout (target 0.60 m
+ahead and 0.30 m to the right of the nominal box), Stage 1's box start range (dx, dy within 0.15 m,
+yaw within 45 degrees), the L2 duck start noise, the stand-still action, the 80% overlap rule with the
+overlap reward (`w_overlap` 8.0), and a time penalty that costs 3 over a full episode whatever the step
+limit (`reward.time_penalty_total: 3.0`; N = 2 keeps h3's per-step value, which is the same number).
+The per-N configs are `configs/n1.yaml` to `configs/n5.yaml`; their `scaling:` block states the
+numbers and the tests check the config resolves to them.
+
+## Spacing (results/spacing.json)
+
+Two ducks on today's box, push_forward for 4 s at each spacing, one clean start and 10 starts with L2
+noise, counting control steps with any duck-duck contact:
+
+| spacing | clean | L2 noise (10 runs) |
+|---|---|---|
+| 0.12 m | contact (23 steps) | 6 of 10 runs, 101 steps |
+| 0.14 m | contact (1 step) | 3 of 10, 51 steps |
+| 0.16 m | none | 2 of 10, 76 steps |
+| 0.18 m | none | 1 of 10, 5 steps |
+| 0.20 m | none | none |
+| 0.22 m | none | none |
+| 0.24 m | none | none |
+
+0.20 m is the first spacing with no contact under noise (0.18 m plus a margin), and it is today's
+value, so N = 2 stays as it was. Every N uses it.
+
+## Open-loop speeds (results/speeds_n{N}.json, cache runs/stage3-scaling/speed_n{N}.json)
+
+Every duck is commanded full forward, no turning, for 10 s (50 control steps), with the box at one of
+10 poses from the check pool (so 10 different starts per cell) and the ducks docked without noise.
+Speed is the box's travel along the ducks' mean start heading divided by 50 steps, in mm per 0.2 s
+control step (multiply by 5 for mm/s). "N - 1" is the fastest of the N configurations with one duck
+held still (stand-still action); the held duck's letter is in the file. Ten runs per cell, none fell.
+Stage 1's h0 measured the same thing at N = 2 with noise: one duck 3.9 mm/step, two ducks 7.1 mm/step
+(here 3.6 and 7.7).
+
+| N | mass | N ducks | N - 1 ducks | ratio N-1 / N | limit from the rule |
+|---|---|---|---|---|---|
+| 1 | 0.15 kg | 16.2 | 0 | 0 | 55 |
+| 1 | 0.20 kg | 14.6 | 0 | 0 | 60 |
+| 1 | 0.30 kg | 11.6 | 0 | 0 | 76 |
+| 1 | 0.40 kg | 8.9 | 0 | 0 | 99 |
+| 1 | **0.45 kg** | 7.6 | 0 | 0 | **115** |
+| 1 | 0.50 kg | 6.4 | 0 | 0 | 138 |
+| 1 | 0.55 kg | 5.4 | 0 | 0 | 162 |
+| 2 | **0.60 kg** | 7.7 | 3.6 | 0.47 | 115 (**130** kept: today's task) |
+| 3 | 0.80 kg | 11.8 | 7.1 | 0.60 | 74 |
+| 3 | 0.90 kg | 10.4 | 6.1 | 0.59 | 84 |
+| 3 | 1.00 kg | 9.8 | 5.1 | 0.52 | 90 |
+| 3 | 1.10 kg | 7.8 | 4.3 | 0.55 | 113 |
+| 3 | **1.20 kg** | 7.5 | 3.3 | 0.44 | **117** |
+| 4 | 1.40 kg | 9.8 | 6.0 | 0.62 | 90 |
+| 4 | 1.60 kg | 8.1 | 4.8 | 0.59 | 109 |
+| 4 | **1.80 kg** | 6.5 | 3.3 | 0.50 | **135** |
+| 4 | 2.00 kg | 5.3 | 2.3 | 0.43 | 166 |
+| 4 | 2.20 kg | 4.4 | 1.7 | 0.38 | 201 |
+| 5 | 1.80 kg | 9.5 | 6.6 | 0.69 | 93 |
+| 5 | 2.10 kg | 7.5 | 5.0 | 0.66 | 117 |
+| 5 | 2.40 kg | 5.6 | 3.3 | 0.59 | 157 |
+| 5 | **2.70 kg** | 4.4 | 2.0 | 0.45 | **198** |
+| 5 | 3.00 kg | 3.3 | 1.3 | 0.38 | 264 |
+
+Speeds in mm per control step; the standard deviation over the 10 runs is in the files (0.2 to 1.5
+mm/step for the chosen cells). Bold rows are the chosen masses.
+
+A first pass used the nominal box pose with L2 start noise drawn per run (`speeds_n{N}_L2.json`,
+N = 1 to 3). Those numbers are not speeds: with a heading offset the ducks walk off the box after about
+2 s in most runs (two ducks at 0.60 kg gave 2.7 to 9.7 mm/step across runs, three ducks at 0.80 kg
+looked slower than two of them). The clean runs above replace them; the files stay for the record.
+
+## Step limit and the window rule (results/limits_n{N}.json)
+
+Entry distance = how far the box centre must travel for the box to enter the target, over the 200 test
+poses. Pool percentiles: p10 0.443 m, p50 0.562 m, p90 0.672 m (the same for every N, as the poses are
+shared and the target grows with the box only along its length).
+
+The planned rule had two halves: the step limit is the time N ducks need for 1.3 x p90
+(`ceil(1.3 x 0.672 / speed)`), and the task has a "window" when the fastest N - 1 configuration covers
+at most 0.7 x p10 = 0.310 m in that time. **The second half has no solution at any N, including
+today's N = 2 task:** one of two ducks covers 0.415 m in the 115 steps the rule gives (0.469 m in the
+130 steps the task actually has), and the ratio it would need (at most 0.355 of the N-duck speed) is
+below every measured cell. Today's task works anyway (h3 seed 1: 74.5% cooperative success on 200 clean
+starts), because the per-start filter below removes the starts N - 1 ducks could finish, and because
+one duck pushing an off-centre box turns it rather than driving it straight.
+
+So the masses were chosen by the first half plus the ratio: the lightest measured mass at which the
+fastest N - 1 configuration reaches at most 0.50 of the N-duck speed, which is today's ratio (0.47)
+with rounding room. Heavier boxes buy a lower ratio at the cost of longer episodes (N = 5 at 3.00 kg
+would need 264 steps). N = 2 keeps 130 steps rather than the rule's 115 so the task is unchanged.
+N = 1 has no N - 1 case; its mass gives one duck today's two-duck speed.
+
+## Check and test sets (experiments/test_sets/stage3_n{N}_{checks,clean_200,L2_200}.json)
+
+One pool of 320 check poses (Latin hypercube, seed 20261230) and 320 test poses (seed 20261231) over
+Stage 1's range around the nominal box (0.35, 0, 90 degrees), shared by every N
+(`results/pose_pool.json`). Per N, the pool is walked in order and a pose is dropped when the fastest
+N - 1 configuration's open-loop reach (its speed x the config's step limit) covers the pose's entry
+distance, or when some duck does not touch the box within 1 s of push_forward from it. The first 200
+that pass make the set. The clean and L2 sets hold the same poses; the L2 set records the noise block
+and the episode seed draws it. Episode seed = 10000 + id (tests) or 20000 + id (checks), as the heavy
+sets. Each file records N, box size and mass, target, step limit, the pool and its seed, the filter
+and every removed id.
+
+| N | N - 1 reach | poses examined (checks / tests) | removed by reach | removed by touch |
+|---|---|---|---|---|
+| 1 | 0 | 220 / 220 | 0 / 0 | 0 / 0 |
+| 2 | 0.469 m | 264 / 266 | 44 / 46 | 1 / 1 |
+| 3 | 0.391 m | 221 / 224 | 1 / 4 | 0 / 0 |
+| 4 | 0.440 m | 241 / 237 | 21 / 17 | 2 / 1 |
+| 5 | 0.393 m | 221 / 224 | 1 / 4 | 1 / 1 |
+
+Check sets pick checkpoints only; test sets are never trained on and are the only sets a reported
+number comes from.
+
+## Smoke tests (results/smoke_n{N}.json, results/gifs/n{N}_docked.gif)
+
+Per N, 5 episodes with random actions and 5 with the Stage 2 student (`runs/stage2-nopartner-n1/s1/best.zip`,
+own view with a 4-step history) on the first check-set starts, plus a GIF of the docked start. They
+show the code runs at every N; they are not results.
+
+| N | random actions (5 episodes) | Stage 2 student (5 episodes) | smallest contact share seen |
+|---|---|---|---|
+| 1 | 5 timeout (best final overlap 0.06) | 5 timeout (best final overlap 0.94) | 1.00 |
+| 2 | 1 fall, 4 timeout (best final overlap 0.00) | 1 fall, 4 success | 0.34 |
+| 3 | 5 timeout (best final overlap 0.00) | 1 box_tipped, 2 fall, 2 timeout (best final overlap 0.00) | 0.22 |
+| 4 | 1 fall, 4 timeout (best final overlap 0.00) | 3 fall, 2 timeout (best final overlap 0.00) | 0.04 |
+| 5 | 1 fall, 4 timeout (best final overlap 0.00) | 4 fall, 1 timeout (best final overlap 0.00) | 0.03 |
+
+The student never trained on more than two ducks or on a box longer than 0.28 m, so its episodes at
+N = 3 to 5 are zero-shot and expected to fail; they are the "per-duck zero-shot" point of the Stage 3
+plan once run on the full test sets with 3 seeds.
+
+## Tests
+
+`tests/test_scaling.py` (names and defaults per N, action scaling, two-duck docking bit-identical to
+the old formula, N-duck spacing and the outer-duck clamp, the 1/(2N) threshold, the N-duck metric
+equals the old one at N = 2, the per-N configs resolve to their `scaling:` block, set files load and
+share the pool, N = 1 and N = 3 environments run, the own-view policy runs on three ducks and the D2
+view refuses) and the existing suites. The old-config replay test
+(`tests/test_overlap.py::test_old_configs_give_identical_episodes`) fails on this machine today on
+unmodified main too (one push share differs by one floating-point ulp in one h1 episode), so it is
+not a Stage 3 regression. With that test deselected the full suite passes on this branch: 437 passed (2026-12-30).
+
+## Machine
+
+Apple M3 (arm64), macOS 27.2.1, Python 3.12.4, MuJoCo 3.10.0, Stable-Baselines3 2.9.2, numpy 2.4.1,
+onnxruntime 1.24.4, torch 2.9.1. The same policy gives different episodes on another machine; every
+result file records this.
+
+## Commands
+
+Run from the repo root, one at a time, at most 2 workers (Stage 2 training was running alongside):
+
+```
+scripts/rl.sh scripts/rl/scaling_setup.py replay2                 # N = 2 reproduces h3 s1 (20 episodes)
+scripts/rl.sh scripts/rl/scaling_setup.py spacing                 # duck-duck contact per spacing
+scripts/rl.sh scripts/rl/scaling_setup.py poses                   # the shared pose pool
+scripts/rl.sh scripts/rl/scaling_setup.py speed --n 3 --masses 0.8 0.9 1.0 1.1 1.2 --workers 2
+scripts/rl.sh scripts/rl/scaling_setup.py limits --n 3            # the rule per mass
+scripts/rl.sh scripts/rl/scaling_setup.py sets --n 3 --workers 2  # after the config's mass and limit are set
+scripts/rl.sh scripts/rl/scaling_setup.py smoke --n 3 --workers 2
+scripts/rl.sh scripts/rl/scaling_setup.py nminus1 --n 3 --policy student --set checks   # hold each duck in turn
+```
+
+## Assumptions and open points
+
+- Spacing 0.20 m for every N: measured with two ducks; with more ducks only neighbours can touch, so
+  the pair measurement carries over.
+- Box length grows by one spacing per duck; the target grows with it. The target width and the box
+  depth and height are unchanged. Another sizing (a wider box, a square target) was not tried.
+- "N - 1 ducks" means one duck held still at its docking spot (stand-still action), the fastest of the
+  N choices. A duck that walks away instead was not measured.
+- The window rule fails at every N, so the masses come from the N - 1 speed ratio (at most 0.50) and
+  the step limit from the N-duck half of the rule. Whether these tasks are learnable, and which N
+  "works", needs training, which was not run.
+- Speeds are open-loop and clean; a trained policy that steers will be slower per step and faster to
+  the target. The N = 5 episodes are 40 s long; training there costs about 1.5 x per episode.
+- The filter removes starts N - 1 ducks could finish within the limit (as h1's solo-reach filter
+  did), so the clean and L2 sets of different N hold different poses; comparisons across N compare
+  tasks, not starts.
+- The per-N configs set no controller; each branch sets its own (`decentral` with
+  `include_partner: false` and `obs.history_steps: 4` for the Stage 2 student, `central` for Anmol's).

@@ -115,8 +115,9 @@ class TaskReward:
         t["yaw"] = c["w_yaw"] * (s.yaw_before - s.yaw_after)
         t["time"] = -c["time_penalty"]
         if c["cooperation_mode"] == "gated_balanced":
+            pv = list(s.push.values())                         # N ducks: the weakest against the strongest pusher
             t["coop"] = (c["coop_lambda"] * max(0.0, s.dist_before - s.dist_after)
-                         * balance(s.push["duck_a"], s.push["duck_b"]))
+                         * balance(min(pv), max(pv)))
         if c.get("contact_penalty", 0.0) and not s.inside:
             n_off = sum(1 for v in s.off_box_s.values() if v > c["contact_off_s"] + 1e-9)
             t["contact"] = -c["contact_penalty"] * n_off

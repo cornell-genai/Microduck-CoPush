@@ -1,0 +1,346 @@
+{
+ "n": 4,
+ "created": "2026-12-30",
+ "machine": {
+  "machine": "arm64",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1"
+ },
+ "seconds": 10.0,
+ "steps": 50,
+ "runs_per_cell": 10,
+ "config": "experiments/stage3-scaling/configs/n4.yaml",
+ "rows": [
+  {
+   "mass": 1.4,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.009789,
+   "speed_m_step_sd": 0.000219,
+   "speed_m_s_mean": 0.04895,
+   "travel_m_mean": 0.4895,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.4,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.005972,
+   "speed_m_step_sd": 0.000579,
+   "speed_m_s_mean": 0.02986,
+   "travel_m_mean": 0.2986,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.4,
+   "mode": "hold_b",
+   "runs": 10,
+   "speed_m_step_mean": 0.005394,
+   "speed_m_step_sd": 0.001152,
+   "speed_m_s_mean": 0.02697,
+   "travel_m_mean": 0.2697,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.4,
+   "mode": "hold_c",
+   "runs": 10,
+   "speed_m_step_mean": 0.005596,
+   "speed_m_step_sd": 0.001025,
+   "speed_m_s_mean": 0.02798,
+   "travel_m_mean": 0.2798,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.4,
+   "mode": "hold_d",
+   "runs": 10,
+   "speed_m_step_mean": 0.006042,
+   "speed_m_step_sd": 0.000693,
+   "speed_m_s_mean": 0.03021,
+   "travel_m_mean": 0.3021,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.6,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.008081,
+   "speed_m_step_sd": 0.000485,
+   "speed_m_s_mean": 0.04041,
+   "travel_m_mean": 0.404,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.6,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.004098,
+   "speed_m_step_sd": 0.001058,
+   "speed_m_s_mean": 0.02049,
+   "travel_m_mean": 0.2049,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.6,
+   "mode": "hold_b",
+   "runs": 10,
+   "speed_m_step_mean": 0.004038,
+   "speed_m_step_sd": 0.001319,
+   "speed_m_s_mean": 0.02019,
+   "travel_m_mean": 0.2019,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.6,
+   "mode": "hold_c",
+   "runs": 10,
+   "speed_m_step_mean": 0.003894,
+   "speed_m_step_sd": 0.00144,
+   "speed_m_s_mean": 0.01947,
+   "travel_m_mean": 0.1947,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.6,
+   "mode": "hold_d",
+   "runs": 10,
+   "speed_m_step_mean": 0.004803,
+   "speed_m_step_sd": 0.000615,
+   "speed_m_s_mean": 0.02402,
+   "travel_m_mean": 0.2402,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.8,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.006519,
+   "speed_m_step_sd": 0.000901,
+   "speed_m_s_mean": 0.0326,
+   "travel_m_mean": 0.326,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.8,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.003076,
+   "speed_m_step_sd": 0.000882,
+   "speed_m_s_mean": 0.01538,
+   "travel_m_mean": 0.1538,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.8,
+   "mode": "hold_b",
+   "runs": 10,
+   "speed_m_step_mean": 0.003005,
+   "speed_m_step_sd": 0.000932,
+   "speed_m_s_mean": 0.01502,
+   "travel_m_mean": 0.1502,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.8,
+   "mode": "hold_c",
+   "runs": 10,
+   "speed_m_step_mean": 0.002884,
+   "speed_m_step_sd": 0.001173,
+   "speed_m_s_mean": 0.01442,
+   "travel_m_mean": 0.1442,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 1.8,
+   "mode": "hold_d",
+   "runs": 10,
+   "speed_m_step_mean": 0.003258,
+   "speed_m_step_sd": 0.000806,
+   "speed_m_s_mean": 0.01629,
+   "travel_m_mean": 0.1629,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.0,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.005283,
+   "speed_m_step_sd": 0.001128,
+   "speed_m_s_mean": 0.02641,
+   "travel_m_mean": 0.2641,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.0,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.002268,
+   "speed_m_step_sd": 0.000417,
+   "speed_m_s_mean": 0.01134,
+   "travel_m_mean": 0.1134,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.0,
+   "mode": "hold_b",
+   "runs": 10,
+   "speed_m_step_mean": 0.001842,
+   "speed_m_step_sd": 0.00047,
+   "speed_m_s_mean": 0.00921,
+   "travel_m_mean": 0.0921,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.0,
+   "mode": "hold_c",
+   "runs": 10,
+   "speed_m_step_mean": 0.001964,
+   "speed_m_step_sd": 0.000737,
+   "speed_m_s_mean": 0.00982,
+   "travel_m_mean": 0.0982,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.0,
+   "mode": "hold_d",
+   "runs": 10,
+   "speed_m_step_mean": 0.002146,
+   "speed_m_step_sd": 0.000593,
+   "speed_m_s_mean": 0.01073,
+   "travel_m_mean": 0.1073,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.2,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.004365,
+   "speed_m_step_sd": 0.001058,
+   "speed_m_s_mean": 0.02183,
+   "travel_m_mean": 0.2183,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.2,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.001655,
+   "speed_m_step_sd": 0.000324,
+   "speed_m_s_mean": 0.00827,
+   "travel_m_mean": 0.0827,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.2,
+   "mode": "hold_b",
+   "runs": 10,
+   "speed_m_step_mean": 0.001303,
+   "speed_m_step_sd": 0.000262,
+   "speed_m_s_mean": 0.00652,
+   "travel_m_mean": 0.0652,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.2,
+   "mode": "hold_c",
+   "runs": 10,
+   "speed_m_step_mean": 0.001367,
+   "speed_m_step_sd": 0.000398,
+   "speed_m_s_mean": 0.00683,
+   "travel_m_mean": 0.0683,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 2.2,
+   "mode": "hold_d",
+   "runs": 10,
+   "speed_m_step_mean": 0.001382,
+   "speed_m_step_sd": 0.000169,
+   "speed_m_s_mean": 0.00691,
+   "travel_m_mean": 0.0691,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  }
+ ],
+ "noise": "none: run k pushes from box pose k of the check pool, ducks docked cleanly; travel along the ducks' mean start heading"
+}
