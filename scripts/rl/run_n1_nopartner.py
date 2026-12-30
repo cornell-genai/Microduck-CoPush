@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -164,6 +165,40 @@ def by_angle(key: str, eps: list, th: float) -> dict:
     return out
 
 
+THIRDS = ("close", "middle", "far")
+
+
+def by_angle_distance(key: str, eps: list, th: float) -> dict:
+    """Cooperative success (80% rule) by target distance (the box centre's distance to the target centre at the start; close,
+    middle and far thirds of the whole set's distances) within each box-angle bin."""
+    doc = load_test_set(R.SETS[key][0])
+    starts, tg = doc["starts"], doc["target"]
+    dist = [math.hypot(s["x"] - tg["x"], s["y"] - tg["y"]) for s in starts]
+    srt = sorted(dist)
+    lo, hi = srt[len(srt) // 3], srt[2 * len(srt) // 3]
+    third = lambda d: "close" if d < lo else ("middle" if d < hi else "far")     # noqa: E731
+    out = {"cuts_m": [lo, hi], "bins": {}}
+    for name, test in SIDES:
+        out["bins"][name] = {}
+        for t in THIRDS:
+            sel = [e for e in eps if test(starts[e["k"]]["dyaw"]) and third(dist[e["k"]]) == t]
+            out["bins"][name][t] = {"n": len(sel), "cooperative": sum(R.coop(e, "new", th) for e in sel)}
+    return out
+
+
+def angle_distance_table(policy_name: str, per_set: dict) -> list:
+    """One table per policy: a row per test set and box-angle bin, a column per distance third."""
+    L = [f"**{policy_name}**: cooperative success (80% rule) by target distance within each box-angle bin. Close, middle and far are "
+         "the thirds of that set's box-centre-to-target distances (the cut-offs are in metres).", "",
+         "| test set | box angle | close | middle | far |", "|---|---|---|---|---|"]
+    for key, b in per_set.items():
+        lo, hi = b["cuts_m"]
+        for name, cells in b["bins"].items():
+            L.append(f"| {key.replace('heavy_', '')} (< {lo:.2f} / >= {hi:.2f} m) | {name} | " + " | ".join(
+                f"{c['cooperative']}/{c['n']} ({100 * c['cooperative'] / c['n']:.0f}%)" if c["n"] else "none" for c in cells.values()) + " |")
+    return L + [""]
+
+
 def angle_table(title: str, rows: dict) -> list:
     L = [f"{title}: cooperative success / task success (80% rule) by the box's start angle", "",
          "| policy | " + " | ".join(s for s, _ in SIDES) + " |", "|---|" + "---|" * len(SIDES)]
@@ -241,6 +276,7 @@ def run(a) -> int:
         E_[key] = {p: {m: ev(p, pols[p], key, m) for m in modes_of(p)} for p in pols}
     S = {key: {p: {m: R.summarize(e, th) for m, e in v.items()} for p, v in d.items()} for key, d in E_.items()}
     A = {key: {p: by_angle(key, v["both"], th) for p, v in d.items()} for key, d in E_.items()}
+    AD = {key: {p: by_angle_distance(key, E_[key][p]["both"], th) for p in ["teacher"] + list(picks)} for key in R.TEST_ORDER}
     pair = {}
     if picks:
         for key in E_:
@@ -276,7 +312,7 @@ def run(a) -> int:
            "teacher": {"path": teacher, "sha256": n["teacher_sha256"], "tag": TEACHER_TAG},
            "distilled": {"path": ds["student"], "sha256": ds["sha256"], "tag": STUDENT_TAG, "rounds": ds["report"]["variants"]["n1"]["rounds"],
                          "obs_size": ds["report"]["variants"]["n1"]["obs_size"], "n_train_steps": ds["report"]["n_train_steps"]},
-           "seeds": seeds_res, "names": names, "policies": pols, "summary": S, "by_angle": A, "paired": pair, "decision": dec,
+           "seeds": seeds_res, "names": names, "policies": pols, "summary": S, "by_angle": A, "by_angle_distance": AD, "paired": pair, "decision": dec,
            "best": best, "gifs": gifs, "sets": {k: v[0] for k, v in R.SETS.items()}}
     os.makedirs(rp(results), exist_ok=True)
     H.write_json(os.path.join(results, "results.json"), doc, indent=1)
@@ -323,6 +359,9 @@ def run(a) -> int:
                 L += [f"{lab}, same starts, percentage points unless stated: cooperative success new rule {pp(pr['coop_new'])}. Cooperative success old rule "
                       f"{pp(pr['coop_old'])}. Task success new rule {pp(pr['task_new'])}. Task success old rule {pp(pr['task_old'])}. Final overlap "
                       f"(fraction of the box, x100) {pp(pr['overlap'])}.", ""]
+    L += ["## Cooperative success by target distance and box angle (test sets)", ""]
+    for p in ["teacher"] + list(picks):
+        L += angle_distance_table(names[p], {key: AD[key][p] for key in R.TEST_ORDER})
     if picks:
         L += ["## Decision rule (check set, from PLAN.md)", "",
               f"- (1) n1 minus the teacher, cooperative success under the 80% rule, the 95% interval's lower end above -{n['pass_within_points']} points: "
