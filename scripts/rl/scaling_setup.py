@@ -297,7 +297,8 @@ def cmd_speed(args) -> int:
     log(f"speed n={n}: {len(jobs)} runs to do ({len(done)} cached), masses {args.masses}, modes {modes}, {args.runs} seeds, {steps} steps")
     t0 = time.time()
     if jobs:
-        with Pool(args.workers, initializer=_speed_init, initargs=(n, steps, args.noise)) as p:
+        from copush.memguard import cap_workers
+        with Pool(cap_workers(args.workers), initializer=_speed_init, initargs=(n, steps, args.noise)) as p:
             for r in p.imap_unordered(_speed_job, jobs, chunksize=1):
                 done[f"{r['mass']:.3f}|{r['mode']}|{r['seed']}"] = r
                 write_json(cache, done, indent=None)
@@ -474,7 +475,8 @@ def cmd_sets(args) -> int:
             cand.append(s)
             if len(cand) >= 200 + 20:                                       # a few spares for the touch check
                 break
-        with Pool(args.workers, initializer=_touch_init, initargs=(n, noise)) as p:
+        from copush.memguard import cap_workers
+        with Pool(cap_workers(args.workers), initializer=_touch_init, initargs=(n, noise)) as p:
             res = dict((i, (t, r)) for i, t, r in p.map(_touch_job, [(s, seed0 + s["id"]) for s in cand], chunksize=4))
         for s in cand:
             t, _ = res[s["id"]]
