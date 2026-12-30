@@ -91,7 +91,8 @@ def main() -> int:
     p.add_argument("--range", type=float, default=0.8, dest="range_m", help="m, placeholder")
     a = p.parse_args()
     jobs = [(a.config, a.test_set, a.policy, n, a.fov, a.range_m, a.limit) for n in ("exact", "vision", "vision+box")]
-    with Pool(len(jobs)) as pool:
+    from copush.memguard import cap_workers
+    with Pool(cap_workers(len(jobs))) as pool:
         res = dict(pool.map(_run, jobs))
     from copush.experiments import repo_path
     out = repo_path(a.out)

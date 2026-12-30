@@ -112,7 +112,8 @@ def main() -> int:
         eps = json.load(open(os.path.join(OUT, "episodes.json")))["episodes"]
     else:
         jobs = [(n, i) for n in POL for i in range(starts)]
-        with Pool(8, initializer=_init) as p:
+        from copush.memguard import cap_workers
+        with Pool(cap_workers(8), initializer=_init) as p:
             eps = p.map(_episode, jobs, chunksize=5)
     ref = json.load(open(REF))["episodes"]
     mism = []
