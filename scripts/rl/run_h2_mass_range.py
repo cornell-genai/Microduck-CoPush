@@ -236,7 +236,8 @@ class Evaluator:
         n = len(load_test_set(SETS[key][0])["starts"])
         n = min(n, self.limit) if self.limit else n
         t0 = time.time()
-        with Pool(self.workers, initializer=_init, initargs=(self.config,)) as p:
+        from copush.memguard import cap_workers
+        with Pool(cap_workers(self.workers), initializer=_init, initargs=(self.config,)) as p:
             eps = sorted(p.map(_episode, [(policy, key, mode, k) for k in range(n)], chunksize=2), key=lambda e: e["k"])
         write_json(path, {"label": label, "policy": policy, "set": SETS[key][0], "mode": mode, "episodes": eps}, separators=(",", ":"))
         s = H.summarize(eps, C.threshold_of(load_stage(self.config)[1]))

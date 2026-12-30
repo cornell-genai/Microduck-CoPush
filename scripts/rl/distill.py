@@ -82,7 +82,8 @@ def collect(cfg_path, teacher, seeds, noise_frac, noise_std, gamma, driver=None,
     rng = np.random.default_rng(rng_seed)
     noisy = set(int(s) for s in rng.choice(seeds, int(noise_frac * len(seeds)), replace=False)) if driver is None else set()
     chunks = [[int(x) for x in c] for c in np.array_split(seeds, workers) if len(c)]
-    with Pool(len(chunks)) as pool:
+    from copush.memguard import cap_workers
+    with Pool(cap_workers(len(chunks))) as pool:
         parts = pool.map(_collect, [(cfg_path, teacher, c, noisy, noise_std, driver, gamma) for c in chunks])
     return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
 
@@ -197,7 +198,8 @@ def main() -> int:
     for name, ip in VARIANTS.items():
         jobs += [(dc["env_config"], stage["test_set"], f"{name} BC only", os.path.join(out, f"{name}_bc.zip"), ip),
                  (dc["env_config"], stage["test_set"], f"{name} after DAgger", os.path.join(out, f"{name}.zip"), ip)]
-    with Pool(len(jobs)) as pool:
+    from copush.memguard import cap_workers
+    with Pool(cap_workers(len(jobs))) as pool:
         tests = pool.map(_test_one, jobs)
     report["test"] = {}
     for name, stats, fixed in tests:
