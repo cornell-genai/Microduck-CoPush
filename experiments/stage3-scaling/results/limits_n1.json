@@ -1,0 +1,132 @@
+{
+ "n": 1,
+ "created": "2026-12-30",
+ "entry_m": {
+  "p10": 0.4435,
+  "p50": 0.5623,
+  "p90": 0.6723,
+  "n_poses": 200
+ },
+ "margins": {
+  "n_ducks": 1.3,
+  "n_minus_1": 0.7
+ },
+ "rule": "step_limit = ceil(1.3 x p90 entry distance / N-duck speed); window ok when the fastest N-1 configuration covers at most 0.7 x p10 in that time",
+ "rows": [
+  {
+   "mass": 0.15,
+   "speed_n_m_step": 0.016172,
+   "speed_n_minus_1_m_step": 0.0,
+   "n_minus_1_fastest_when_held": "hold_a",
+   "ratio_n_minus_1_over_n": 0.0,
+   "step_limit": 55,
+   "limit_s": 11.0,
+   "n_reach_m": 0.8895,
+   "n_minus_1_reach_m": 0.0,
+   "n_minus_1_reach_limit_m": 0.3104,
+   "window_ok": true,
+   "falls_n": 0,
+   "falls_n_minus_1": 0
+  },
+  {
+   "mass": 0.2,
+   "speed_n_m_step": 0.014596,
+   "speed_n_minus_1_m_step": 0.0,
+   "n_minus_1_fastest_when_held": "hold_a",
+   "ratio_n_minus_1_over_n": 0.0,
+   "step_limit": 60,
+   "limit_s": 12.0,
+   "n_reach_m": 0.8758,
+   "n_minus_1_reach_m": 0.0,
+   "n_minus_1_reach_limit_m": 0.3104,
+   "window_ok": true,
+   "falls_n": 0,
+   "falls_n_minus_1": 0
+  },
+  {
+   "mass": 0.3,
+   "speed_n_m_step": 0.011586,
+   "speed_n_minus_1_m_step": 0.0,
+   "n_minus_1_fastest_when_held": "hold_a",
+   "ratio_n_minus_1_over_n": 0.0,
+   "step_limit": 76,
+   "limit_s": 15.200000000000001,
+   "n_reach_m": 0.8805,
+   "n_minus_1_reach_m": 0.0,
+   "n_minus_1_reach_limit_m": 0.3104,
+   "window_ok": true,
+   "falls_n": 0,
+   "falls_n_minus_1": 0
+  },
+  {
+   "mass": 0.4,
+   "speed_n_m_step": 0.008849,
+   "speed_n_minus_1_m_step": 0.0,
+   "n_minus_1_fastest_when_held": "hold_a",
+   "ratio_n_minus_1_over_n": 0.0,
+   "step_limit": 99,
+   "limit_s": 19.8,
+   "n_reach_m": 0.8761,
+   "n_minus_1_reach_m": 0.0,
+   "n_minus_1_reach_limit_m": 0.3104,
+   "window_ok": true,
+   "falls_n": 0,
+   "falls_n_minus_1": 0
+  },
+  {
+   "mass": 0.45,
+   "speed_n_m_step": 0.007641,
+   "speed_n_minus_1_m_step": 0.0,
+   "n_minus_1_fastest_when_held": "hold_a",
+   "ratio_n_minus_1_over_n": 0.0,
+   "step_limit": 115,
+   "limit_s": 23.0,
+   "n_reach_m": 0.8787,
+   "n_minus_1_reach_m": 0.0,
+   "n_minus_1_reach_limit_m": 0.3104,
+   "window_ok": true,
+   "falls_n": 0,
+   "falls_n_minus_1": 0
+  },
+  {
+   "mass": 0.5,
+   "speed_n_m_step": 0.006374,
+   "speed_n_minus_1_m_step": 0.0,
+   "n_minus_1_fastest_when_held": "hold_a",
+   "ratio_n_minus_1_over_n": 0.0,
+   "step_limit": 138,
+   "limit_s": 27.6,
+   "n_reach_m": 0.8796,
+   "n_minus_1_reach_m": 0.0,
+   "n_minus_1_reach_limit_m": 0.3104,
+   "window_ok": true,
+   "falls_n": 0,
+   "falls_n_minus_1": 0
+  },
+  {
+   "mass": 0.55,
+   "speed_n_m_step": 0.005428,
+   "speed_n_minus_1_m_step": 0.0,
+   "n_minus_1_fastest_when_held": "hold_a",
+   "ratio_n_minus_1_over_n": 0.0,
+   "step_limit": 162,
+   "limit_s": 32.4,
+   "n_reach_m": 0.8793,
+   "n_minus_1_reach_m": 0.0,
+   "n_minus_1_reach_limit_m": 0.3104,
+   "window_ok": true,
+   "falls_n": 0,
+   "falls_n_minus_1": 0
+  }
+ ],
+ "masses_with_window": [
+  0.15,
+  0.2,
+  0.3,
+  0.4,
+  0.45,
+  0.5,
+  0.55
+ ],
+ "note": "N = 1: no N-1 case (the rule's second half is empty); the step limit alone is reported"
+}

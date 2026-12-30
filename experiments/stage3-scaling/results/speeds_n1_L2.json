@@ -1,0 +1,126 @@
+{
+ "n": 1,
+ "created": "2026-12-30",
+ "machine": {
+  "machine": "arm64",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1"
+ },
+ "seconds": 10.0,
+ "steps": 50,
+ "runs_per_cell": 10,
+ "noise": "L2 duck start noise, seed per run",
+ "config": "experiments/stage3-scaling/configs/n1.yaml",
+ "rows": [
+  {
+   "mass": 0.15,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.005868,
+   "speed_m_step_sd": 0.000998,
+   "speed_m_s_mean": 0.02934,
+   "travel_m_mean": 0.2802,
+   "falls": 0,
+   "ended": {
+    "timeout": 9,
+    "box_tipped": 1
+   }
+  },
+  {
+   "mass": 0.15,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.2,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.008223,
+   "speed_m_step_sd": 0.002225,
+   "speed_m_s_mean": 0.04111,
+   "travel_m_mean": 0.4111,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.2,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.3,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.009381,
+   "speed_m_step_sd": 0.000527,
+   "speed_m_s_mean": 0.04691,
+   "travel_m_mean": 0.4691,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.3,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.4,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.007379,
+   "speed_m_step_sd": 0.000288,
+   "speed_m_s_mean": 0.0369,
+   "travel_m_mean": 0.369,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.4,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  }
+ ]
+}

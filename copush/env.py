@@ -18,6 +18,13 @@ Observation (21, OBS_NAMES), all in the TARGET's frame (x along the target's yaw
     per duck: position - box (2), heading sin/cos (2), touching box (1), on Shoe Push (1),
     forward speed (1)
 
+N ducks (Stage 3, env.n_ducks, default 2 = everything above unchanged): the world holds duck_a .. up to duck_e
+(copush.sim.ALL_DUCKS), `env.ducks` lists them. The central action is 2N numbers, [A vx, A vyaw, B vx, B vyaw, C vx,
+...] in that order, and the central observation is 7 + 7N numbers: the box block, then each duck's block in the same
+order (obs_names(env.ducks)). At an in-contact start the ducks stand evenly spaced along the box's back face, duck_a
+on the LEFT of the push direction and the others to its right (docking_spots). box.size sets the box (length, width,
+height) for the wider N-duck boxes; the target size is target.size as before. Chirps and vision are two-duck only.
+
 Policy switching is automatic: velstand until the duck touches the box, Shoe Push from then on,
 back to velstand after env.lose_contact_s without contact (Shoe Push falls without a box).
 
@@ -75,56 +82,84 @@ from copush.chirp import ChirpSensor
 from copush.config import effective_reward, load_config
 from copush.massrange import check_points, limit_for_mass
 from copush.rewards import TERMS, RewardMonitor, StepSummary, TaskReward, balance
-from copush.sim import BOX_HALF, CONTROL_DT, DUCKS, CoPushSim
+from copush.sim import ALL_DUCKS, BOX_HALF, CONTROL_DT, DUCKS, LETTER, CoPushSim
 from copush.state import wrap_angle
 from copush.vision import visible
 
 VX_MAX, VYAW_MAX = 0.3, 1.5
 SWITCH_WINDOW_S = 1.0
 STUMBLE_TILT_DEG, STUMBLE_Z = 26.0, 0.095     # copush.metrics upright thresholds (gravity_z -0.90)
-OBS_NAMES = (["box_x", "box_y", "box_sin2e", "box_cos2e", "box_vx", "box_vy", "box_yaw_rate"]
-             + [f"{d}_{n}" for d in ("a", "b")
-                for n in ("dx", "dy", "sin_h", "cos_h", "contact", "shoepush", "speed")])
-LOG_COLUMNS = (["episode", "step", "t", "a_vx", "a_vyaw", "b_vx", "b_vyaw"]
-               + [f"r_{k}" for k in TERMS] + ["reward", "return", "box_to_target", "yaw_error_deg",
-                                              "inside", "overlap", "box_tilt_deg", "b"]
-               + [f"{d}_{n}" for d in ("a", "b")
-                  for n in ("policy", "contact_time", "push_force", "contact_force", "fallen", "down")]
-               + ["reason", "flags"])
+_BOX_OBS = ["box_x", "box_y", "box_sin2e", "box_cos2e", "box_vx", "box_vy", "box_yaw_rate"]
+_DUCK_OBS = ("dx", "dy", "sin_h", "cos_h", "contact", "shoepush", "speed")
+
+
+def obs_names(ducks=DUCKS) -> list:
+    """The central observation's entries: the box block, then one block per duck in `ducks` order."""
+    return _BOX_OBS + [f"{d[-1]}_{n}" for d in ducks for n in _DUCK_OBS]
+
+
+def log_columns(ducks=DUCKS) -> list:
+    return (["episode", "step", "t"] + [f"{d[-1]}_{n}" for d in ducks for n in ("vx", "vyaw")]
+            + [f"r_{k}" for k in TERMS] + ["reward", "return", "box_to_target", "yaw_error_deg",
+                                           "inside", "overlap", "box_tilt_deg", "b"]
+            + [f"{d[-1]}_{n}" for d in ducks
+               for n in ("policy", "contact_time", "push_force", "contact_force", "fallen", "down")]
+            + ["reason", "flags"])
+
+
+OBS_NAMES = obs_names(DUCKS)                   # the two-duck observation (21), a list as before
+LOG_COLUMNS = log_columns(DUCKS)
+_LETTERS = [LETTER[d] for d in DUCKS]
 
 
 def action_to_cmd(a) -> dict:
+    """[A vx, A vyaw, B vx, B vyaw, ...] in [-1, 1] -> {"A": (vx, 0, vyaw), "B": ..., ...}: one pair per duck."""
     a = np.clip(np.asarray(a, dtype=np.float64), -1.0, 1.0)
-    return {"A": (0.5 * VX_MAX * (a[0] + 1), 0.0, VYAW_MAX * a[1]),
-            "B": (0.5 * VX_MAX * (a[2] + 1), 0.0, VYAW_MAX * a[3])}
+    if a.shape[0] % 2:
+        raise ValueError(f"the action has 2 numbers per duck, got {a.shape[0]}")
+    return {LETTER[d]: (0.5 * VX_MAX * (a[2 * k] + 1), 0.0, VYAW_MAX * a[2 * k + 1])
+            for k, d in enumerate(ALL_DUCKS[:a.shape[0] // 2])}
 
 
-def cmd_to_action(vx_a, vyaw_a, vx_b, vyaw_b) -> np.ndarray:
-    return np.array([vx_a / (0.5 * VX_MAX) - 1, vyaw_a / VYAW_MAX,
-                     vx_b / (0.5 * VX_MAX) - 1, vyaw_b / VYAW_MAX], dtype=np.float32)
+def cmd_to_action(*vals) -> np.ndarray:
+    """(vx_a, vyaw_a, vx_b, vyaw_b, ...) in m/s and rad/s -> the action vector (2 numbers per duck)."""
+    if len(vals) % 2:
+        raise ValueError(f"cmd_to_action takes vx, vyaw per duck, got {len(vals)} values")
+    out = []
+    for k in range(0, len(vals), 2):
+        out += [vals[k] / (0.5 * VX_MAX) - 1, vals[k + 1] / VYAW_MAX]
+    return np.array(out, dtype=np.float32)
 
 
-def docking_spots(box: dict, target: dict, setback: float, spacing: float, noise: Optional[dict] = None) -> dict:
+def docking_spots(box: dict, target: dict, setback: float, spacing: float, noise: Optional[dict] = None,
+                  n: int = 2, max_offset: Optional[float] = None) -> dict:
     """The in-contact start poses for a box pose: {duck: (x, y, yaw_deg)}. box and target are {"x", "y"} plus box
-    "yaw" in degrees. Both ducks stand `setback` behind the box centre on the long face away from the target, facing
-    it, `spacing` apart along the long axis, duck A on the left of the push direction (start noise: `noise` offsets
-    each heading and setback and the spacing, as in CoPushEnv._place_in_contact). Invariant to a 180-degree box yaw."""
+    "yaw" in degrees. The n ducks stand `setback` behind the box centre on the long face away from the target, facing
+    it, evenly spaced `spacing` apart along the long axis and centred on the box: duck A on the left of the push
+    direction, then B, C, ... to its right (start noise: `noise` offsets each heading and setback and the spacing, as
+    in CoPushEnv._place_in_contact; the spacing offset applies to every gap). Invariant to a 180-degree box yaw.
+    n = 2 gives exactly the two-duck placement every result before Stage 3 used; n = 1 puts duck A on the centre line.
+    max_offset (n > 2 only; CoPushEnv passes the box's half length): no duck's centre goes past it along the box, so
+    the spacing noise, which widens every gap, cannot push an outer duck off the end of a long box."""
+    from copush.sim import duck_names
     b = math.radians(box["yaw"])
-    t = (math.cos(b), math.sin(b))                     # long (28 cm) axis
-    n = (-math.sin(b), math.cos(b))                    # long-face normal
-    side = 1.0 if (target["x"] - box["x"]) * n[0] + (target["y"] - box["y"]) * n[1] >= 0 else -1.0
-    face = (side * n[0], side * n[1])                  # push direction
+    t = (math.cos(b), math.sin(b))                     # long axis
+    nrm = (-math.sin(b), math.cos(b))                  # long-face normal
+    side = 1.0 if (target["x"] - box["x"]) * nrm[0] + (target["y"] - box["y"]) * nrm[1] >= 0 else -1.0
+    face = (side * nrm[0], side * nrm[1])              # push direction
     yaw = math.degrees(math.atan2(face[1], face[0]))
-    half = (spacing + (noise["spacing"] if noise else 0.0)) / 2
+    gap = spacing + (noise["spacing"] if noise else 0.0)
     # duck A on the left of the push direction, as in the approach layout
     left = (-face[1], face[0])
     sgn = 1.0 if left[0] * t[0] + left[1] * t[1] >= 0 else -1.0
     out = {}
-    for duck, k in (("duck_a", +1), ("duck_b", -1)):
+    for k, duck in enumerate(duck_names(n)):
         back = setback + (noise["setback"][duck] if noise else 0.0)
         cx, cy = box["x"] - face[0] * back, box["y"] - face[1] * back
-        out[duck] = (cx + k * sgn * half * t[0], cy + k * sgn * half * t[1],
-                     yaw + (noise["heading"][duck] if noise else 0.0))
+        off = sgn * (((n - 1) / 2 - k) * gap)          # n = 2: exactly +-gap / 2, as before
+        if max_offset is not None and n > 2:
+            off = max(-max_offset, min(max_offset, off))
+        out[duck] = (cx + off * t[0], cy + off * t[1], yaw + (noise["heading"][duck] if noise else 0.0))
     return out
 
 
@@ -157,6 +192,11 @@ class CoPushEnv(gym.Env):
             raise ValueError(f"reward.time_penalty_total must be positive, got {tpt!r}")
         self.max_steps = int(self.ecfg["max_steps"])         # this episode's step limit (set at every reset)
         self.sim = CoPushSim(self.cfg)                       # shares self.cfg (randomize edits its box)
+        self.ducks = self.sim.ducks                          # ("duck_a", "duck_b", ...): env.n_ducks of them
+        self.n_ducks = len(self.ducks)
+        self.letters = [LETTER[d] for d in self.ducks]       # the command keys "A", "B", ...
+        self.obs_names = obs_names(self.ducks)
+        self.log_columns = log_columns(self.ducks)
         self.box0 = dict(self.cfg["box"])
         sn = self.cfg.get("start_noise") or {}
         self.start_noise = {k: float(sn.get(k, 0.0)) for k in ("duck_heading_std_deg", "duck_spacing_std_m", "duck_setback_std_m")}
@@ -184,11 +224,11 @@ class CoPushEnv(gym.Env):
         self.dt = self.n_ctrl * CONTROL_DT
         self.split = split
         self.heldout = tuple(self.ecfg["heldout_seeds"])
-        self.action_space = spaces.Box(-1.0, 1.0, shape=(4,), dtype=np.float32)
+        self.action_space = spaces.Box(-1.0, 1.0, shape=(2 * self.n_ducks,), dtype=np.float32)
         self.history_steps = int((self.cfg.get("obs") or {}).get("history_steps", 1))   # observations stacked, newest first
         if self.history_steps < 1:
             raise ValueError(f"obs.history_steps must be at least 1, got {self.history_steps}")
-        self.observation_space = spaces.Box(-np.inf, np.inf, shape=(len(OBS_NAMES) * self.history_steps,),
+        self.observation_space = spaces.Box(-np.inf, np.inf, shape=(len(self.obs_names) * self.history_steps,),
                                             dtype=np.float32)
         self.monitor = RewardMonitor()
         self.episode = 0
@@ -197,20 +237,23 @@ class CoPushEnv(gym.Env):
         if log_dir:
             os.makedirs(log_dir, exist_ok=True)
             self._csv_file = open(os.path.join(log_dir, "env_steps.csv"), "w", newline="")
-            self._csv = csv.DictWriter(self._csv_file, fieldnames=LOG_COLUMNS)
+            self._csv = csv.DictWriter(self._csv_file, fieldnames=self.log_columns)
             self._csv.writeheader()
             self._events = open(os.path.join(log_dir, "events.log"), "w")
         self.chirp = ChirpSensor(self.cfg["chirp"], self.dt) if self.cfg.get("chirp", {}).get("enabled") else None
         vis = self.cfg.get("vision") or {}
         if vis.get("occlusion") and not vis.get("enabled"):
             raise ValueError("vision.occlusion needs vision.enabled")
-        self.vision = ((float(vis["fov_deg"]), float(vis["range_m"]), BOX_HALF[:2] if vis.get("occlusion") else None)
+        if (self.chirp or vis.get("enabled")) and self.n_ducks != 2:
+            raise ValueError("chirp and vision (partner sensing) are two-duck features; env.n_ducks is "
+                             f"{self.n_ducks}")
+        self.vision = ((float(vis["fov_deg"]), float(vis["range_m"]), self.sim.box_half[:2] if vis.get("occlusion") else None)
                        if vis.get("enabled") else None)
         if self.vision and not self.chirp:
             raise ValueError("vision.enabled needs chirp.enabled: out of view, a duck falls back to its last chirp")
         self.state = None
         self.frame_hook = None          # callable(state, return_so_far) after every control step (videos)
-        self.hold = {d: False for d in DUCKS}
+        self.hold = {d: False for d in self.ducks}
         self.stand_still = self.ecfg["stand_still"]
         self.switch_log = []            # one dict per policy switch, across episodes
         self._open_switches = []
@@ -246,27 +289,30 @@ class CoPushEnv(gym.Env):
         sym = lambda v: (None, None) if v is None else (-v, v)                       # noqa: E731
         fwd, back = lm["duck_setback_forward_limit_m"], lm["duck_setback_back_limit_m"]
         sb = (None if fwd is None else -fwd, back)
-        return {"heading": {d: g(sn["duck_heading_std_deg"], *sym(lm["duck_heading_limit_deg"])) for d in DUCKS},
+        return {"heading": {d: g(sn["duck_heading_std_deg"], *sym(lm["duck_heading_limit_deg"])) for d in self.ducks},
                 "spacing": g(sn["duck_spacing_std_m"], *sym(lm["duck_spacing_limit_m"])),
-                "setback": {d: g(sn["duck_setback_std_m"], *sb) for d in DUCKS}}
+                "setback": {d: g(sn["duck_setback_std_m"], *sb) for d in self.ducks}}
 
     def _start_ok(self, st: dict) -> bool:
-        """A noisy start is kept when both ducks are upright after settling, the ducks are not on top of each other,
+        """A noisy start is kept when every duck is upright after settling, no two ducks are on top of each other,
         and the box did not move while settling (a duck placed into the box shoves it)."""
-        if any(st[d]["down"] for d in DUCKS):
+        if any(st[d]["down"] for d in self.ducks):
             return False
-        if math.dist(st["duck_a"]["position"], st["duck_b"]["position"]) < START_MIN_DUCK_GAP_M:
-            return False
+        for i, d1 in enumerate(self.ducks):
+            for d2 in self.ducks[i + 1:]:
+                if math.dist(st[d1]["position"], st[d2]["position"]) < START_MIN_DUCK_GAP_M:
+                    return False
         box = self.cfg["box"]
         moved = math.dist(st["box"]["position"], (box["x"], box["y"]))
         turned = abs(math.degrees(wrap_angle(st["box"]["yaw"] - math.radians(box["yaw"]))))
         return moved <= START_MAX_BOX_SHIFT_M and turned <= START_MAX_BOX_TURN_DEG
 
     def _place_in_contact(self, noise: Optional[dict] = None) -> None:
-        """Both ducks against the box's long face on the side away from the target, facing it (with start noise:
+        """Every duck against the box's long face on the side away from the target, facing it (with start noise:
         each duck's heading and setback, and their spacing, offset by `noise`)."""
         e = self.ecfg
-        spots = docking_spots(self.cfg["box"], self.cfg["target"], e["contact_setback"], e["contact_spacing"], noise)
+        spots = docking_spots(self.cfg["box"], self.cfg["target"], e["contact_setback"], e["contact_spacing"], noise,
+                              n=self.n_ducks, max_offset=float(self.sim.box_half[0]))
         for duck, (x, y, yaw) in spots.items():
             self.cfg[duck].update({"x": x, "y": y, "yaw": yaw})
 
@@ -314,8 +360,8 @@ class CoPushEnv(gym.Env):
                 noise = self._draw_start_noise() if self.start_noise_on else None
                 self._place_in_contact(noise)
                 self.sim.reset()
-                self.sim.step({"A": (0, 0, 0), "B": (0, 0, 0)}, duration=self.ecfg["settle_s"])
-                for d in DUCKS:
+                self.sim.step(self._still_cmds(), duration=self.ecfg["settle_s"])
+                for d in self.ducks:
                     self.sim.set_policy(d, "shoepush")
                 st = self.sim.mark_start()
                 if noise is None:
@@ -341,13 +387,16 @@ class CoPushEnv(gym.Env):
         if self.time_penalty_total is not None:
             self.task.c["time_penalty"] = self.time_penalty_total / self.max_steps
 
+    def _still_cmds(self) -> dict:
+        return {L: (0, 0, 0) for L in self.letters}
+
     def begin_push_phase(self, settle: bool = True):
         """Start a push episode from where the ducks stand now (after a rendezvous phase, copush.rendezvous): stand
-        env.settle_s on velstand at zero command, switch both ducks to Shoe Push and restart the episode clock and
+        env.settle_s on velstand at zero command, switch every duck to Shoe Push and restart the episode clock and
         statistics, as an in_contact reset does after placing the ducks. Returns (observation, info) like reset."""
         if settle:
-            self.sim.step({"A": (0, 0, 0), "B": (0, 0, 0)}, duration=self.ecfg["settle_s"])
-        for d in DUCKS:
+            self.sim.step(self._still_cmds(), duration=self.ecfg["settle_s"])
+        for d in self.ducks:
             self.sim.set_policy(d, "shoepush")
         st = self.sim.mark_start()
         return self._begin_episode(st, f"episode {self.episode + 1} push phase after rendezvous")
@@ -359,22 +408,23 @@ class CoPushEnv(gym.Env):
         self.sim.pop_events()
         self.monitor.reset()
         self._close_switches(only_done=False)             # windows cut short by the reset
-        self.hold = {d: False for d in DUCKS}
-        self._last_pol = {d: self.sim.pol[d].policy for d in DUCKS}
+        self.hold = {d: False for d in self.ducks}
+        self._last_pol = {d: self.sim.pol[d].policy for d in self.ducks}
         self.episode += 1
         self.steps, self.ret = 0, 0.0
-        self.no_contact = {d: 0.0 for d in DUCKS}
+        self.no_contact = {d: 0.0 for d in self.ducks}
         self.success_held = 0.0                           # the held time of the rule that ends the episode
         self.held_c = self.held_o = 0.0                   # held times of the centre rule and of the overlap rule
         self.ov = {"max": st["overlap"], "entry": st["overlap"] if st["inside"] else None,
                    "success_centre_step": None, "success_overlap_step": None}
-        self.was_down = {d: False for d in DUCKS}
-        self.down_run = {d: 0.0 for d in DUCKS}
-        self.fell = {d: False for d in DUCKS}             # counted falls (fall_min_down_s)
-        self.stats = {"terms": {k: 0.0 for k in TERMS}, "push": {d: 0.0 for d in DUCKS},
-                      "contact_impulse": {d: 0.0 for d in DUCKS},
-                      "contact_time": {d: 0.0 for d in DUCKS}, "stood_up": {d: 0 for d in DUCKS},
-                      "cmd_vx": {d: 0.0 for d in DUCKS},
+        D = self.ducks
+        self.was_down = {d: False for d in D}
+        self.down_run = {d: 0.0 for d in D}
+        self.fell = {d: False for d in D}                 # counted falls (fall_min_down_s)
+        self.stats = {"terms": {k: 0.0 for k in TERMS}, "push": {d: 0.0 for d in D},
+                      "contact_impulse": {d: 0.0 for d in D},
+                      "contact_time": {d: 0.0 for d in D}, "stood_up": {d: 0 for d in D},
+                      "cmd_vx": {d: 0.0 for d in D},
                       "min_dist": st["box_to_target"], "start_dist": st["box_to_target"], "flags": []}
         self._event(0.0, "reset", note)
         return self._stacked_obs(st), {"box": dict(box), "target": dict(self.cfg["target"])}
@@ -387,7 +437,7 @@ class CoPushEnv(gym.Env):
 
     def _track_switches(self, st: dict) -> None:
         """Open a window for every policy change since the last call; update and close windows."""
-        for d in DUCKS:
+        for d in self.ducks:
             pol = self.sim.pol[d].policy
             if self._last_pol.get(d, pol) != pol:
                 self._open_switches.append({"episode": self.episode, "t": st["t"], "duck": d,
@@ -417,7 +467,7 @@ class CoPushEnv(gym.Env):
         self._open_switches = keep
 
     def _auto_switch(self, st: dict) -> None:
-        for d in DUCKS:
+        for d in self.ducks:
             c = st["contact"][d]["in_contact"]
             self.no_contact[d] = 0.0 if c else self.no_contact[d] + CONTROL_DT
             pol = st[d]["policy"]
@@ -431,19 +481,23 @@ class CoPushEnv(gym.Env):
 
     def step(self, action):
         st0 = self.state
+        D, LS = self.ducks, self.letters
+        n_act = np.asarray(action).reshape(-1).shape[0]
+        if n_act != 2 * self.n_ducks:
+            raise ValueError(f"the action has 2 numbers per duck ({2 * self.n_ducks}), got {n_act}")
         cmds = action_to_cmd(action)
         both_held = False
         if self.stand_still["enabled"]:                  # commanded vx below the threshold = stand on velstand
-            for d, L in (("duck_a", "A"), ("duck_b", "B")):
+            for d, L in zip(D, LS):
                 still = cmds[L][0] < self.stand_still["vx_threshold"]
                 if still:
                     cmds[L] = (0.0, 0.0, 0.0)
                 if still != self.hold[d]:
                     self.set_hold(d, still)
-            both_held = cmds["A"] == (0.0, 0.0, 0.0) and cmds["B"] == (0.0, 0.0, 0.0)
-        push = {d: 0.0 for d in DUCKS}
-        force = {d: 0.0 for d in DUCKS}
-        ctime = {d: 0.0 for d in DUCKS}
+            both_held = all(cmds[L] == (0.0, 0.0, 0.0) for L in LS)
+        push = {d: 0.0 for d in D}
+        force = {d: 0.0 for d in D}
+        ctime = {d: 0.0 for d in D}
         down_s, flags = 0.0, []
         rc = self.rcfg
         newly_fell = False
@@ -457,7 +511,7 @@ class CoPushEnv(gym.Env):
             if self.frame_hook is not None:
                 self.frame_hook(st, self.ret)
             any_down = False
-            for d in DUCKS:
+            for d in D:
                 c = st["contact"][d]
                 push[d] += c["push_force"] / self.n_ctrl
                 force[d] += c["force"] / self.n_ctrl
@@ -484,7 +538,7 @@ class CoPushEnv(gym.Env):
             if k < self.n_ctrl - 1:
                 flags += self.monitor.update(st, reward=0.0)[1]
         box_xy = st["box"]["position"]
-        lost = all(math.dist(box_xy, st[d]["position"]) > rc["box_lost_dist"] for d in DUCKS)
+        lost = all(math.dist(box_xy, st[d]["position"]) > rc["box_lost_dist"] for d in D)
         summary = StepSummary(dist_before=st0["box_to_target"], dist_after=st["box_to_target"],
                               yaw_before=st0["yaw_error"], yaw_after=st["yaw_error"],
                               success_held_s=self.success_held,
@@ -509,12 +563,13 @@ class CoPushEnv(gym.Env):
                 self.ov["success_overlap_step"] = self.steps
         self.state = st
         self._sense(st, st0)
-        b = balance(push["duck_a"], push["duck_b"])
+        pv = list(push.values())
+        b = balance(min(pv), max(pv))                    # two ducks: balance(F_A, F_B) as before
 
         s = self.stats
         for k_, v in terms.items():
             s["terms"][k_] += v
-        for d, L in (("duck_a", "A"), ("duck_b", "B")):
+        for d, L in zip(D, LS):
             s["push"][d] += push[d] * self.dt
             s["contact_impulse"][d] += force[d] * self.dt
             s["contact_time"][d] += ctime[d]
@@ -534,20 +589,24 @@ class CoPushEnv(gym.Env):
         if terminated or truncated:
             tot_push = sum(s["push"].values())
             contact_share = cooperation.shares(s["contact_impulse"])
-            coop_th = cooperation.threshold_of(self.cfg)
+            coop_th = cooperation.threshold_of(self.cfg, self.n_ducks)
             info["episode_stats"] = {
+                "n_ducks": self.n_ducks,
                 "return": self.ret, "terms": dict(s["terms"]), "reason": reason, "steps": self.steps,
                 "fell": dict(self.fell), "stood_up": dict(s["stood_up"]),
                 "reward_version": self.rcfg["version"], "layout": self.ecfg["layout"],
                 "mass": float(self.cfg["box"]["mass"]), "max_steps": self.max_steps, "time_penalty": self.task.c["time_penalty"],
-                "push_share": {d: (s["push"][d] / tot_push if tot_push > 0 else float("nan")) for d in DUCKS},
+                "push_share": {d: (s["push"][d] / tot_push if tot_push > 0 else float("nan")) for d in D},
                 # cooperation (copush.cooperation): impulses in N s over the episode; contact = force magnitude on the
                 # box, push = its part toward the target. cooperative: success and each duck's contact share >= threshold
+                # (metrics.cooperative_share x 2 / N: 25% for two ducks, 1 / (2N) in general); min_contact_share is the
+                # smallest duck's share (None when nobody touched the box)
                 "contact_impulse": dict(s["contact_impulse"]), "push_impulse": dict(s["push"]),
                 "contact_share": contact_share, "cooperative_threshold": coop_th,
-                "cooperative": cooperation.is_cooperative(reason == "success", contact_share["duck_a"], coop_th),
+                "min_contact_share": cooperation.min_share(contact_share),
+                "cooperative": cooperation.is_cooperative_shares(reason == "success", contact_share, coop_th),
                 "contact_time": dict(s["contact_time"]), "start_dist": s["start_dist"],
-                "cmd_vx_mean": {d: s["cmd_vx"][d] / self.steps for d in DUCKS},
+                "cmd_vx_mean": {d: s["cmd_vx"][d] / self.steps for d in D},
                 "final_dist": st["box_to_target"], "min_dist": s["min_dist"],
                 "final_yaw_deg": math.degrees(st["yaw_error"]), "flags": list(s["flags"]),
                 "success_rule": rc.get("success_rule", "centre"), "success_overlap_threshold": float(rc.get("success_overlap", 0.80)),
@@ -569,7 +628,7 @@ class CoPushEnv(gym.Env):
             if self.chirp.heading == "true_held":
                 st["chirp_heading_held"] = self.chirp.heading_held()
         if self.vision:                                   # who sees their partner right now (copush.vision)
-            st["vision"] = {d: visible(st, d, *self.vision) for d in DUCKS}
+            st["vision"] = {d: visible(st, d, *self.vision) for d in self.ducks}
         if self.history_steps > 1:
             if prev is None:
                 self._past = []
@@ -598,7 +657,7 @@ class CoPushEnv(gym.Env):
         e = wrap_angle(st["box"]["yaw"] - g["yaw"])
         o = [*tf(bx - gx, by - gy), math.sin(2 * e), math.cos(2 * e),
              *tf(*st["box"]["velocity"]), st["box"]["yaw_rate"]]
-        for d in DUCKS:
+        for d in self.ducks:
             x, y = st[d]["position"]
             h = st[d]["yaw"] - g["yaw"]
             vx, vy = st[d]["velocity"]
@@ -617,14 +676,14 @@ class CoPushEnv(gym.Env):
             return
         cm = action_to_cmd(action)
         row = {"episode": self.episode, "step": self.steps, "t": f"{st['t']:.2f}",
-               "a_vx": f"{cm['A'][0]:.3f}", "a_vyaw": f"{cm['A'][2]:.3f}",
-               "b_vx": f"{cm['B'][0]:.3f}", "b_vyaw": f"{cm['B'][2]:.3f}",
+               **{f"{d[-1]}_{n}": f"{cm[L][i]:.3f}" for d, L in zip(self.ducks, self.letters) for n, i in (("vx", 0), ("vyaw", 2))},
                **{f"r_{k}": f"{v:.5f}" for k, v in terms.items()},
                "reward": f"{reward:.5f}", "return": f"{self.ret:.5f}",
                "box_to_target": f"{st['box_to_target']:.5f}", "yaw_error_deg": f"{math.degrees(st['yaw_error']):.3f}",
                "inside": int(st["inside"]), "overlap": f"{st['overlap']:.4f}", "box_tilt_deg": f"{st['box']['tilt_deg']:.3f}", "b": f"{b:.4f}",
                "reason": reason or "", "flags": " | ".join(flags)}
-        for d, p in (("duck_a", "a"), ("duck_b", "b")):
+        for d in self.ducks:
+            p = d[-1]
             row.update({f"{p}_policy": st[d]["policy"], f"{p}_contact_time": f"{ctime[d]:.2f}",
                         f"{p}_push_force": f"{push[d]:.5f}", f"{p}_contact_force": f"{force[d]:.5f}",
                         f"{p}_fallen": int(st[d]["fallen"]), f"{p}_down": int(st[d]["down"])})
@@ -823,16 +882,19 @@ def baseline(name: str, env: CoPushEnv, seed: int = 0):
     stand: vx 0 · push_forward: vx 0.2, no turning (scripts/copush_sim.py --script push_forward) ·
     push_steer: PushSteer (heading hold toward the target, stop inside) ·
     pivot_push: PivotThenPush (one duck stops so the box pivots toward the target, then PushSteer)."""
+    n = getattr(env, "n_ducks", 2)
     if name == "random":
         rng = np.random.default_rng(seed)
-        return lambda obs: rng.uniform(-1.0, 1.0, size=4).astype(np.float32)
+        return lambda obs: rng.uniform(-1.0, 1.0, size=2 * n).astype(np.float32)
+    if name in ("push_steer", "pivot_push") and n != 2:
+        raise ValueError(f"{name} is a two-duck scripted baseline; the env has {n} ducks")
     if name == "push_steer":
         return PushSteer(env)
     if name == "pivot_push":
         return PivotThenPush(env)
-    fixed = {"zero": np.zeros(4, dtype=np.float32),
-             "stand": cmd_to_action(0.0, 0.0, 0.0, 0.0),
-             "push_forward": cmd_to_action(0.2, 0.0, 0.2, 0.0)}
+    fixed = {"zero": np.zeros(2 * n, dtype=np.float32),
+             "stand": cmd_to_action(*([0.0, 0.0] * n)),
+             "push_forward": cmd_to_action(*([0.2, 0.0] * n))}
     if name not in fixed:
         raise KeyError(f"unknown baseline {name!r}")
     a = fixed[name]

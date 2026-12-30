@@ -31,13 +31,13 @@ POLICY_NAMES = ("velstand", "shoepush")
 DEFAULTS = {
     "duck_a": {"x": 0.0, "y": 0.10, "yaw": 0.0, "policy": "velstand"},
     "duck_b": {"x": 0.0, "y": -0.10, "yaw": 0.0, "policy": "velstand"},
-    "box": {"x": 0.35, "y": 0.0, "yaw": 90.0, "mass": 0.60, "mass_range": None},
+    "box": {"x": 0.35, "y": 0.0, "yaw": 90.0, "mass": 0.60, "mass_range": None, "size": None},
     "target": {"x": 1.20, "y": 0.0, "yaw": 90.0, "size": [0.40, 0.20]},
     "policies": {"velstand": "data/policies/velstand_v8/velstand.onnx",
                  "shoepush": "data/policies/robert/shoe_push/forward/policy.onnx"},
     "keyboard": {"vx_step": 0.05, "vyaw_step": 0.3, "vx_max": 0.3, "vx_min": -0.3, "vyaw_max": 1.5},
     "actuator": {"vin": 7.4, "vin_drop_gain": 0.1},
-    "env": {"layout": "close", "settle_s": 0.3, "contact_setback": 0.095, "contact_spacing": 0.20,
+    "env": {"n_ducks": 2, "layout": "close", "settle_s": 0.3, "contact_setback": 0.095, "contact_spacing": 0.20,
             "step_s": 0.2, "max_steps": 130, "max_steps_by_mass": None, "lose_contact_s": 0.5,
             "stand_still": {"enabled": False, "vx_threshold": 0.02}, "randomize": False,
             "random": {"box_x": [0.30, 0.36], "box_y": [-0.04, 0.04], "box_yaw": [75, 105],
@@ -116,9 +116,15 @@ def load_config(path: Optional[str] = DEFAULT_PATH, overrides: Optional[dict] = 
     if path:
         cfg = _merge(cfg, _read_yaml(path))
     cfg = _merge(cfg, overrides or {})
-    for duck in ("duck_a", "duck_b"):
-        if cfg[duck]["policy"] not in POLICY_NAMES:
+    for duck in ("duck_a", "duck_b", "duck_c", "duck_d", "duck_e"):
+        if duck in cfg and cfg[duck]["policy"] not in POLICY_NAMES:
             raise ValueError(f"{duck}.policy must be one of {POLICY_NAMES}, got {cfg[duck]['policy']!r}")
+    n = cfg["env"].get("n_ducks", 2)
+    if not isinstance(n, int) or not 1 <= n <= 5:
+        raise ValueError(f"env.n_ducks must be a whole number from 1 to 5, got {n!r}")
+    size = cfg["box"].get("size")
+    if size is not None and (len(size) != 3 or min(float(v) for v in size) <= 0):
+        raise ValueError(f"box.size must be [length, width, height] in m or null, got {size!r}")
     if cfg["reward"]["version"] not in cfg["reward_versions"]:
         raise ValueError(f"reward.version {cfg['reward']['version']!r} not in reward_versions {sorted(cfg['reward_versions'])}")
     if cfg["env"]["layout"] not in cfg["layouts"]:

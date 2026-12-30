@@ -13,6 +13,7 @@ controller on top that picks each duck's forward speed and turn rate every 0.2 s
 The project runs in stages. **Read [ROADMAP.md](ROADMAP.md) first**: it has every stage's goal, owner,
 branch, status, decision rule and links. Then [README.md](README.md) (the short overview and headline
 numbers), [SETUP.md](SETUP.md) (every command) and the experiment folder of the stage you work on.
+For Stage 3, read [experiments/stage3-scaling/PLAN.md](experiments/stage3-scaling/PLAN.md) before starting.
 
 ## Stages, branches and owners
 
