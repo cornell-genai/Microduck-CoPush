@@ -1,4 +1,4 @@
-"""Two MicroDucks, one box, one target: the CoPush world on the B0 harness path.
+"""Two (or N) MicroDucks, one box, one target: the CoPush world on the B0 harness path.
 
 Same physics path as scripts/b0 (CPU MuJoCo, 200 Hz physics, 50 Hz ONNX policy, BAM M6 XL330
 actuators), with two ducks instead of one. Not duck-sim / robotd: that runs in wall-clock time,
@@ -6,9 +6,11 @@ Shoe Push misbehaves under it, and its second duck is a different robot (docs/ar
 
 World (built with MjSpec, nothing installed into microduck_rl):
   * scenes/copush_base.xml: floor, light, visuals (as scenes/scene_box.xml)
-  * robot_groundcontact_backlash.xml attached twice, prefixes `a_` and `b_`, so both ducks are the
-    robot velstand and Shoe Push were run on in B0
-  * box: free joint `box_free`, 28 x 10 x 9 cm, mass from the config
+  * robot_groundcontact_backlash.xml attached once per duck, prefixes `a_`, `b_` (and `c_`, `d_`, `e_` with
+    env.n_ducks above 2; 1 to MAX_DUCKS ducks, 2 by default), so every duck is the robot velstand and Shoe Push
+    were run on in B0
+  * box: free joint `box_free`, 28 x 10 x 9 cm (box.size overrides it, for the N-duck boxes of Stage 3), mass
+    from the config
   * target: flat geom `target`, contype = conaffinity = 0 (visual only)
 
 Ducks spawn in DEFAULT_POSE with the trunk at z 0.125 and the configured yaw, like
@@ -22,7 +24,8 @@ docs/archive/WEEK1_STATUS.md is only needed on the duck-sim path.)
     state = sim.step({"A": (0.2, 0, 0)}, duration=1.0)             # B keeps its last command
 
 `get_state()` follows copush.state (duck_a / duck_b / box / goal, positions (x, y), yaw in rad)
-with extras; see its docstring.
+with extras; see its docstring. With N ducks the state has duck_a ... up to duck_e; `sim.ducks` lists them in order
+(duck_a is on the left of the push direction at an in-contact start, copush.env.docking_spots).
 """
 from __future__ import annotations
 
@@ -46,22 +49,60 @@ _IP = _B0.infer_policy()
 CONTROL_DT, SIM_DT, DECIMATION = _B0.CONTROL_DT, _B0.SIM_DT, _B0.DECIMATION
 SPAWN_Z, BOX_HALF_Z = _B0.SPAWN_Z, _B0.BOX_HALF_Z
 FALL_TILT_DEG, FALL_Z = _B0.FALL_TILT_DEG, _B0.FALL_Z
-BOX_HALF = (0.14, 0.05, BOX_HALF_Z)
+BOX_HALF = (0.14, 0.05, BOX_HALF_Z)                     # the Shoe Push box (the default box.size)
 ROBOT_XML = os.path.join(_B0.SCENE_DIR, "robot_groundcontact_backlash.xml")
 BASE_XML = os.path.join(ROOT, "scenes", "copush_base.xml")
-PREFIX = {"duck_a": "a_", "duck_b": "b_"}
-DUCKS = tuple(PREFIX)
+MAX_DUCKS = 5
+ALL_DUCKS = tuple(f"duck_{c}" for c in "abcde")          # every duck name the world can hold, in order
+PREFIX = {d: d[-1] + "_" for d in ALL_DUCKS}             # body / joint / actuator prefix of each duck
+LETTER = {d: d[-1].upper() for d in ALL_DUCKS}           # "A" ... "E", the command keys
+DUCKS = ALL_DUCKS[:2]                                    # the two-duck world (the default; copush.env imports it)
 GROUPS = tuple(g for _, g in _B0.BODY_GROUPS)          # feet, thighs, hips, trunk, head
 TARGET_RGBA = (0.1, 1.0, 0.3, 0.45)
 
 
 def duck_key(name: str) -> str:
-    """'A' / 'a' / 'duck_a' -> 'duck_a'."""
+    """'A' / 'a' / 'duck_a' -> 'duck_a' (any of A to E)."""
     k = name.lower()
     k = k if k.startswith("duck_") else "duck_" + k
     if k not in PREFIX:
-        raise KeyError(f"unknown duck {name!r} (use A or B)")
+        raise KeyError(f"unknown duck {name!r} (use A to E)")
     return k
+
+
+def n_ducks(cfg: dict) -> int:
+    """env.n_ducks (default 2: the two-duck world every config before Stage 3 is), 1 to MAX_DUCKS."""
+    n = int((cfg.get("env") or {}).get("n_ducks", 2))
+    if not 1 <= n <= MAX_DUCKS:
+        raise ValueError(f"env.n_ducks must be 1 to {MAX_DUCKS}, got {n}")
+    return n
+
+
+def duck_names(n: int) -> tuple:
+    """The first n duck names: ("duck_a", "duck_b", ...)."""
+    if not 1 <= n <= MAX_DUCKS:
+        raise ValueError(f"n must be 1 to {MAX_DUCKS}, got {n}")
+    return ALL_DUCKS[:n]
+
+
+def box_half(cfg: dict) -> tuple:
+    """Half the box size (x, y, z): box.size = [length, width, height] in m when given, else the Shoe Push box."""
+    size = (cfg.get("box") or {}).get("size")
+    if size is None:
+        return BOX_HALF
+    if len(size) != 3 or min(float(v) for v in size) <= 0:
+        raise ValueError(f"box.size must be [length, width, height] in m, got {size!r}")
+    return (float(size[0]) / 2, float(size[1]) / 2, float(size[2]) / 2)
+
+
+def fill_duck_entries(cfg: dict, ducks) -> None:
+    """Give every duck in `ducks` a config entry (spawn pose and policy): ducks beyond those in the file get duck_a's
+    policy and a spawn line 0.20 m apart across y, centred (the two-duck defaults are 0.10 and -0.10)."""
+    n = len(ducks)
+    for k, d in enumerate(ducks):
+        if d not in cfg:
+            a = cfg["duck_a"]
+            cfg[d] = {"x": float(a["x"]), "y": float(0.10 * (n - 1) - 0.20 * k), "yaw": float(a["yaw"]), "policy": a["policy"]}
 
 
 def _quat_yaw(yaw: float):
@@ -98,19 +139,22 @@ def _bam_convert(spec: mujoco.MjSpec, bam_model) -> List[str]:
     return names
 
 
-def build_spec(cfg: dict) -> mujoco.MjSpec:
-    """The two-duck world as an MjSpec (actuators still MJCF position servos)."""
+def build_spec(cfg: dict, ducks=None) -> mujoco.MjSpec:
+    """The world as an MjSpec (actuators still MJCF position servos): the ducks (env.n_ducks of them by default), the
+    box and the target."""
+    ducks = duck_names(n_ducks(cfg)) if ducks is None else tuple(ducks)
     spec = mujoco.MjSpec.from_file(BASE_XML)
-    for duck, prefix in PREFIX.items():
+    for duck in ducks:
         # a fresh spec per attach: attach renames the child spec it is given
         child = mujoco.MjSpec.from_file(ROBOT_XML)
         frame = spec.worldbody.add_frame()
-        spec.attach(child, frame=frame, prefix=prefix)
+        spec.attach(child, frame=frame, prefix=PREFIX[duck])
     b = cfg["box"]
-    body = spec.worldbody.add_body(name="box", pos=[b["x"], b["y"], BOX_HALF_Z],
+    half = box_half(cfg)
+    body = spec.worldbody.add_body(name="box", pos=[b["x"], b["y"], half[2]],
                                    quat=_quat_yaw(math.radians(b["yaw"])))
     body.add_freejoint(name="box_free")
-    body.add_geom(name="box_geom", type=mujoco.mjtGeom.mjGEOM_BOX, size=list(BOX_HALF),
+    body.add_geom(name="box_geom", type=mujoco.mjtGeom.mjGEOM_BOX, size=list(half),
                   mass=float(b["mass"]), rgba=[0.75, 0.45, 0.2, 1])
     t = cfg["target"]
     spec.worldbody.add_geom(name="target", type=mujoco.mjtGeom.mjGEOM_BOX,
@@ -123,11 +167,15 @@ def build_spec(cfg: dict) -> mujoco.MjSpec:
 class CoPushSim:
     def __init__(self, cfg: dict):
         self.cfg = cfg
+        self.ducks = duck_names(n_ducks(cfg))            # the ducks of this world, in order (duck_a first)
+        fill_duck_entries(cfg, self.ducks)
+        self.box_half = box_half(cfg)
+        self.box_size = (2 * self.box_half[0], 2 * self.box_half[1])   # length, width (m), for the overlap
         ip = _IP
         act = cfg["actuator"]
         vdg = act["vin_drop_gain"] if act["vin_drop_gain"] > 0 else None
         self.bam_model = ip.load_bam_model(ip.BAM_KP_FW, act["vin"], None)
-        self.spec = build_spec(cfg)
+        self.spec = build_spec(cfg, self.ducks)
         names = _bam_convert(self.spec, self.bam_model)
         self.m = m = self.spec.compile()
         m.opt.timestep = SIM_DT
@@ -142,7 +190,8 @@ class CoPushSim:
         self.bam: Dict[str, object] = {}
         self.pol: Dict[str, DuckPolicy] = {}
         self._free: Dict[str, Tuple[int, int]] = {}
-        for duck, prefix in PREFIX.items():
+        for duck in self.ducks:
+            prefix = PREFIX[duck]
             own = [n for n in names if n.startswith(prefix)]
             with contextlib.redirect_stdout(io.StringIO()):
                 self.bam[duck] = MujocoController(self.bam_model, own, m, d,
@@ -167,7 +216,8 @@ class CoPushSim:
         self.geom_owner: Dict[int, Tuple[str, str]] = {}
         for g in range(m.ngeom):
             bname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, int(m.geom_bodyid[g])) or ""
-            for duck, prefix in PREFIX.items():
+            for duck in self.ducks:
+                prefix = PREFIX[duck]
                 if bname.startswith(prefix):
                     self.geom_owner[g] = (duck, _B0.body_group(bname[len(prefix):]))
         self._cos_fall = math.cos(math.radians(FALL_TILT_DEG))
@@ -177,12 +227,12 @@ class CoPushSim:
 
     # ── episode ─────────────────────────────────────────────────────────────
     def reset(self) -> dict:
-        """Put both ducks, the box and the policies back to the config's start state."""
+        """Put every duck, the box and the policies back to the config's start state."""
         m, d, cfg = self.m, self.d, self.cfg
         mujoco.mj_resetData(m, d)
         m.dof_frictionloss[:] = self._dof_frictionloss0
         m.dof_damping[:] = self._dof_damping0
-        for duck in DUCKS:
+        for duck in self.ducks:
             qa, _ = self._free[duck]
             c = cfg[duck]
             d.qpos[qa:qa + 7] = [c["x"], c["y"], SPAWN_Z, *_quat_yaw(math.radians(c["yaw"]))]
@@ -190,19 +240,19 @@ class CoPushSim:
             d.qpos[pol.qpos_idx] = pol.default_pose
         qb, _ = self._box
         b = cfg["box"]
-        d.qpos[qb:qb + 7] = [b["x"], b["y"], BOX_HALF_Z, *_quat_yaw(math.radians(b["yaw"]))]
-        for duck in DUCKS:
+        d.qpos[qb:qb + 7] = [b["x"], b["y"], self.box_half[2], *_quat_yaw(math.radians(b["yaw"]))]
+        for duck in self.ducks:
             self.bam[duck].reset(d.qpos)
             self.bam[duck].last_ts = d.time
             self.pol[duck].reset()
             self.pol[duck].set_policy(cfg[duck]["policy"])
         mujoco.mj_forward(m, d)
         self.t = 0.0
-        self.fallen = {k: False for k in DUCKS}
-        self.contact_step = {k: {} for k in DUCKS}        # impulse by part, last control step
-        self.contact_total = {k: {} for k in DUCKS}       # impulse by part, since reset
-        self.push_step = {k: 0.0 for k in DUCKS}          # N toward the target, last control step
-        self.force_step = {k: 0.0 for k in DUCKS}         # N contact force magnitude, last control step
+        self.fallen = {k: False for k in self.ducks}
+        self.contact_step = {k: {} for k in self.ducks}        # impulse by part, last control step
+        self.contact_total = {k: {} for k in self.ducks}       # impulse by part, since reset
+        self.push_step = {k: 0.0 for k in self.ducks}          # N toward the target, last control step
+        self.force_step = {k: 0.0 for k in self.ducks}         # N contact force magnitude, last control step
         self.events.append((0.0, "reset", "scene reset"))
         return self.get_state()
 
@@ -210,8 +260,8 @@ class CoPushSim:
         """Start the episode clock here (after a settle phase): t = 0, contact totals and the
         sticky fall flags cleared. Physics state is untouched."""
         self.t = 0.0
-        self.contact_total = {k: {} for k in DUCKS}
-        self.fallen = {k: self._is_fallen(k) for k in DUCKS}
+        self.contact_total = {k: {} for k in self.ducks}
+        self.fallen = {k: self._is_fallen(k) for k in self.ducks}
         self.events = []
         return self.get_state()
 
@@ -241,8 +291,8 @@ class CoPushSim:
     def step(self, commands: Optional[dict] = None, duration: float = CONTROL_DT) -> dict:
         """Advance `duration` seconds (whole control steps, at least one).
 
-        commands: {"A": (vx, vy, vyaw), "B": ...} in each duck's body frame (keys A/B or
-        duck_a/duck_b). A duck left out keeps its previous command.
+        commands: {"A": (vx, vy, vyaw), "B": ...} in each duck's body frame (keys A to E or
+        duck_a to duck_e). A duck left out keeps its previous command.
         """
         for name, cmd in (commands or {}).items():
             self.pol[duck_key(name)].set_cmd(*(float(c) for c in cmd))
@@ -253,20 +303,21 @@ class CoPushSim:
 
     def _control_step(self) -> None:
         m, d = self.m, self.d
-        for duck in DUCKS:
+        ducks = self.ducks
+        for duck in ducks:
             self.pol[duck].step()
-        step_imp = {k: {} for k in DUCKS}
-        push = {k: 0.0 for k in DUCKS}
-        fmag = {k: 0.0 for k in DUCKS}
+        step_imp = {k: {} for k in ducks}
+        push = {k: 0.0 for k in ducks}
+        fmag = {k: 0.0 for k in ducks}
         qb, _ = self._box
         tg = self.cfg["target"]
         u = np.array([tg["x"] - d.qpos[qb], tg["y"] - d.qpos[qb + 1], 0.0])
         u /= max(np.linalg.norm(u), 1e-9)            # box -> target, at the start of this control step
         for _ in range(DECIMATION):
-            for duck in DUCKS:
+            for duck in ducks:
                 self.bam[duck].update()
             mujoco.mj_step(m, d)
-            fvec = {k: np.zeros(3) for k in DUCKS}
+            fvec = {k: np.zeros(3) for k in ducks}
             if d.ncon:
                 geoms = d.contact.geom[:d.ncon]
                 for ci in np.nonzero((geoms == self.box_geom).any(axis=1))[0]:
@@ -282,12 +333,12 @@ class CoPushSim:
                     # geom1 exerts on geom2 in that frame, so flip it when the box is geom1
                     f_on_box = d.contact.frame[ci].reshape(3, 3).T @ self._f6[:3]
                     fvec[duck] += f_on_box if g2 == self.box_geom else -f_on_box
-            for duck in DUCKS:
+            for duck in ducks:
                 # clipped per substep, then averaged over the substeps
                 push[duck] += max(0.0, float(fvec[duck] @ u)) / DECIMATION
                 fmag[duck] += float(np.linalg.norm(fvec[duck])) / DECIMATION
         self.t = round(self.t + CONTROL_DT, 10)
-        for duck in DUCKS:
+        for duck in ducks:
             self.push_step[duck], self.force_step[duck] = push[duck], fmag[duck]
             self.contact_step[duck] = step_imp[duck]
             tot = self.contact_total[duck]
@@ -323,7 +374,7 @@ class CoPushSim:
         """
         d = self.d
         st: dict = {"t": self.t}
-        for duck in DUCKS:
+        for duck in self.ducks:
             qa, va = self._free[duck]
             q = d.qpos[qa + 3:qa + 7]
             pol = self.pol[duck]
@@ -357,7 +408,7 @@ class CoPushSim:
         lx = dx * math.cos(goal_yaw) + dy * math.sin(goal_yaw)
         ly = -dx * math.sin(goal_yaw) + dy * math.cos(goal_yaw)
         st["inside"] = abs(lx) <= t["size"][0] / 2 and abs(ly) <= t["size"][1] / 2
-        st["overlap"] = overlap_fraction(box_xy, box_yaw, (2 * BOX_HALF[0], 2 * BOX_HALF[1]), goal_xy, goal_yaw, t["size"])
+        st["overlap"] = overlap_fraction(box_xy, box_yaw, self.box_size, goal_xy, goal_yaw, t["size"])
         st["contact"] = {
             duck: {"impulse": sum(self.contact_step[duck].values(), 0.0),
                    "by_part": dict(self.contact_step[duck]),
@@ -366,6 +417,6 @@ class CoPushSim:
                    "force": self.force_step[duck],
                    "total": sum(self.contact_total[duck].values(), 0.0),
                    "total_by_part": dict(self.contact_total[duck])}
-            for duck in DUCKS}
+            for duck in self.ducks}
         st["fallen"] = dict(self.fallen)
         return st

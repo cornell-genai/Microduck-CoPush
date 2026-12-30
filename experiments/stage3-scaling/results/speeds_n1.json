@@ -1,0 +1,203 @@
+{
+ "n": 1,
+ "created": "2026-12-30",
+ "machine": {
+  "machine": "arm64",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1"
+ },
+ "seconds": 10.0,
+ "steps": 50,
+ "runs_per_cell": 10,
+ "config": "experiments/stage3-scaling/configs/n1.yaml",
+ "rows": [
+  {
+   "mass": 0.15,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.016172,
+   "speed_m_step_sd": 0.005133,
+   "speed_m_s_mean": 0.08086,
+   "travel_m_mean": 0.8086,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.15,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.2,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.014596,
+   "speed_m_step_sd": 0.002944,
+   "speed_m_s_mean": 0.07298,
+   "travel_m_mean": 0.7298,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.2,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.3,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.011586,
+   "speed_m_step_sd": 0.001031,
+   "speed_m_s_mean": 0.05793,
+   "travel_m_mean": 0.5793,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.3,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.4,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.008849,
+   "speed_m_step_sd": 0.000834,
+   "speed_m_s_mean": 0.04425,
+   "travel_m_mean": 0.4425,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.4,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.45,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.007641,
+   "speed_m_step_sd": 0.000695,
+   "speed_m_s_mean": 0.03821,
+   "travel_m_mean": 0.3821,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.45,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.5,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.006374,
+   "speed_m_step_sd": 0.000506,
+   "speed_m_s_mean": 0.03187,
+   "travel_m_mean": 0.3187,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.5,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.55,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.005428,
+   "speed_m_step_sd": 0.0006,
+   "speed_m_s_mean": 0.02714,
+   "travel_m_mean": 0.2714,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.55,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.0,
+   "speed_m_step_sd": 0.0,
+   "speed_m_s_mean": 0.0,
+   "travel_m_mean": 0.0,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  }
+ ],
+ "noise": "none: run k pushes from box pose k of the check pool, ducks docked cleanly; travel along the ducks' mean start heading"
+}

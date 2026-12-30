@@ -1,0 +1,282 @@
+{
+ "n": 1,
+ "created": "2026-12-30",
+ "note": "smoke test only, not a result",
+ "episodes": {
+  "random": [
+   {
+    "k": 0,
+    "id": 0,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.0,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     62.335
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.495,
+    "final_yaw_deg": 84.688,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   },
+   {
+    "k": 1,
+    "id": 1,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.0024,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     66.041
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.3423,
+    "final_yaw_deg": 10.85,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   },
+   {
+    "k": 2,
+    "id": 2,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.0,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     63.781
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.3146,
+    "final_yaw_deg": 41.038,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   },
+   {
+    "k": 3,
+    "id": 3,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.057,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     68.015
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.2612,
+    "final_yaw_deg": 38.989,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   },
+   {
+    "k": 4,
+    "id": 4,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.0,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     61.259
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.2334,
+    "final_yaw_deg": 6.819,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   }
+  ],
+  "student": [
+   {
+    "k": 0,
+    "id": 0,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": true,
+    "steps": 115,
+    "final_overlap": 0.6232,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     67.68
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.1627,
+    "final_yaw_deg": 13.126,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   },
+   {
+    "k": 1,
+    "id": 1,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.4386,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     72.13
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.1652,
+    "final_yaw_deg": 11.216,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   },
+   {
+    "k": 2,
+    "id": 2,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.6156,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     69.839
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.1593,
+    "final_yaw_deg": 20.095,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   },
+   {
+    "k": 3,
+    "id": 3,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.741,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     65.935
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.1328,
+    "final_yaw_deg": 25.207,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   },
+   {
+    "k": 4,
+    "id": 4,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 115,
+    "final_overlap": 0.9362,
+    "contact_share": [
+     1.0
+    ],
+    "min_contact_share": 1.0,
+    "cooperative": false,
+    "cooperative_threshold": 0.5,
+    "contact_impulse": [
+     70.377
+    ],
+    "fell": [
+     false
+    ],
+    "final_dist": 0.0252,
+    "final_yaw_deg": 31.342,
+    "mass": 0.45,
+    "max_steps": 115,
+    "n_ducks": 1
+   }
+  ]
+ },
+ "gif": "experiments/stage3-scaling/results/gifs/n1_docked.gif"
+}

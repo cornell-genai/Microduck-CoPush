@@ -1,0 +1,60 @@
+{
+ "n": 2,
+ "created": "2026-12-30",
+ "machine": {
+  "machine": "arm64",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1"
+ },
+ "seconds": 10.0,
+ "steps": 50,
+ "runs_per_cell": 10,
+ "noise": "L2 duck start noise, seed per run",
+ "config": "experiments/stage3-scaling/configs/n2.yaml",
+ "rows": [
+  {
+   "mass": 0.6,
+   "mode": "all",
+   "runs": 10,
+   "speed_m_step_mean": 0.006692,
+   "speed_m_step_sd": 0.002669,
+   "speed_m_s_mean": 0.03346,
+   "travel_m_mean": 0.3346,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.6,
+   "mode": "hold_a",
+   "runs": 10,
+   "speed_m_step_mean": 0.001756,
+   "speed_m_step_sd": 0.001262,
+   "speed_m_s_mean": 0.00878,
+   "travel_m_mean": 0.0878,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  },
+  {
+   "mass": 0.6,
+   "mode": "hold_b",
+   "runs": 10,
+   "speed_m_step_mean": 0.003155,
+   "speed_m_step_sd": 0.00114,
+   "speed_m_s_mean": 0.01578,
+   "travel_m_mean": 0.1578,
+   "falls": 0,
+   "ended": {
+    "timeout": 10
+   }
+  }
+ ]
+}

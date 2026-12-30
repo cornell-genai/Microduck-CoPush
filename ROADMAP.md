@@ -136,7 +136,18 @@ pushes it into the target together, and the same policy keeps working as the tea
 - **Decision rule (set now):** per-duck control "scales" if, at N=3, fine-tuning from the N=2 policy
   reaches within 5 points of the N=3 specialist using under 20% of the specialist's training steps.
 - **Rendezvous for N ducks** comes after the push-phase results exist.
-- **Status:** not started.
+- **Shared setup status (2026-12-30, branch `scaling-env`, folder `experiments/stage3-scaling/`):** built
+  for N = 1 to 5. The environment takes `env.n_ducks` (1 to 5; 2 is the default and reproduces Stage 1
+  bit for bit: 20 of 20 h3 seed-1 episodes replayed identical). Per N: ducks 0.20 m apart (the first
+  spacing with no duck-duck contact under L2 start noise), box length 0.28 + 0.20 (N - 2) m, mass and
+  step limit from open-loop speed sweeps (1 duck 0.45 kg / 115 steps, 2 ducks 0.60 kg / 130 as today,
+  3 ducks 1.20 kg / 117, 4 ducks 1.80 kg / 135, 5 ducks 2.70 kg / 198), 200-start check, clean and L2
+  test sets per N drawn from one shared pose pool. The planned window rule (N - 1 ducks cover at most
+  0.7 x the 10th-percentile entry distance in the time N ducks need for 1.3 x the 90th) has no
+  solution at any N, including today's N = 2 task, so masses were chosen by the N - 1 speed ratio
+  instead (details in `experiments/stage3-scaling/SETUP.md`). Which N "works" is a training question
+  and is open: no Stage 3 policy has been trained.
+- **Status:** shared setup built (PR from `scaling-env`); training not started.
 
 ## Later (not scheduled)
 

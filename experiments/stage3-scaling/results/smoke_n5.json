@@ -1,0 +1,402 @@
+{
+ "n": 5,
+ "created": "2026-12-30",
+ "note": "smoke test only, not a result",
+ "episodes": {
+  "random": [
+   {
+    "k": 0,
+    "id": 0,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 198,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.1275,
+     0.2335,
+     0.2454,
+     0.228,
+     0.1656
+    ],
+    "min_contact_share": 0.1275,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     65.975,
+     120.824,
+     126.968,
+     117.971,
+     85.697
+    ],
+    "fell": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "final_dist": 0.6369,
+    "final_yaw_deg": 45.851,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   },
+   {
+    "k": 1,
+    "id": 1,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 198,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.033,
+     0.2604,
+     0.268,
+     0.2749,
+     0.1637
+    ],
+    "min_contact_share": 0.033,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     14.268,
+     112.672,
+     115.955,
+     118.924,
+     70.828
+    ],
+    "fell": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "final_dist": 0.6314,
+    "final_yaw_deg": 13.949,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   },
+   {
+    "k": 2,
+    "id": 2,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 198,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.1228,
+     0.2622,
+     0.24,
+     0.2498,
+     0.1252
+    ],
+    "min_contact_share": 0.1228,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     59.308,
+     126.649,
+     115.929,
+     120.679,
+     60.485
+    ],
+    "fell": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "final_dist": 0.7059,
+    "final_yaw_deg": 4.175,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   },
+   {
+    "k": 3,
+    "id": 3,
+    "reason": "fall",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 148,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.1489,
+     0.2468,
+     0.2278,
+     0.2165,
+     0.16
+    ],
+    "min_contact_share": 0.1489,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     57.311,
+     94.971,
+     87.649,
+     83.315,
+     61.559
+    ],
+    "fell": [
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "final_dist": 0.6634,
+    "final_yaw_deg": 7.521,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   },
+   {
+    "k": 4,
+    "id": 4,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 198,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.1202,
+     0.2591,
+     0.2371,
+     0.2461,
+     0.1375
+    ],
+    "min_contact_share": 0.1202,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     59.565,
+     128.378,
+     117.463,
+     121.92,
+     68.102
+    ],
+    "fell": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "final_dist": 0.5654,
+    "final_yaw_deg": 1.385,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   }
+  ],
+  "student": [
+   {
+    "k": 0,
+    "id": 0,
+    "reason": "fall",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 155,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.2379,
+     0.193,
+     0.1722,
+     0.1956,
+     0.2014
+    ],
+    "min_contact_share": 0.1722,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     107.256,
+     86.983,
+     77.624,
+     88.152,
+     90.768
+    ],
+    "fell": [
+     false,
+     true,
+     false,
+     false,
+     false
+    ],
+    "final_dist": 0.5821,
+    "final_yaw_deg": 38.29,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   },
+   {
+    "k": 1,
+    "id": 1,
+    "reason": "timeout",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 198,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.1979,
+     0.2295,
+     0.1578,
+     0.2121,
+     0.2028
+    ],
+    "min_contact_share": 0.1578,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     116.937,
+     135.625,
+     93.235,
+     125.335,
+     119.882
+    ],
+    "fell": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "final_dist": 0.5258,
+    "final_yaw_deg": 14.475,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   },
+   {
+    "k": 2,
+    "id": 2,
+    "reason": "fall",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 81,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.2104,
+     0.2233,
+     0.1957,
+     0.1831,
+     0.1875
+    ],
+    "min_contact_share": 0.1831,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     56.555,
+     60.028,
+     52.593,
+     49.227,
+     50.405
+    ],
+    "fell": [
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "final_dist": 0.7171,
+    "final_yaw_deg": 3.448,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   },
+   {
+    "k": 3,
+    "id": 3,
+    "reason": "fall",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 180,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.2385,
+     0.0953,
+     0.231,
+     0.2101,
+     0.2252
+    ],
+    "min_contact_share": 0.0953,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     120.502,
+     48.146,
+     116.725,
+     106.159,
+     113.802
+    ],
+    "fell": [
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "final_dist": 0.6228,
+    "final_yaw_deg": 4.65,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   },
+   {
+    "k": 4,
+    "id": 4,
+    "reason": "fall",
+    "success": false,
+    "success_overlap": false,
+    "success_centre": false,
+    "steps": 65,
+    "final_overlap": 0.0,
+    "contact_share": [
+     0.2109,
+     0.181,
+     0.1983,
+     0.2,
+     0.2097
+    ],
+    "min_contact_share": 0.181,
+    "cooperative": false,
+    "cooperative_threshold": 0.1,
+    "contact_impulse": [
+     41.446,
+     35.572,
+     38.973,
+     39.298,
+     41.202
+    ],
+    "fell": [
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "final_dist": 0.6031,
+    "final_yaw_deg": 1.198,
+    "mass": 2.7,
+    "max_steps": 198,
+    "n_ducks": 5
+   }
+  ]
+ },
+ "gif": "experiments/stage3-scaling/results/gifs/n5_docked.gif"
+}
