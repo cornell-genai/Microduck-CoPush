@@ -476,7 +476,7 @@ def cmd_sets(args) -> int:
             if len(cand) >= 200 + 20:                                       # a few spares for the touch check
                 break
         from copush.memguard import cap_workers
-        with Pool(cap_workers(args.workers), initializer=_touch_init, initargs=(n, noise)) as p:
+        with Pool(cap_workers(args.workers), initializer=_touch_init, initargs=(n, noise if noise is not None else CLEAN_NOISE)) as p:   # None = clean starts (until 2026-12-31 it kept the config's L2 noise)
             res = dict((i, (t, r)) for i, t, r in p.map(_touch_job, [(s, seed0 + s["id"]) for s in cand], chunksize=4))
         for s in cand:
             t, _ = res[s["id"]]
