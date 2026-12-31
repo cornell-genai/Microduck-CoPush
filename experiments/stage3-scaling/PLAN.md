@@ -17,6 +17,14 @@ spot (heading up to 30 degrees, spacing up to 8 cm, set-back up to 6 cm). A **ch
 list of 200 starts used to pick checkpoints; a **test set** is a separate fixed list of 200 starts,
 never trained on, used for every reported number.
 
+Two angles, which are not the same thing. The **box start angle** is how far the box starts rotated
+from the target's heading; it is a task setting, drawn from -45 to +45 degrees. The **turn needed** is
+the clockwise rotation that points the box's pushing face at the target centre; it depends on the box
+start angle and on where the box sits, and reaches about 89 degrees (positive is clockwise, the long
+side). A **straight push** has a turn needed within 15 degrees either way; a **big turn** has a turn
+needed above +45 degrees. Every per-angle breakdown in Stage 3 is by turn needed, in four bins: below
+-15, -15 to +15, +15 to +45, above +45 degrees (`copush.angles`, defined in [AGENTS.md](../../AGENTS.md)).
+
 ## 1. Where we are
 
 - **Stage 1 is done.** Two ducks walk to the box (rendezvous policy r6 seed 1) and push it into the
@@ -72,7 +80,8 @@ size, not from a head start.
 - **Now: the push phase only.** Ducks start docked along the box, on clean starts and on L2 noise.
 - **Later, not now:** a short approach (ducks start 10 to 30 cm behind their spots and walk in), and
   after that full rendezvous (each duck walks from a random start to its spot) for N ducks.
-- **Steering range.** The target is currently up to 45 degrees either side of the box's heading.
+- **Steering range.** The box start angle is currently up to 45 degrees either side of the target's
+  heading (which makes the turn needed as large as about 89 degrees).
   Whether to widen it is decided after Stage 2's per-angle results. Do not change it until then.
 
 ## 4. Per-duck track (branch `decentralized-scale`, owner Ashwin)
@@ -120,8 +129,8 @@ size, not from a head start.
 - **Cooperative success** under the 80% rule (each duck at least 1/(2N) of the contact impulse), task
   success, the share of the box inside the target, and the **one-duck-held-still test** for each duck in
   turn (that duck's commands are replaced by stand still; the team should fail).
-- **Straight pushes and big turns, separately, at every N.** A straight push has a small angle between
-  the box's heading and the direction to the target; a big turn has a large one. Overall numbers hide
+- **Straight pushes and big turns, separately, at every N.** A straight push has a small turn needed
+  (within 15 degrees); a big turn has a large one (above +45 degrees); see the terms at the top. Overall numbers hide
   the turns, and the turns are what test cooperation.
 - **Push share by position along the box during turns.** For each duck, how hard it pushed, sorted by
   where it stands relative to the turn direction (outer end to inner end). This is the key figure: if

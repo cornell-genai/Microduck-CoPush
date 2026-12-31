@@ -12,7 +12,7 @@ Current as of 2026-11-12. Clips are in [media/](media/) and play at 2x speed.
    every 2 s.
    Play: [steer_overshoot.mp4](media/steer_overshoot.mp4)
 4. **Current best (1.5 min):** PPO gets the box into a target 0.30 m to the side. Trained on random
-   box starts (up to 0.15 m off, turned up to 45 degrees), it succeeds on 60% of 50 test starts it
+   box starts (up to 0.15 m off, turned up to 45 degrees, the box start angle), it succeeds on 60% of 50 test starts it
    never saw. The policy it started from gets 50%, and the best hand-written script gets 32%.
    Play: [stage1_pivot_push_vs_ppo_hard_start.mp4](media/stage1_pivot_push_vs_ppo_hard_start.mp4)
    (script left, PPO right, on a hard start)

@@ -91,7 +91,7 @@ The original central stand-still seeds trained on clean duck placements. The new
 [start-noise config](start-noise/config.yaml) adapts each matching seed for 1M additional simulator
 steps with Gaussian heading noise (5° standard deviation per duck), spacing noise (2 cm standard
 deviation between ducks) and setback noise (1 cm standard deviation per duck), clipped at 3σ.
-Invalid starts are redrawn by the existing environment. Box starts stay at Stage 1's ±45° range,
+Invalid starts are redrawn by the existing environment. Box starts stay at Stage 1's ±45° range of box start angle,
 reward v1.1 and stand-still remain enabled. Checkpoints are every 100k steps; no early stopping.
 This is an adaptation comparison against the prior policies, without an extra-training clean
 control: changes cannot be attributed to noise alone or to the central architecture.
@@ -208,6 +208,6 @@ These models and all results above used a **0.15 kg box and 100-step limit**. Th
 
 ## Wider angles (separate work)
 
-Keep stand-still and widen the box-angle range beyond ±45 degrees with auto-widen. Evaluate every
+Keep stand-still and widen the box start angle range beyond ±45 degrees with auto-widen. Evaluate every
 new range on its own 200-start set and re-run the Stage 1 set as a forgetting check. Continue
 reporting the anchor/pusher role split, both-held stalls and the few remaining near-target time-outs.

@@ -36,6 +36,22 @@ Older track names (`d2-steering`, `d2-heavybox`, `d2-massrange`, `d2-overlap`, `
   D1 sees only itself, the box and the target (`include_partner: false`). Stage 2 builds the D1-style
   policy with a short observation history (`obs.history_steps`).
 
+## The two angles
+
+Two different angles describe a box start. Name the one you mean; never write "angle" alone.
+
+- **Box start angle:** how far the box starts rotated from the target's heading (the `dyaw` of a start,
+  `env.box_start.dyaw` in a config). It is a task setting: the heavy-box sets and training draw it from
+  -45 to +45 degrees. The "+-45 degrees" in the docs is always this one.
+- **Turn needed:** the clockwise rotation that points the box's pushing face at the target centre. It
+  depends on the box start angle and on where the box sits, so it goes further: up to about 89 degrees
+  in training and 79 on the heavy test sets, whose target is ahead and to the right. Positive is
+  clockwise, the long side. One function computes it, `copush.angles.turn_needed_deg`, and nothing else
+  may re-derive it.
+- **Every per-angle breakdown uses turn needed,** in four bins: below -15, -15 to +15, +15 to +45, above
+  +45 degrees (`copush.angles.TURN_BINS`, `by_turn_needed`). Tables made before 2026-12-30 (n1's
+  summary, the Stage 1 "three sides") are by box start angle and are labelled so.
+
 ## Standards for every experiment
 
 - **The heavy box** (0.60 kg, 130-step push limit, the default in `configs/copush.yaml`) for every

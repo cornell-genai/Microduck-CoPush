@@ -1,0 +1,584 @@
+{
+ "definition": "turn needed = clockwise rotation (degrees) that points the box's pushing face at the target centre (copush.angles.turn_needed_deg); success under the 80% rule; cooperative = each duck at least 25% of the contact impulse",
+ "bins": [
+  "below -15",
+  "-15 to +15",
+  "+15 to +45",
+  "above +45"
+ ],
+ "policies": {
+  "teacher": "teacher (h3 seed 1)",
+  "n1_s1": "n1 seed 1",
+  "n1_s2": "n1 seed 2",
+  "n1_s3": "n1 seed 3"
+ },
+ "sets": {
+  "check": {
+   "teacher": {
+    "below -15": {
+     "n": 7,
+     "cooperative": 5,
+     "task": 5
+    },
+    "-15 to +15": {
+     "n": 66,
+     "cooperative": 58,
+     "task": 58
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 59,
+     "task": 59
+    },
+    "above +45": {
+     "n": 59,
+     "cooperative": 11,
+     "task": 11
+    }
+   },
+   "n1_s1": {
+    "below -15": {
+     "n": 7,
+     "cooperative": 6,
+     "task": 6
+    },
+    "-15 to +15": {
+     "n": 66,
+     "cooperative": 63,
+     "task": 63
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 62,
+     "task": 62
+    },
+    "above +45": {
+     "n": 59,
+     "cooperative": 16,
+     "task": 16
+    }
+   },
+   "n1_s2": {
+    "below -15": {
+     "n": 7,
+     "cooperative": 4,
+     "task": 4
+    },
+    "-15 to +15": {
+     "n": 66,
+     "cooperative": 60,
+     "task": 60
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 58,
+     "task": 58
+    },
+    "above +45": {
+     "n": 59,
+     "cooperative": 23,
+     "task": 23
+    }
+   },
+   "n1_s3": {
+    "below -15": {
+     "n": 7,
+     "cooperative": 6,
+     "task": 6
+    },
+    "-15 to +15": {
+     "n": 66,
+     "cooperative": 62,
+     "task": 62
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 49,
+     "task": 49
+    },
+    "above +45": {
+     "n": 59,
+     "cooperative": 23,
+     "task": 23
+    }
+   }
+  },
+  "heavy_clean": {
+   "teacher": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 6,
+     "task": 6
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 64,
+     "task": 64
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 60,
+     "task": 60
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 19,
+     "task": 19
+    }
+   },
+   "n1_s1": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 8,
+     "task": 8
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 68,
+     "task": 68
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 58,
+     "task": 58
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 13,
+     "task": 13
+    }
+   },
+   "n1_s2": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 6,
+     "task": 6
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 63,
+     "task": 63
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 55,
+     "task": 55
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 32,
+     "task": 32
+    }
+   },
+   "n1_s3": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 8,
+     "task": 8
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 68,
+     "task": 68
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 57,
+     "task": 57
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 18,
+     "task": 18
+    }
+   }
+  },
+  "heavy_L2": {
+   "teacher": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 7,
+     "task": 7
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 65,
+     "task": 65
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 57,
+     "task": 57
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 23,
+     "task": 23
+    }
+   },
+   "n1_s1": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 7,
+     "task": 7
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 65,
+     "task": 65
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 60,
+     "task": 60
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 12,
+     "task": 12
+    }
+   },
+   "n1_s2": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 4,
+     "task": 4
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 59,
+     "task": 59
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 63,
+     "task": 63
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 20,
+     "task": 20
+    }
+   },
+   "n1_s3": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 8,
+     "task": 8
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 65,
+     "task": 65
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 56,
+     "task": 56
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 19,
+     "task": 19
+    }
+   }
+  },
+  "heavy_noisy": {
+   "teacher": {
+    "below -15": {
+     "n": 9,
+     "cooperative": 8,
+     "task": 8
+    },
+    "-15 to +15": {
+     "n": 60,
+     "cooperative": 57,
+     "task": 57
+    },
+    "+15 to +45": {
+     "n": 70,
+     "cooperative": 58,
+     "task": 58
+    },
+    "above +45": {
+     "n": 61,
+     "cooperative": 18,
+     "task": 18
+    }
+   },
+   "n1_s1": {
+    "below -15": {
+     "n": 9,
+     "cooperative": 8,
+     "task": 8
+    },
+    "-15 to +15": {
+     "n": 60,
+     "cooperative": 60,
+     "task": 60
+    },
+    "+15 to +45": {
+     "n": 70,
+     "cooperative": 60,
+     "task": 60
+    },
+    "above +45": {
+     "n": 61,
+     "cooperative": 12,
+     "task": 12
+    }
+   },
+   "n1_s2": {
+    "below -15": {
+     "n": 9,
+     "cooperative": 5,
+     "task": 5
+    },
+    "-15 to +15": {
+     "n": 60,
+     "cooperative": 58,
+     "task": 58
+    },
+    "+15 to +45": {
+     "n": 70,
+     "cooperative": 65,
+     "task": 65
+    },
+    "above +45": {
+     "n": 61,
+     "cooperative": 28,
+     "task": 28
+    }
+   },
+   "n1_s3": {
+    "below -15": {
+     "n": 9,
+     "cooperative": 6,
+     "task": 6
+    },
+    "-15 to +15": {
+     "n": 60,
+     "cooperative": 60,
+     "task": 60
+    },
+    "+15 to +45": {
+     "n": 70,
+     "cooperative": 63,
+     "task": 63
+    },
+    "above +45": {
+     "n": 61,
+     "cooperative": 23,
+     "task": 23
+    }
+   }
+  },
+  "heavy_L1": {
+   "teacher": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 7,
+     "task": 7
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 64,
+     "task": 64
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 52,
+     "task": 52
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 21,
+     "task": 21
+    }
+   },
+   "n1_s1": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 8,
+     "task": 8
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 65,
+     "task": 65
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 60,
+     "task": 60
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 13,
+     "task": 13
+    }
+   },
+   "n1_s2": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 7,
+     "task": 7
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 57,
+     "task": 57
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 59,
+     "task": 59
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 24,
+     "task": 24
+    }
+   },
+   "n1_s3": {
+    "below -15": {
+     "n": 8,
+     "cooperative": 8,
+     "task": 8
+    },
+    "-15 to +15": {
+     "n": 68,
+     "cooperative": 61,
+     "task": 61
+    },
+    "+15 to +45": {
+     "n": 68,
+     "cooperative": 52,
+     "task": 52
+    },
+    "above +45": {
+     "n": 56,
+     "cooperative": 19,
+     "task": 19
+    }
+   }
+  },
+  "pooled": {
+   "teacher": {
+    "below -15": {
+     "n": 33,
+     "cooperative": 28,
+     "task": 28
+    },
+    "-15 to +15": {
+     "n": 264,
+     "cooperative": 250,
+     "task": 250
+    },
+    "+15 to +45": {
+     "n": 274,
+     "cooperative": 227,
+     "task": 227
+    },
+    "above +45": {
+     "n": 229,
+     "cooperative": 81,
+     "task": 81
+    }
+   },
+   "n1_s1": {
+    "below -15": {
+     "n": 33,
+     "cooperative": 31,
+     "task": 31
+    },
+    "-15 to +15": {
+     "n": 264,
+     "cooperative": 258,
+     "task": 258
+    },
+    "+15 to +45": {
+     "n": 274,
+     "cooperative": 238,
+     "task": 238
+    },
+    "above +45": {
+     "n": 229,
+     "cooperative": 50,
+     "task": 50
+    }
+   },
+   "n1_s2": {
+    "below -15": {
+     "n": 33,
+     "cooperative": 22,
+     "task": 22
+    },
+    "-15 to +15": {
+     "n": 264,
+     "cooperative": 237,
+     "task": 237
+    },
+    "+15 to +45": {
+     "n": 274,
+     "cooperative": 242,
+     "task": 242
+    },
+    "above +45": {
+     "n": 229,
+     "cooperative": 104,
+     "task": 104
+    }
+   },
+   "n1_s3": {
+    "below -15": {
+     "n": 33,
+     "cooperative": 30,
+     "task": 30
+    },
+    "-15 to +15": {
+     "n": 264,
+     "cooperative": 254,
+     "task": 254
+    },
+    "+15 to +45": {
+     "n": 274,
+     "cooperative": 228,
+     "task": 228
+    },
+    "above +45": {
+     "n": 229,
+     "cooperative": 79,
+     "task": 79
+    }
+   }
+  }
+ },
+ "range_deg": {
+  "check": {
+   "min": -21.976376009702197,
+   "max": 75.78777823508813,
+   "box_start_angle_max": 44.726
+  },
+  "heavy_clean": {
+   "min": -24.47828910787623,
+   "max": 79.4202175173278,
+   "box_start_angle_max": 44.827
+  },
+  "heavy_L2": {
+   "min": -24.47828910787623,
+   "max": 79.4202175173278,
+   "box_start_angle_max": 44.827
+  },
+  "heavy_noisy": {
+   "min": -25.69245549533566,
+   "max": 81.91688912254051,
+   "box_start_angle_max": 44.716
+  },
+  "heavy_L1": {
+   "min": -24.47828910787623,
+   "max": 79.4202175173278,
+   "box_start_angle_max": 44.827
+  }
+ }
+}

@@ -30,6 +30,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from copush.experiments import load_stage, load_test_set, repo_path  # noqa: E402
+from copush.angles import turn_needed_deg  # noqa: E402
 from copush.state import wrap_angle  # noqa: E402
 
 SIDES = (("< -15", -90.0, -15.0), ("-15 to +15", -15.0, 15.0), ("> +15", 15.0, 90.0))
@@ -109,12 +110,11 @@ def needed(cfg: dict, starts) -> list:
     tg, tol = cfg["layouts"][cfg["env"]["layout"]]["target"], cfg["reward"]["success_yaw_deg"]
     out = []
     for s in starts:
-        bearing = math.atan2(tg["y"] - s["y"], tg["x"] - s["x"])
-        err = wrap_angle(bearing - math.radians(s["yaw"] - 90.0))
-        aim = math.degrees((err + math.pi / 2) % math.pi - math.pi / 2)
+        aim = -turn_needed_deg(s, tg)                               # aim_deg is turn needed with the sign flipped
         e = (s["yaw"] - tg["yaw"] + 90.0) % 180.0 - 90.0          # 180-degree symmetric box
         final = 0.0 if abs(e) <= tol else -math.copysign(abs(e) - tol, e)
-        out.append({"id": s["id"], "dyaw": s["dyaw"], "side": side_of(s["dyaw"]), "aim_deg": aim, "final_deg": final})
+        out.append({"id": s["id"], "dyaw": s["dyaw"], "side": side_of(s["dyaw"]), "aim_deg": aim, "turn_needed_deg": -aim,
+                    "final_deg": final})
     return out
 
 

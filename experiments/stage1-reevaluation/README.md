@@ -11,7 +11,7 @@ central and D1 60%, so seeing the partner helps" was **noise**: D2 66%, D1 64%.
 ## The set and the method
 
 - **Set:** 200 starts over stage 1's full box range, even in box angle (one start in each of 200 equal slices of the +-45
-  degrees; 67 / 67 / 66 on the three sides), its own seed (20261115), no start shared with the 50-start test set or the
+  degrees of box start angle; 67 / 67 / 66 on the three sides), its own seed (20261115), no start shared with the 50-start test set or the
   check set, never trained on. Provenance: [config.yaml](config.yaml).
 - **Evaluation:** one deterministic episode per start, env from `experiments/stage1-random-box-pose/config.yaml` for every
   policy. Rates carry Wilson 95% intervals; a difference between two policies is paired (same starts) with a normal
