@@ -21,7 +21,7 @@ if [ "${COPUSH_MEM_LIMIT_GB:-3}" != "0" ] && [ "${COPUSH_MEM_WATCH:-}" != "$PGID
     echo "rl.sh: perl not found, the memory guard is OFF for this job" >&2
   fi
 fi
-# System memory guard (scripts/guard/memlib.sh, memguard.sh): keeps MEMGUARD_RESERVE_GB (default 4) free for the rest
+# System memory guard (scripts/guard/memlib.sh, memguard.sh): keeps MEMGUARD_RESERVE_GB (default 2.5) free for the rest
 # of the computer. Before the job: sizes the evaluation worker pools to what is free (MEMGUARD_MAX_WORKERS, read by
 # copush.memguard.cap_workers) and refuses to start when not even one worker fits or memory pressure is critical.
 # During the job: a monitor warns you, pauses the job when memory is critical and resumes it when memory is back.

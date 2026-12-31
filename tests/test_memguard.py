@@ -237,6 +237,32 @@ def test_rl_sh_sizes_the_worker_pool_and_reports_finished_or_crashed(tmp_path):
     assert r.returncode == 0 and r.stdout.strip() == "none"
 
 
+def test_default_reserve_is_2_5_gb_and_one_worker_is_enough_to_start(tmp_path):
+    fake = tmp_path / "fake"
+    env = {k: v for k, v in _guard_env(tmp_path, fake).items() if k != "MEMGUARD_RESERVE_GB"}      # the default reserve
+    assert _sh("workers-for", "3.6", "2.5", "8").stdout.strip() == "1"
+    assert _sh("workers-for", "3.5", "2.5", "8").stdout.strip() == "0"
+    fake.write_text("3.7 1 normal\nChrome 9 GB\n")                     # the reserve plus one worker: starts, with 1 worker
+    r = _sh("-c", "import os; print('ran', os.environ['MEMGUARD_MAX_WORKERS'])", env=env, script=RLSH)
+    assert r.returncode == 0 and "ran 1" in r.stdout and "2.5 GB kept" in r.stderr + r.stdout
+    fake.write_text("3.5 1 normal\nChrome 9 GB\n")                     # just under: refused
+    assert _sh("-c", "print('ran')", env=env, script=RLSH).returncode == 75
+
+
+def test_voice_only_when_a_run_is_paused_by_default(tmp_path):
+    log = tmp_path / "notify.log"
+    env = {"MEMGUARD_NOTIFY_LOG": str(log)}
+    for level, msg in (("critical", "refused"), ("warn", "low"), ("info", "resumed"), ("status", "finished")):
+        _sh("notify", level, msg, env=env)
+    assert "NOTIFY [critical] refused" in log.read_text() and "VOICE" not in log.read_text()     # refusals and warnings: silent
+    _sh("notify", "critical", "run paused", "speak", env=env)           # what the monitor sends when it pauses a run
+    assert "VOICE [critical] run paused" in log.read_text()
+    _sh("notify", "critical", "never", "speak", env=dict(env, MEMGUARD_VOICE="off"))
+    _sh("notify", "warn", "everything", env=dict(env, MEMGUARD_VOICE="all"))
+    text = log.read_text()
+    assert "VOICE [warn] everything" in text and "VOICE [critical] never" not in text
+
+
 def test_notification_channels_once_with_a_dummy_message():
     """The banner and the voice really fire (not dry). Phone and iMessage only if their variables are set."""
     import pytest
