@@ -29,6 +29,9 @@ picks each duck's forward speed and turn rate every 0.2 s; frozen walking and pu
 - **Zero-shot:** using a policy at a new team size with no extra training. **Fine-tuning:** more training from an
   existing policy. **Specialist:** a policy trained at one team size with the full budget.
 - **PPO:** proximal policy optimization, the training method.
+- **Simulator step / duck step:** a simulator step is one 0.2 s step of the whole team; a duck step is one duck's action
+  in it, so one simulator step is N duck steps. Both are reported; per-duck against central is compared in simulator
+  steps.
 
 ## The task at each team size
 

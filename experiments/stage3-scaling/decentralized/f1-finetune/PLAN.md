@@ -34,7 +34,7 @@ costs 3 in time penalty), the 80% rule, L2 start noise in training, uniform box 
 
 - **A "step" here is one duck's action** (a duck entry), the unit n1 and n2 used. At N = 3, 3 duck steps are 1
   simulator step, so 50k / 200k / 1M / 2M duck steps are about 16.7k / 66.7k / 333k / 667k simulator steps. Both units
-  are reported. Any comparison with the central track must use simulator steps.
+  are reported everywhere. Any comparison with the central track uses simulator steps, the common unit.
 - **One run per fine-tune seed, read at three budgets.** The learning rate is constant (0.0003, no schedule), so the
   first 50k steps of a 1M run are the same training a 50k run would do. The point at budget B is the checkpoint with
   the most cooperative successes on the check set among checkpoints at or before B (ties: task successes, mean final

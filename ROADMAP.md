@@ -144,7 +144,7 @@ before starting Stage 3 work. In short:
 - **Scope:** the push phase only (ducks start docked, clean and L2 noise). A short approach and then
   rendezvous for N ducks come later. The steering range (box start angle up to 45 degrees) stays until Stage 2's
   per-angle results are in.
-- **decentralized-scale** (owner: Ashwin, folder `experiments/decentralized-scale/`): the Stage 2
+- **decentralized-scale** (owner: Ashwin, folder `experiments/stage3-scaling/decentralized/`): the Stage 2
   student on N = 1 to 5 with no changes (zero-shot), then fine-tuned for 50k, 200k and 1M steps, against
   a specialist trained only on that N for 2M steps from the same student. Decision rule: per-duck
   "scales" if, at N = 3, fine-tuning from the 2-duck student reaches within 5 points of the N = 3

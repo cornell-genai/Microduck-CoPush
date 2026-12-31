@@ -34,9 +34,21 @@ For each N from 1 to 5, with `experiments/stage3-scaling/configs/n{N}.yaml` plus
    clean test set and the first 30 in the L2 test set, replayed with `env.push_log` on. Chosen by start id, not by
    outcome. Each replay must match the cached episode; mismatches are counted and reported.
 
+4. Stand-still use when the box overshoots, from the same replays (added 2026-12-31, before any run). The
+   **stand-still action** is the controller's "stop walking" choice (`env.stand_still`: a forward command under 0.02
+   becomes stand still). A replayed big-turn episode **overshoots** if the box's angle to the target's angle comes
+   within 15 degrees and then leaves that band on the far side (the box has turned past the target's angle). In those
+   episodes, count the steps in which each duck uses the stand-still action, over the whole episode and from the
+   overshoot step on, per duck position (outer end to inner end) and per N. Reported next to the push-by-position
+   numbers, with the number of overshoot episodes; the same counts for big-turn episodes that do not overshoot are
+   given for comparison.
+
+Nothing is trained, so there are no training steps to report in z1. Where steps appear (the starting policy's
+1,201,408), they are duck steps; at N = 2 that is 600,704 simulator steps.
+
 Total 6,000 evaluation episodes plus 240 replays. Evaluation workers: as many as the memory guard gives, up to 8.
 
-## What "works" means (fixed now, scored as written)
+## How the result is described (labels fixed now; descriptive, not a pass/fail test)
 
 Scored on the clean and L2 test sets pooled (400 starts) per N, all ducks active, cooperative success with its 95%
 interval. The reference is this policy's own rate on the Stage 3 N = 2 sets, measured in this run.
@@ -44,6 +56,8 @@ interval. The reference is this policy's own rate on the Stage 3 N = 2 sets, mea
 - **Transfers zero-shot at N:** the lower end of the interval is above half of the N = 2 rate.
 - **Does not transfer at N:** the upper end of the interval is below 10%.
 - **Partial:** anything else.
+
+These three words are labels for describing the result. z1 has no pass or fail and decides nothing.
 
 The f1 fine-tune run happens at N = 3 whatever this run finds; this run's result does not change f1's plan.
 

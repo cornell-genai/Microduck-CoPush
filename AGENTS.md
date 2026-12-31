@@ -21,7 +21,7 @@ For Stage 3, read [experiments/stage3-scaling/PLAN.md](experiments/stage3-scalin
 |---|---|---|---|---|
 | 1 | Two-duck cooperative push on the heavy box: rendezvous, then push. Closed once main is tagged `stage1-v1`. | Ashwin (decentralized), Anmol (central) | merged to `main`; Anmol's central heavy-box work is PR #27 (`steering`) | `experiments/d2-rendezvous/`, `experiments/d2-heavybox/`, `experiments/steering/` |
 | 2 | No-partner per-duck policy: each duck sees only itself, the box and the target, with a short history | Ashwin | `decentralized-nopartner` | `experiments/decentralized-nopartner/` |
-| 3 | Scaling to more ducks, per-duck control | Ashwin | `decentralized-scale` | `experiments/decentralized-scale/` |
+| 3 | Scaling to more ducks, per-duck control | Ashwin | `decentralized-scale` | `experiments/stage3-scaling/decentralized/` |
 | 3 | Scaling to more ducks, central control | Anmol | `centralized-scale` | `experiments/centralized-scale/` |
 
 Older track names (`d2-steering`, `d2-heavybox`, `d2-massrange`, `d2-overlap`, `rendezvous`,
@@ -93,7 +93,7 @@ Two different angles describe a box start. Name the one you mean; never write "a
 - **Memory.** Run anything long through `scripts/rl.sh`, which starts a memory watchdog
   (`scripts/guard/memwatch.sh`). Before a new script loops over many episodes, check that its memory
   stays flat on a few episodes. One simulator process is about 1 GB; eight workers is the ceiling on
-  a 16 GB machine. `scripts/rl.sh` also keeps 4 GB free for the rest of the computer: it sizes
+  a 16 GB machine. `scripts/rl.sh` also keeps 2.5 GB free for the rest of the computer: it sizes
   evaluation worker pools to what is free, pauses a run when memory is critical and resumes it after
   (`sh scripts/guard/memcheck.sh` shows what is free now; details in SETUP.md).
 

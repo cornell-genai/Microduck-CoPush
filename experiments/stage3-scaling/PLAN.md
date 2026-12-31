@@ -111,7 +111,11 @@ size, not from a head start.
 ## 6. Rules for both tracks (fairness)
 
 - **Same tasks:** the same per-N sets, step limits, box sizes and success rule.
-- **Compare at equal training steps.** Report steps, not wall-clock time.
+- **Compare at equal training steps.** Report steps, not wall-clock time. There are two step counts and
+  every result reports both. A **simulator step** is one 0.2 s step of the whole team. A **duck step** is
+  one duck's action in one simulator step, so one simulator step is N duck steps. The per-duck policy
+  learns from duck steps (N per simulator step); the central controller gets one action per simulator
+  step. **For any comparison between per-duck and central, simulator steps are the common unit.**
 - **One machine type per experiment.** Run every comparison inside one experiment on the same machine
   type; results differ slightly across machines.
 - **3 seeds for headline points.** 1 seed is fine while exploring, labelled as preliminary.
