@@ -177,8 +177,9 @@ def test_a_job_that_really_allocates_memory_is_paused_and_resumed(tmp_path):
     if _other_copush_job_running():
         pytest.skip("a CoPush training or evaluation is running; the allocation test waits for it")
     avail = float(_sh("avail").stdout)
-    if avail < 5.0:
-        pytest.skip(f"only {avail} GB available; the allocation test needs about 5 GB free")
+    if avail < 6.5:                       # the pause comes at about half of what is free now, and macOS holds "available"
+        # near 2.6 GB by swapping (seen 2026-12-31: started at 5.0 GB, stayed at 2.6 while swap grew 5 GB, no pause)
+        pytest.skip(f"only {avail} GB available; the allocation test needs about 6.5 GB free")
     reserve = round(avail - 0.5, 2)       # the warning after a 0.5 GB drop; the pause once available is under half of this
     stop = tmp_path / "free-now"
     most = 100                            # at most 10 GB: macOS reclaims other apps' pages first, so "available" falls slowly
