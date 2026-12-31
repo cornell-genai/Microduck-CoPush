@@ -81,11 +81,14 @@ def log(msg: str) -> None:
 
 def set_cfg(key: str, config: str = CONFIG) -> dict:
     """The env config of a set: its own duck start noise, the stand-still action on, and the h3 box task (mass, step limit, reward
-    version, the overlap reward and success rule) copied in."""
+    version, the overlap reward and success rule) copied in, with the stage's `obs` block (history_steps; 1 before Stage 2)."""
     _, cfg_path = SETS[key]
     _, cfg = load_stage(cfg_path)
     cfg["env"]["stand_still"] = {**cfg["env"]["stand_still"], "enabled": True}
-    return copy_box_task(cfg, load_stage(config)[1])
+    src = load_stage(config)[1]
+    copy_box_task(cfg, src)
+    cfg["obs"] = dict(src.get("obs") or {"history_steps": 1})
+    return cfg
 
 
 # ── evaluation ───────────────────────────────────────────────────────────────
@@ -106,7 +109,7 @@ def _episode(job):
         _W["starts"][key], _W["seed0"][key] = doc["starts"], doc.get("episode_seed0", 10000)
     if policy not in _W["act"]:
         from test_set import make_act_factory
-        _W["act"][policy] = make_act_factory("p", {"path": policy, "decentral": {"include_partner": True}, "standstill": True})
+        _W["act"][policy] = make_act_factory("p", H.policy_spec(policy))          # tags: @own / @partner, @hist:N
     env, start = _W["env"][key], _W["starts"][key][k]
     seed = _W["seed0"][key] + start["id"]
     act = _W["act"][policy](env, seed)

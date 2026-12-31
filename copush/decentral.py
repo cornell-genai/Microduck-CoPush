@@ -62,14 +62,16 @@ def ducks_in(st: dict) -> tuple:
     return tuple(d for d in ALL_DUCKS if d in st)
 
 
-def local_obs(st: dict, duck: str, include_partner: bool) -> np.ndarray:
+def local_obs(st: dict, duck: str, include_partner: bool, history_n: Optional[int] = None) -> np.ndarray:
     """One duck's view of the state dict (CoPushEnv.state), in its own frame. With obs.history_steps > 1 the env
     puts the last steps' states in st["history"], and the views of the last N steps are stacked, newest first
-    (the oldest repeats at the start of an episode)."""
-    n = st.get("history_n", 1)
+    (the oldest repeats at the start of an episode). history_n overrides the env's N for this policy (at most the
+    env's; 1 = the current view only), so a policy trained without history (every Stage 1 policy) can act as the
+    teacher, or be evaluated, in an env that stacks views for a student."""
+    n = st.get("history_n", 1) if history_n is None else int(history_n)
     if n == 1:
         return _one_view(st, duck, include_partner)
-    past = st.get("history", [])
+    past = st.get("history", [])[: n - 1]
     states = [st] + past + [past[-1] if past else st] * (n - 1 - len(past))
     return np.concatenate([_one_view(s, duck, include_partner) for s in states])
 
@@ -109,15 +111,17 @@ def _one_view(st: dict, duck: str, include_partner: bool) -> np.ndarray:
     return np.asarray(o, dtype=np.float32)
 
 
-def pair_obs(st: dict, include_partner: bool) -> np.ndarray:
+def pair_obs(st: dict, include_partner: bool, history_n: Optional[int] = None) -> np.ndarray:
     """One row per duck of the state (two rows in the two-duck world)."""
-    return np.stack([local_obs(st, d, include_partner) for d in ducks_in(st)])
+    return np.stack([local_obs(st, d, include_partner, history_n) for d in ducks_in(st)])
 
 
-def decentral_action(model, st: dict, include_partner: bool, deterministic: bool = True) -> np.ndarray:
+def decentral_action(model, st: dict, include_partner: bool, deterministic: bool = True,
+                     history_n: Optional[int] = None) -> np.ndarray:
     """The central action [A vx, A vyaw, B vx, B vyaw, ...] (2 numbers per duck): the shared policy run once per duck
-    on that duck's own observation (deterministic by default; deterministic=False samples from the policy's Gaussian)."""
-    a, _ = model.predict(pair_obs(st, include_partner), deterministic=deterministic)
+    on that duck's own observation (deterministic by default; deterministic=False samples from the policy's Gaussian;
+    history_n: how many stacked views this policy takes, default the env's obs.history_steps)."""
+    a, _ = model.predict(pair_obs(st, include_partner, history_n), deterministic=deterministic)
     return np.clip(np.asarray(a, dtype=np.float32), -1.0, 1.0).reshape(-1)
 
 

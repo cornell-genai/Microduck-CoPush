@@ -32,6 +32,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -102,13 +103,31 @@ def sha256(path: str) -> str:
 
 def set_cfg(key: str, config: str = CONFIG) -> dict:
     """The env config a set is evaluated with: the set's own config (its duck start noise) with the stand-still action
-    on, and for the heavy sets the h1 box task (mass, step limit, reward version) copied in."""
+    on, and for the heavy sets the h1 box task (mass, step limit, reward version) copied in, with the stage's `obs`
+    block (history_steps; 1 in every config before Stage 2, so nothing changes for them)."""
     _, cfg_path, heavy = SETS[key]
     _, cfg = load_stage(cfg_path)
     cfg["env"]["stand_still"] = {**cfg["env"]["stand_still"], "enabled": True}
     if heavy:
-        copy_box_task(cfg, load_stage(config)[1])
+        src = load_stage(config)[1]
+        copy_box_task(cfg, src)
+        cfg["obs"] = dict(src.get("obs") or {"history_steps": 1})
     return cfg
+
+
+def policy_spec(policy: str) -> dict:
+    """The make_act_factory spec of a policy path with optional tags at the end, in this order: `@own` or `@partner`
+    (each duck sees only itself, the box and the target, or also its partner; the default is `@partner`, which every
+    h1, h2 and h3 policy is) and then `@hist:N` (the policy takes N stacked views; without it, the env's obs.history_steps).
+    The stand-still action is always on, as in every heavy-box evaluation. The untagged path is the model file."""
+    path, ip, hist = policy, True, None
+    m = re.search(r"@hist:(\d+)$", path)
+    if m:
+        path, hist = path[: m.start()], int(m[1])
+    for tag in ("@own", "@partner"):
+        if path.endswith(tag):
+            path, ip = path[: -len(tag)], tag == "@partner"
+    return {"path": path, "decentral": {"include_partner": ip, **({"history_steps": hist} if hist else {})}, "standstill": True}
 
 
 # ── heavy-box sets ───────────────────────────────────────────────────────────
@@ -232,7 +251,7 @@ def _episode(job):
         _W["starts"][key], _W["seed0"][key] = doc["starts"], doc.get("episode_seed0", 10000)
     if policy not in _W["act"]:
         from test_set import make_act_factory
-        _W["act"][policy] = make_act_factory("p", {"path": policy, "decentral": {"include_partner": True}, "standstill": True})
+        _W["act"][policy] = make_act_factory("p", policy_spec(policy))
     env, start = _W["env"][key], _W["starts"][key][k]
     seed = _W["seed0"][key] + start["id"]
     act = _W["act"][policy](env, seed)

@@ -1,0 +1,106 @@
+{
+ "teacher": "runs/d2-heavybox-h3/s1/best.zip",
+ "teacher_sha256": "2027c2ee4ee72dc845bbba4926e32415fdf08762f065494422be71ef006c7929",
+ "teacher_controller": {
+  "mode": "decentral",
+  "include_partner": true,
+  "history_steps": 1
+ },
+ "env_config": "experiments/stage2-nopartner/n1-distill/config.yaml",
+ "history_steps": 4,
+ "n_train_steps": 53671,
+ "n_val_steps": 9440,
+ "variants": {
+  "n1": {
+   "include_partner": false,
+   "obs_names": [
+    "box_dx",
+    "box_dy",
+    "box_sin2",
+    "box_cos2",
+    "tgt_dx",
+    "tgt_dy",
+    "err_sin2",
+    "err_cos2",
+    "box_vx",
+    "box_vy",
+    "box_yaw_rate",
+    "own_vx",
+    "own_vy",
+    "contact",
+    "shoepush"
+   ],
+   "obs_size": 60,
+   "rounds": [
+    {
+     "round": 0,
+     "samples": 107342,
+     "val": {
+      "vx": {
+       "r2": 0.9581786394119263,
+       "mae": 0.0038998262025415897,
+       "unit": "m/s"
+      },
+      "vyaw": {
+       "r2": 0.8486123085021973,
+       "mae": 0.30243954062461853,
+       "unit": "rad/s"
+      }
+     }
+    },
+    {
+     "round": 1,
+     "samples": 145274,
+     "val": {
+      "vx": {
+       "r2": 0.966012716293335,
+       "mae": 0.004016449674963951,
+       "unit": "m/s"
+      },
+      "vyaw": {
+       "r2": 0.8679736852645874,
+       "mae": 0.2712115943431854,
+       "unit": "rad/s"
+      }
+     }
+    },
+    {
+     "round": 2,
+     "samples": 182826,
+     "val": {
+      "vx": {
+       "r2": 0.966049075126648,
+       "mae": 0.0038108956068754196,
+       "unit": "m/s"
+      },
+      "vyaw": {
+       "r2": 0.874576985836029,
+       "mae": 0.2533597946166992,
+       "unit": "rad/s"
+      }
+     }
+    },
+    {
+     "round": 3,
+     "samples": 218504,
+     "val": {
+      "vx": {
+       "r2": 0.9659922122955322,
+       "mae": 0.0031444064807146788,
+       "unit": "m/s"
+      },
+      "vyaw": {
+       "r2": 0.8710200190544128,
+       "mae": 0.2637559771537781,
+       "unit": "rad/s"
+      }
+     }
+    }
+   ],
+   "path": "runs/stage2-nopartner-n1/distill/n1.zip",
+   "sha256": "8d4be79d96d5dfe1ae1618e2dfcc3e8b8eee0696768030ecdf8f463833595fdb"
+  }
+ },
+ "test": {},
+ "wall_s": 509.9584689170006
+}

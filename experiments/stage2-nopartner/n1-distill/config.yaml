@@ -1,0 +1,66 @@
+# Stage 2, n1: a per-duck push policy that does NOT see its partner, on the heavy box (experiments/stage2-nopartner/n1-distill/PLAN.md).
+#
+# The same task and reward as h3 (experiments/d2-heavybox/h3-overlap.yaml: 0.60 kg box, 130-step limit, reward v1.1-t130 + 8 x the
+# change in overlap, success = 80% of the box inside, L2 duck start noise, stage 1 box range, stand-still action) with ONE change,
+# which is a pair of settings that belong together:
+#   controller.include_partner false   each duck's view has no partner entries: itself, the box and the target only (D1's 15 numbers)
+#   obs.history_steps 4                 the last 4 views stacked, newest first (0.8 s), so a duck can feel its partner through the box
+# The warm start is the student distilled from h3 seed 1 (the official push policy) by scripts/rl/distill.py with distill.yaml.
+#
+#   caffeinate -is scripts/rl.sh scripts/rl/run_n1_nopartner.py > runs/n1.log 2>&1       # the whole run
+#   scripts/rl.sh scripts/rl/run_n1_nopartner.py --dry-run                              # tiny end-to-end test (runs/stage2-nopartner-n1-dry/)
+name: stage2-nopartner-n1
+change: "each duck sees only itself, the box and the target (no partner entries), with its last 4 views stacked; distilled from h3 seed 1, then PPO as h3"
+base: configs/copush.yaml
+reference: configs/overnight.yaml
+warm_start: runs/stage2-nopartner-n1/distill/n1.zip        # written by distill.py (distill.yaml); the run script checks it exists
+out: runs/stage2-nopartner-n1/s1                            # the run script passes --out per seed
+results: experiments/stage2-nopartner/n1-distill/results
+test_set: experiments/test_sets/stage1_heavy_L2_200.json
+check_set: experiments/test_sets/stage1_heavy_checks.json   # the run script evaluates on it (not stage.py)
+
+overrides:
+  box: {mass: 0.60}                                                # as h3
+  reward:
+    version: v1.1-t130                                             # as h3: v1.1 terms, time penalty 3 / 130
+    w_overlap: 8.0                                                 # as h3
+    success_rule: overlap                                          # as h3 (and the default since 2026-12-08)
+    success_overlap: 0.80
+  controller: {mode: decentral, include_partner: false}            # THE change, part 1: no partner entries in a duck's view
+  obs: {history_steps: 4}                                          # THE change, part 2: the last 4 views (0.8 s), newest first
+  rl: {eval_every: 20000}
+  env:
+    max_steps: 130                                                 # as h3
+    random: {box_mass: [0.40, 1.00]}                               # inactive (env.randomize is off), as h3
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, as h3
+    stand_still: {enabled: true, vx_threshold: 0.02}               # as h3
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as h3
+
+steps: 2000000                            # duck entries = 1M simulator steps, as h3
+checkpoint_every: 200000
+keep_checkpoints: true                    # every checkpoint is kept and evaluated on the check set by the run script
+max_videos: 12
+
+widen:                                    # no widening and no in-training check evals (the run script does them)
+  levels: [1.0]
+  threshold: 0.70
+  eval_every: 1000000000
+  episodes: 50
+  seed0: 10050
+
+early_stop: {success: 0.80, evals: 0}     # stage.py never stops early; the run script stops a seed with 0 task successes at 400k
+
+# What the run script (scripts/rl/run_n1_nopartner.py) reads:
+n1:
+  teacher: runs/d2-heavybox-h3/s1/best.zip                                       # h3 seed 1, the official push policy (release d2-push-heavy-h3-s1)
+  teacher_sha256: 2027c2ee4ee72dc845bbba4926e32415fdf08762f065494422be71ef006c7929
+  distill: experiments/stage2-nopartner/n1-distill/distill.yaml
+  seeds: [1, 2, 3]
+  early_stop_at: 400000                   # 0 task successes (80% rule) on the check set here -> the seed stops
+  dedup_steps: 3000                       # checkpoints closer than this count once (the later one)
+  pass_within_points: 5                   # decision rule: student minus teacher, cooperative success, interval's lower end above -5 points
+  solo_under: 0.10                        # ... and each solo test (one duck idle) under 10% task success
+  dry_run: {n_envs: 1, steps: 8192, checkpoint_every: 4096, early_stop_at: 4096, starts: 6, seeds: [1, 2],
+            distill: {train_episodes: 6, val_episodes: 4, dagger_rounds: 1, dagger_episodes: 4, epochs: 2, workers: 2}}
