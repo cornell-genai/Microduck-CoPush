@@ -34,6 +34,8 @@ from __future__ import annotations
 import math
 from typing import Optional
 
+from copush.angles import turn_needed_deg
+
 TURN_MIN_DPS = 10.0            # a step counts as turning when the box rotates at least this fast (degrees per second)
 
 
@@ -58,7 +60,7 @@ def start_turn_deg(start: dict, target: dict) -> float:
     """The turn angle of a test-set start ({"x", "y", "yaw" in degrees}): the rotation that points the pushing face at the
     target centre, in degrees, POSITIVE = CLOCKWISE (the long side on the heavy sets, whose target is ahead and to the
     right)."""
-    return -math.degrees(aim_rad((start["x"], start["y"]), math.radians(start["yaw"]), (target["x"], target["y"])))
+    return turn_needed_deg(start, target)          # "turn needed": the one shared definition, copush/angles.py
 
 
 def push_frame(box_xy, box_yaw: float, duck_xys) -> tuple:

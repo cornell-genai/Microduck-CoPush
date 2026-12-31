@@ -25,6 +25,8 @@ import sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, ROOT)
+from copush.angles import turn_needed_deg     # noqa: E402
 EVALS = os.path.join(ROOT, "runs", "stage2-nopartner-n1", "evals")
 OUT = os.path.join(ROOT, "experiments", "stage2-nopartner", "n2-turning", "diagnosis")
 SETS = {"check": "stage1_heavy_checks", "heavy_clean": "stage1_heavy_clean_200", "heavy_L2": "stage1_heavy_L2_200",
@@ -48,9 +50,7 @@ def wilson(k, n):
 
 def turn_deg(x, y, yaw, tg) -> float:
     """Clockwise rotation (deg) that points the pushing face (the long-face normal nearest the bearing) at the target."""
-    err = math.atan2(tg["y"] - y, tg["x"] - x) - math.radians(yaw - 90.0)
-    err = (err + math.pi) % (2 * math.pi) - math.pi
-    return -math.degrees((err + math.pi / 2) % math.pi - math.pi / 2)
+    return turn_needed_deg({"x": x, "y": y, "yaw": yaw}, tg)       # the one shared definition, copush/angles.py
 
 
 def bin_of(t) -> str:
