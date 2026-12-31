@@ -81,6 +81,7 @@ from copush import cooperation
 from copush.chirp import ChirpSensor
 from copush.config import effective_reward, load_config
 from copush.massrange import check_points, limit_for_mass
+from copush.pushlog import step_record
 from copush.rewards import TERMS, RewardMonitor, StepSummary, TaskReward, balance
 from copush.sim import ALL_DUCKS, BOX_HALF, CONTROL_DT, DUCKS, LETTER, CoPushSim
 from copush.state import wrap_angle
@@ -254,6 +255,8 @@ class CoPushEnv(gym.Env):
         self.state = None
         self.frame_hook = None          # callable(state, return_so_far) after every control step (videos)
         self.hold = {d: False for d in self.ducks}
+        self.push_log_on = bool(self.ecfg.get("push_log", False))    # copush.pushlog: one record per env step in self.push_log
+        self.push_log = []
         self.stand_still = self.ecfg["stand_still"]
         self.switch_log = []            # one dict per policy switch, across episodes
         self._open_switches = []
@@ -412,6 +415,7 @@ class CoPushEnv(gym.Env):
         self._last_pol = {d: self.sim.pol[d].policy for d in self.ducks}
         self.episode += 1
         self.steps, self.ret = 0, 0.0
+        self.push_log = []
         self.no_contact = {d: 0.0 for d in self.ducks}
         self.success_held = 0.0                           # the held time of the rule that ends the episode
         self.held_c = self.held_o = 0.0                   # held times of the centre rule and of the overlap rule
@@ -498,6 +502,7 @@ class CoPushEnv(gym.Env):
         push = {d: 0.0 for d in D}
         force = {d: 0.0 for d in D}
         ctime = {d: 0.0 for d in D}
+        signed = {d: [0.0, 0.0, 0.0] for d in D} if self.push_log_on else None    # push log: along, across, torque
         down_s, flags = 0.0, []
         rc = self.rcfg
         newly_fell = False
@@ -516,6 +521,9 @@ class CoPushEnv(gym.Env):
                 push[d] += c["push_force"] / self.n_ctrl
                 force[d] += c["force"] / self.n_ctrl
                 ctime[d] += CONTROL_DT if c["in_contact"] else 0.0
+                if signed is not None:
+                    for i_, k_ in enumerate(("force_along", "force_across", "torque")):
+                        signed[d][i_] += c[k_] / self.n_ctrl
                 down = st[d]["down"]
                 self.down_run[d] = self.down_run[d] + CONTROL_DT if down else 0.0
                 if not self.fell[d] and down and self.down_run[d] >= rc["fall_min_down_s"] - 1e-9:
@@ -551,6 +559,10 @@ class CoPushEnv(gym.Env):
         flags += self.monitor.update(st, reward=reward)[1]
         self.steps += 1
         self.ret += reward
+        if signed is not None:
+            self.push_log.append(step_record(st0, st, D, self.steps, self.dt, {
+                d: {"force": force[d], "push": push[d], "along": signed[d][0], "across": signed[d][1], "torque": signed[d][2],
+                    "contact_s": ctime[d]} for d in D}, {d: cmds[L] for d, L in zip(D, LS)}))
         truncated = not terminated and self.steps >= self.max_steps
         if truncated:
             reason = "timeout"

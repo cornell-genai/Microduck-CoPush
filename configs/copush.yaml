@@ -59,6 +59,9 @@ env:                        # RL environment (copush/env.py)
   step_s: 0.2               # one env step = 10 control steps
   max_steps: 130            # 26 s episodes (heavy box). Light box: 100 (20 s). The rendezvous phase has its own, separate limit
   lose_contact_s: 0.5       # Shoe Push -> velstand after this long without box contact
+  push_log: false           # true: one record per env step in env.push_log (copush.pushlog): each duck's contact force along and
+                            #   across the box-to-target direction, its turning moment, and where it stands along the box (outer or
+                            #   inner end of the turn). Logging only: the episode is the same with it on
   stand_still:              # OFF: lets the learner stand a duck still (the scripts use set_hold)
     enabled: false          # true: commanded vx < vx_threshold -> that duck on velstand at zero speed
     vx_threshold: 0.02      # m/s; action vx < -0.87 (vx = 0.15 (a + 1))
