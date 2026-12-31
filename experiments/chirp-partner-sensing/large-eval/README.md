@@ -9,7 +9,7 @@ mostly noise.
 
 `experiments/test_sets/stage1_large.json`: 200 starts over stage 1's full box range, made once with its own seed
 (20261115) by the same sampler as the 50-start sets (a Latin hypercube per axis: one start in each of 200 equal slices of
-the +-45 degree box angle, and the same for the offsets, so the angle is spread evenly: 67 / 67 / 66 starts on the three
+the +-45 degree box start angle, and the same for the offsets, so the angle is spread evenly: 67 / 67 / 66 starts on the three
 sides). It shares no start with the test set or the check set, and was never trained on or used for early stopping.
 Config: [config.yaml](config.yaml); evaluation: [run.sh](run.sh); results: [results/comparison.md](results/comparison.md),
 [results/ci_report.md](results/ci_report.md), per-episode data in [results/comparison.json](results/comparison.json).

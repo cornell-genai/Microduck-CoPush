@@ -1,14 +1,22 @@
 # Experiments
 
-One folder per stage, each changing ONE thing from the stage before. Every stage is tested on a fixed
-set of 50 starts the policy never trained on ([test_sets/](test_sets/)), so any policy can be scored on
-any earlier stage's test.
+One folder per experiment, each changing ONE thing from the run before. Every run is tested on fixed
+sets of starts the policy never trained on ([test_sets/](test_sets/); 200 starts for any reported
+number), so any policy can be scored on any earlier test.
 
-The project overview is the [main README](../README.md). The order of work for the decentralized ducks:
-[the ladder](../docs/DIAGRAMS.md#3-the-ladder-for-the-decentralized-ducks-from-exact-partner-info-to-realistic-sensing).
-What the score means: the [reward function table](../README.md#the-reward-function).
+**Start here:** [STAGE1_SUMMARY.md](STAGE1_SUMMARY.md) has Stage 1 (the two-duck cooperative push on the
+heavy box) in one place, with links to every run's SUMMARY.md. [HISTORY.md](HISTORY.md) keeps the older
+result tables from the README, unchanged, with the box and metric each one used. The plan by stage is
+[ROADMAP.md](../ROADMAP.md); the project overview is the [main README](../README.md); the reward values
+are in [configs/copush.yaml](../configs/copush.yaml) and [docs/REWARD_LOG.md](../docs/REWARD_LOG.md).
 
-## Finished stages
+Stage 1 folders: [d2-steering/](d2-steering/README.md) (stand-still action, start noise, docking sweep),
+[d2-rendezvous/](d2-rendezvous/r6-dock-payout/SUMMARY.md) (walk to the box; the cooperative metric),
+[d2-heavybox/](d2-heavybox/h1-heavy-finetune/SUMMARY.md) (the heavy box), [steering/](steering/README.md)
+(Anmol's central controller), [d1-revisited/](d1-revisited/NOTES.md) (the "own view only" duck, re-scored
+for Stage 2). The light-box stages below came first.
+
+## Finished light-box stages (November 2026; task success, the old metric)
 
 Click a clip to open the stage's folder. In each clip, the label under a panel says which controller it shows.
 

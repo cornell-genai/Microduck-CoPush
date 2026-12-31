@@ -1,0 +1,305 @@
+{
+ "limit_table": [
+  [
+   0.5,
+   101
+  ],
+  [
+   0.55,
+   109
+  ],
+  [
+   0.6,
+   126
+  ],
+  [
+   0.65,
+   156
+  ],
+  [
+   0.7,
+   173
+  ]
+ ],
+ "mass_range": [
+  0.5,
+  0.7
+ ],
+ "one_duck_reach_at_lightest_m": 0.4322616200370117,
+ "speeds": "experiments/d2-heavybox/h2-mass-range/results/speeds_perturbed.json",
+ "sets": {
+  "experiments/test_sets/stage1_massrange_checks.json": {
+   "n": 200,
+   "centre_m": {
+    "min": 0.6143010336960211,
+    "p10": 0.6441429928767484,
+    "p50": 0.7187745562017314,
+    "p90": 0.7940821431396732,
+    "max": 0.8684958844462074
+   },
+   "entry_m": {
+    "min": 0.508347209315964,
+    "p10": 0.5289908033903836,
+    "p50": 0.6054936710399812,
+    "p90": 0.6805477453953145,
+    "max": 0.7522360442194149
+   },
+   "mass_third_counts": {
+    "light": 67,
+    "middle": 67,
+    "heavy": 66
+   },
+   "masses": {
+    "min": 0.501,
+    "p10": 0.5199,
+    "p50": 0.5994999999999999,
+    "p90": 0.68,
+    "max": 0.699
+   },
+   "per_mass": {
+    "0.50": {
+     "limit_steps": 101,
+     "two_duck_mean_speed_130_m_per_step": 0.010315688353958078,
+     "two_duck_reach_m": 1.0418845237497658,
+     "two_duck_margin_over_p90_centre": 0.3120613940899386,
+     "two_duck_margin_over_p90_entry": 0.53094993084513,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.004279818020168432,
+     "one_duck_reach_m": 0.4322616200370117,
+     "one_duck_reach_over_p10_centre": 0.6710646934254884,
+     "one_duck_reach_over_min_entry": 0.850327516538679
+    },
+    "0.55": {
+     "limit_steps": 109,
+     "two_duck_mean_speed_130_m_per_step": 0.00965007326543108,
+     "two_duck_reach_m": 1.0518579859319876,
+     "two_duck_margin_over_p90_centre": 0.32462113021848116,
+     "two_duck_margin_over_p90_entry": 0.545604982235284,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.0038617634490070857,
+     "one_duck_reach_m": 0.4209322159417723,
+     "one_duck_reach_over_p10_centre": 0.653476356331822,
+     "one_duck_reach_over_min_entry": 0.8280407725817597
+    },
+    "0.60": {
+     "limit_steps": 126,
+     "two_duck_mean_speed_130_m_per_step": 0.008313368097086684,
+     "two_duck_reach_m": 1.0474843802329221,
+     "two_duck_margin_over_p90_centre": 0.31911338050159044,
+     "two_duck_margin_over_p90_entry": 0.5391783858228236,
+     "one_duck_faster": "B",
+     "one_duck_mean_speed_50_m_per_step": 0.00306877955590095,
+     "one_duck_reach_m": 0.3866662240435197,
+     "one_duck_reach_over_p10_centre": 0.6002801060004781,
+     "one_duck_reach_over_min_entry": 0.7606341039303054
+    },
+    "0.65": {
+     "limit_steps": 156,
+     "two_duck_mean_speed_130_m_per_step": 0.006844190410190856,
+     "two_duck_reach_m": 1.0676937039897736,
+     "two_duck_margin_over_p90_centre": 0.34456329639687433,
+     "two_duck_margin_over_p90_entry": 0.5688740594821529,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.002675332805260981,
+     "one_duck_reach_m": 0.41735191762071305,
+     "one_duck_reach_over_p10_centre": 0.6479181210321262,
+     "one_duck_reach_over_min_entry": 0.8209977550231958
+    },
+    "0.70": {
+     "limit_steps": 173,
+     "two_duck_mean_speed_130_m_per_step": 0.0060215427106303145,
+     "two_duck_reach_m": 1.0417268889390443,
+     "two_duck_margin_over_p90_centre": 0.311862882119756,
+     "two_duck_margin_over_p90_entry": 0.5307183015262642,
+     "one_duck_faster": "B",
+     "one_duck_mean_speed_50_m_per_step": 0.002240339451650281,
+     "one_duck_reach_m": 0.3875787251354986,
+     "one_duck_reach_over_p10_centre": 0.601696718619213,
+     "one_duck_reach_over_min_entry": 0.7624291390465733
+    }
+   }
+  },
+  "experiments/test_sets/stage1_massrange_clean_200.json": {
+   "n": 200,
+   "centre_m": {
+    "min": 0.6129564801027884,
+    "p10": 0.6425105296943452,
+    "p50": 0.7150681758040877,
+    "p90": 0.7967839396316769,
+    "max": 0.8695865680310384
+   },
+   "entry_m": {
+    "min": 0.5082817920357403,
+    "p10": 0.5263128495504735,
+    "p50": 0.603421046653422,
+    "p90": 0.6851490241389849,
+    "max": 0.7530871550879575
+   },
+   "mass_third_counts": {
+    "light": 67,
+    "middle": 66,
+    "heavy": 67
+   },
+   "masses": {
+    "min": 0.501,
+    "p10": 0.52,
+    "p50": 0.6005,
+    "p90": 0.6791,
+    "max": 0.7
+   },
+   "per_mass": {
+    "0.50": {
+     "limit_steps": 101,
+     "two_duck_mean_speed_130_m_per_step": 0.010315688353958078,
+     "two_duck_reach_m": 1.0418845237497658,
+     "two_duck_margin_over_p90_centre": 0.3076123550273737,
+     "two_duck_margin_over_p90_entry": 0.5206684780133553,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.004279818020168432,
+     "one_duck_reach_m": 0.4322616200370117,
+     "one_duck_reach_over_p10_centre": 0.672769705801782,
+     "one_duck_reach_over_min_entry": 0.8504369560549138
+    },
+    "0.55": {
+     "limit_steps": 109,
+     "two_duck_mean_speed_130_m_per_step": 0.00965007326543108,
+     "two_duck_reach_m": 1.0518579859319876,
+     "two_duck_margin_over_p90_centre": 0.3201295026330748,
+     "two_duck_margin_over_p90_entry": 0.5352251099734684,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.0038617634490070857,
+     "one_duck_reach_m": 0.4209322159417723,
+     "one_duck_reach_over_p10_centre": 0.6551366810159797,
+     "one_duck_reach_over_min_entry": 0.8281473437320652
+    },
+    "0.60": {
+     "limit_steps": 126,
+     "two_duck_mean_speed_130_m_per_step": 0.008313368097086684,
+     "two_duck_reach_m": 1.0474843802329221,
+     "two_duck_margin_over_p90_centre": 0.31464042901910716,
+     "two_duck_margin_over_p90_entry": 0.5288416728744201,
+     "one_duck_faster": "B",
+     "one_duck_mean_speed_50_m_per_step": 0.00306877955590095,
+     "one_duck_reach_m": 0.3866662240435197,
+     "one_duck_reach_over_p10_centre": 0.6018052719345539,
+     "one_duck_reach_over_min_entry": 0.76073199965489
+    },
+    "0.65": {
+     "limit_steps": 156,
+     "two_duck_mean_speed_130_m_per_step": 0.006844190410190856,
+     "two_duck_reach_m": 1.0676937039897736,
+     "two_duck_margin_over_p90_centre": 0.34000404737491063,
+     "two_duck_margin_over_p90_entry": 0.5583379182821226,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.002675332805260981,
+     "one_duck_reach_m": 0.41735191762071305,
+     "one_duck_reach_over_p10_centre": 0.6495643235905496,
+     "one_duck_reach_over_min_entry": 0.8211034197175542
+    },
+    "0.70": {
+     "limit_steps": 173,
+     "two_duck_mean_speed_130_m_per_step": 0.0060215427106303145,
+     "two_duck_reach_m": 1.0417268889390443,
+     "two_duck_margin_over_p90_centre": 0.3074145161869042,
+     "two_duck_margin_over_p90_entry": 0.5204384042554313,
+     "one_duck_faster": "B",
+     "one_duck_mean_speed_50_m_per_step": 0.002240339451650281,
+     "one_duck_reach_m": 0.3875787251354986,
+     "one_duck_reach_over_p10_centre": 0.6032254838218408,
+     "one_duck_reach_over_min_entry": 0.7625272657971696
+    }
+   }
+  },
+  "experiments/test_sets/stage1_massrange_L2_200.json": {
+   "n": 200,
+   "centre_m": {
+    "min": 0.6129564801027884,
+    "p10": 0.6425105296943452,
+    "p50": 0.7150681758040877,
+    "p90": 0.7967839396316769,
+    "max": 0.8695865680310384
+   },
+   "entry_m": {
+    "min": 0.5082817920357403,
+    "p10": 0.5263128495504735,
+    "p50": 0.603421046653422,
+    "p90": 0.6851490241389849,
+    "max": 0.7530871550879575
+   },
+   "mass_third_counts": {
+    "light": 67,
+    "middle": 66,
+    "heavy": 67
+   },
+   "masses": {
+    "min": 0.501,
+    "p10": 0.52,
+    "p50": 0.6005,
+    "p90": 0.6791,
+    "max": 0.7
+   },
+   "per_mass": {
+    "0.50": {
+     "limit_steps": 101,
+     "two_duck_mean_speed_130_m_per_step": 0.010315688353958078,
+     "two_duck_reach_m": 1.0418845237497658,
+     "two_duck_margin_over_p90_centre": 0.3076123550273737,
+     "two_duck_margin_over_p90_entry": 0.5206684780133553,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.004279818020168432,
+     "one_duck_reach_m": 0.4322616200370117,
+     "one_duck_reach_over_p10_centre": 0.672769705801782,
+     "one_duck_reach_over_min_entry": 0.8504369560549138
+    },
+    "0.55": {
+     "limit_steps": 109,
+     "two_duck_mean_speed_130_m_per_step": 0.00965007326543108,
+     "two_duck_reach_m": 1.0518579859319876,
+     "two_duck_margin_over_p90_centre": 0.3201295026330748,
+     "two_duck_margin_over_p90_entry": 0.5352251099734684,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.0038617634490070857,
+     "one_duck_reach_m": 0.4209322159417723,
+     "one_duck_reach_over_p10_centre": 0.6551366810159797,
+     "one_duck_reach_over_min_entry": 0.8281473437320652
+    },
+    "0.60": {
+     "limit_steps": 126,
+     "two_duck_mean_speed_130_m_per_step": 0.008313368097086684,
+     "two_duck_reach_m": 1.0474843802329221,
+     "two_duck_margin_over_p90_centre": 0.31464042901910716,
+     "two_duck_margin_over_p90_entry": 0.5288416728744201,
+     "one_duck_faster": "B",
+     "one_duck_mean_speed_50_m_per_step": 0.00306877955590095,
+     "one_duck_reach_m": 0.3866662240435197,
+     "one_duck_reach_over_p10_centre": 0.6018052719345539,
+     "one_duck_reach_over_min_entry": 0.76073199965489
+    },
+    "0.65": {
+     "limit_steps": 156,
+     "two_duck_mean_speed_130_m_per_step": 0.006844190410190856,
+     "two_duck_reach_m": 1.0676937039897736,
+     "two_duck_margin_over_p90_centre": 0.34000404737491063,
+     "two_duck_margin_over_p90_entry": 0.5583379182821226,
+     "one_duck_faster": "A",
+     "one_duck_mean_speed_50_m_per_step": 0.002675332805260981,
+     "one_duck_reach_m": 0.41735191762071305,
+     "one_duck_reach_over_p10_centre": 0.6495643235905496,
+     "one_duck_reach_over_min_entry": 0.8211034197175542
+    },
+    "0.70": {
+     "limit_steps": 173,
+     "two_duck_mean_speed_130_m_per_step": 0.0060215427106303145,
+     "two_duck_reach_m": 1.0417268889390443,
+     "two_duck_margin_over_p90_centre": 0.3074145161869042,
+     "two_duck_margin_over_p90_entry": 0.5204384042554313,
+     "one_duck_faster": "B",
+     "one_duck_mean_speed_50_m_per_step": 0.002240339451650281,
+     "one_duck_reach_m": 0.3875787251354986,
+     "one_duck_reach_over_p10_centre": 0.6032254838218408,
+     "one_duck_reach_over_min_entry": 0.7625272657971696
+    }
+   }
+  }
+ }
+}

@@ -104,7 +104,8 @@ def collect(a) -> int:
     seeds = bc["seed"] * 100000 + np.arange(n)
     chunks = [(dcfg, list(c), gamma, max_start_dist) for c in np.array_split(seeds, max(1, workers * 4)) if len(c)]
     t0 = time.perf_counter()
-    with mp.get_context("spawn").Pool(workers) as pool:
+    from copush.memguard import cap_workers
+    with mp.get_context("spawn").Pool(cap_workers(workers)) as pool:
         parts = pool.map(_collect_chunk, chunks)
     obs = np.concatenate([x for p in parts for x in p[0]])
     act = np.concatenate([x for p in parts for x in p[1]])

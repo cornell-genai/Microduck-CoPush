@@ -55,6 +55,7 @@ def summary(cfg: dict) -> dict:
     return {"box.mass": cfg["box"]["mass"], "env.max_steps": cfg["env"]["max_steps"],
             "reward": effective_reward(cfg), "env.random.box_mass": cfg["env"]["random"]["box_mass"],
             "env.randomize": cfg["env"]["randomize"],
+            "reward.success_rule": effective_reward(cfg)["success_rule"], "reward.w_overlap": effective_reward(cfg)["w_overlap"],
             "rest_sha": hashlib.sha256(json.dumps(rest, sort_keys=True, default=str).encode()).hexdigest()[:12]}
 
 
@@ -99,7 +100,7 @@ def main() -> int:
         s = r.get("summary")
         if s:
             print(f"{r['kind']:9s} mass={s['box.mass']:<5} steps={s['env.max_steps']:<4} tp={s['reward']['time_penalty']:<8} "
-                  f"v={s['reward']['version']:<9} mass_rng={s['env.random.box_mass']} rand={s['env.randomize']}  {label}")
+                  f"v={s['reward']['version']:<9} rule={s['reward.success_rule']:<7} w_ov={s['reward.w_overlap']:<4} mass_rng={s['env.random.box_mass']} rand={s['env.randomize']}  {label}")
         else:
             print(f"{'other':9s} (no box task of its own)  {label}")
     return 0

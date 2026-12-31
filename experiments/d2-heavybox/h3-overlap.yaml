@@ -1,0 +1,72 @@
+# D2 heavy box, h3 (overlap): fine-tune h1's best push policy so the box ends up INSIDE the target, not just centred on it.
+#
+# Same task as h1 (experiments/d2-heavybox/h1-heavy-finetune.yaml: 0.60 kg box, L2 duck start noise, 130-step limit, reward
+# v1.1-t130 terms, stage 1 box range, stand-still action) with the ONE change, which is a pair of settings that belong together:
+#   reward.w_overlap 8.0        + 8 x (overlap this step - overlap last step), overlap = the share of the box footprint inside the
+#                                 target (copush.overlap). Pushing the box from outside to fully inside is worth 8, a little under
+#                                 the +10 success bonus. Only the CHANGE is paid: a box that sits half in earns nothing, and one
+#                                 pushed back out costs what pushing it in paid.
+#   reward.success_rule overlap success needs at least success_overlap (0.80) of the box inside the target (plus yaw within 15 deg,
+#                                 both ducks standing, held 1 s), instead of the box CENTRE inside. The episode ends on that, so
+#                                 the ducks have to push the box in, not just to the edge.
+# The centre rule is still measured in every episode (episode stats success_centre), so "old rule" success can be reported.
+# The warm start is h1's best policy (seed 2), which solved the centre-in task.
+#
+# The step limit is a config value (env.max_steps). To try another one, run
+#   scripts/rl.sh scripts/rl/run_h3_overlap.py --max-steps N
+# which writes a copy of this config with env.max_steps N and the time penalty 3 / N (so a full episode still costs -3).
+#
+#   caffeinate -is scripts/rl.sh scripts/rl/run_h3_overlap.py > runs/h3.log 2>&1       # the whole run
+#   scripts/rl.sh scripts/rl/run_h3_overlap.py --dry-run                              # tiny end-to-end test (runs/d2-heavybox-h3-dry/)
+name: d2-heavybox-h3-overlap
+change: "reward for the box moving into the target (8 x change in overlap) and success needs 80% of the box inside; warm start from h1 best (s2)"
+base: configs/copush.yaml
+reference: configs/overnight.yaml
+warm_start: runs/d2-heavybox-h1/s2/best.zip               # sha256 73ab610c6ecefa9eccf72c05a9485cfac3d302c9eddf67d8030745e872ceb39c
+out: runs/d2-heavybox-h3/s1                               # the run script passes --out per seed
+results: experiments/d2-heavybox/h3-overlap/results
+test_set: experiments/test_sets/stage1_heavy_L2_200.json
+check_set: experiments/test_sets/stage1_heavy_checks.json    # the run script evaluates on it (not stage.py)
+
+overrides:
+  box: {mass: 0.60}                                                # as h1
+  reward:
+    version: v1.1-t130                                             # v1.1 terms, time penalty 3 / 130
+    w_overlap: 8.0                                                 # THE change, part 1: pay for the box moving into the target
+    success_rule: overlap                                          # THE change, part 2: success = overlap >= success_overlap
+    success_overlap: 0.80
+  controller: {mode: decentral, include_partner: true}
+  rl: {eval_every: 20000}
+  env:
+    max_steps: 130                                                 # as h1; configurable (see above)
+    random: {box_mass: [0.40, 1.00]}                               # inactive (env.randomize is off), as h1
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, as h1
+    stand_still: {enabled: true, vx_threshold: 0.02}               # as h1
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as h1
+
+steps: 2000000                            # duck entries = 1M simulator steps, as h1
+checkpoint_every: 200000
+keep_checkpoints: true                    # every checkpoint is kept and evaluated on the check set by the run script
+max_videos: 12
+
+widen:                                    # no widening and no in-training check evals (the run script does them)
+  levels: [1.0]
+  threshold: 0.70
+  eval_every: 1000000000
+  episodes: 50
+  seed0: 10050
+
+early_stop: {success: 0.80, evals: 0}     # stage.py never stops early; the run script stops a seed with 0 new-rule successes at 400k
+
+# What the run script (scripts/rl/run_h3_overlap.py) reads:
+h3:
+  seeds: [1, 2, 3]
+  early_stop_at: 400000                   # 0 task successes (new rule) on the check set here -> the seed stops
+  dedup_steps: 3000                       # checkpoints closer than this count once (the later one)
+  dry_run: {n_envs: 1, steps: 8192, checkpoint_every: 4096, early_stop_at: 4096, starts: 6, seeds: [1, 2]}   # the dry run only;
+                                          # the real run keeps ppo.n_envs (8) as h1
+  speed_two_m_step: [0.00831, 0.00714]    # two ducks' open-loop speed on 0.60 kg (20-run mean; h1's single run)
+  speed_one_m_step: [0.00390, 0.00307]    # one duck (the faster duck as h1; the 20-run mean over the first 50 steps)
+  margin: 0.30

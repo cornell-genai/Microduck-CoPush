@@ -31,14 +31,14 @@ POLICY_NAMES = ("velstand", "shoepush")
 DEFAULTS = {
     "duck_a": {"x": 0.0, "y": 0.10, "yaw": 0.0, "policy": "velstand"},
     "duck_b": {"x": 0.0, "y": -0.10, "yaw": 0.0, "policy": "velstand"},
-    "box": {"x": 0.35, "y": 0.0, "yaw": 90.0, "mass": 0.60, "mass_range": None},
+    "box": {"x": 0.35, "y": 0.0, "yaw": 90.0, "mass": 0.60, "mass_range": None, "size": None},
     "target": {"x": 1.20, "y": 0.0, "yaw": 90.0, "size": [0.40, 0.20]},
     "policies": {"velstand": "data/policies/velstand_v8/velstand.onnx",
                  "shoepush": "data/policies/robert/shoe_push/forward/policy.onnx"},
     "keyboard": {"vx_step": 0.05, "vyaw_step": 0.3, "vx_max": 0.3, "vx_min": -0.3, "vyaw_max": 1.5},
     "actuator": {"vin": 7.4, "vin_drop_gain": 0.1},
-    "env": {"layout": "close", "settle_s": 0.3, "contact_setback": 0.095, "contact_spacing": 0.20,
-            "step_s": 0.2, "max_steps": 130, "lose_contact_s": 0.5,
+    "env": {"n_ducks": 2, "layout": "close", "settle_s": 0.3, "contact_setback": 0.095, "contact_spacing": 0.20,
+            "step_s": 0.2, "max_steps": 130, "max_steps_by_mass": None, "lose_contact_s": 0.5,
             "stand_still": {"enabled": False, "vx_threshold": 0.02}, "randomize": False,
             "random": {"box_x": [0.30, 0.36], "box_y": [-0.04, 0.04], "box_yaw": [75, 105],
                        "box_mass": [0.40, 1.00]},
@@ -54,7 +54,8 @@ DEFAULTS = {
                "success_hold_s": 1.0, "time_penalty": 0.01, "fall_mode": "terminate",
                "fall_penalty": 10.0, "fall_min_down_s": 0.0, "fall_rate": 1.0, "box_fail_penalty": 5.0,
                "box_tilt_deg": 30.0, "box_lost_dist": 0.40, "cooperation_mode": "none", "coop_lambda": 5.0,
-               "contact_penalty": 0.0, "contact_off_s": 0.3, "both_held_penalty": 0.0},
+               "contact_penalty": 0.0, "contact_off_s": 0.3, "both_held_penalty": 0.0, "time_penalty_total": None,
+               "w_overlap": 0.0, "success_rule": "overlap", "success_overlap": 0.80},
     "reward_versions": {"v1": {},
                         "v1.1": {"fall_min_down_s": 0.2, "w_yaw": 1.0, "box_fail_penalty": 10.0,
                                  "time_penalty": 0.03},
@@ -84,6 +85,7 @@ DEFAULTS = {
 }
 FALL_MODES = ("terminate", "continuous")
 COOPERATION_MODES = ("none", "gated_balanced")
+SUCCESS_RULES = ("centre", "overlap")
 
 
 def _merge(base: dict, over: dict) -> dict:
@@ -114,9 +116,15 @@ def load_config(path: Optional[str] = DEFAULT_PATH, overrides: Optional[dict] = 
     if path:
         cfg = _merge(cfg, _read_yaml(path))
     cfg = _merge(cfg, overrides or {})
-    for duck in ("duck_a", "duck_b"):
-        if cfg[duck]["policy"] not in POLICY_NAMES:
+    for duck in ("duck_a", "duck_b", "duck_c", "duck_d", "duck_e"):
+        if duck in cfg and cfg[duck]["policy"] not in POLICY_NAMES:
             raise ValueError(f"{duck}.policy must be one of {POLICY_NAMES}, got {cfg[duck]['policy']!r}")
+    n = cfg["env"].get("n_ducks", 2)
+    if not isinstance(n, int) or not 1 <= n <= 5:
+        raise ValueError(f"env.n_ducks must be a whole number from 1 to 5, got {n!r}")
+    size = cfg["box"].get("size")
+    if size is not None and (len(size) != 3 or min(float(v) for v in size) <= 0):
+        raise ValueError(f"box.size must be [length, width, height] in m or null, got {size!r}")
     if cfg["reward"]["version"] not in cfg["reward_versions"]:
         raise ValueError(f"reward.version {cfg['reward']['version']!r} not in reward_versions {sorted(cfg['reward_versions'])}")
     if cfg["env"]["layout"] not in cfg["layouts"]:
@@ -126,6 +134,10 @@ def load_config(path: Optional[str] = DEFAULT_PATH, overrides: Optional[dict] = 
     if cfg["reward"]["cooperation_mode"] not in COOPERATION_MODES:
         raise ValueError(f"reward.cooperation_mode must be one of {COOPERATION_MODES}, "
                          f"got {cfg['reward']['cooperation_mode']!r}")
+    if cfg["reward"]["success_rule"] not in SUCCESS_RULES:
+        raise ValueError(f"reward.success_rule must be one of {SUCCESS_RULES}, got {cfg['reward']['success_rule']!r}")
+    if not 0.0 < float(cfg["reward"]["success_overlap"]) <= 1.0:
+        raise ValueError(f"reward.success_overlap must be in (0, 1], got {cfg['reward']['success_overlap']!r}")
     return cfg
 
 

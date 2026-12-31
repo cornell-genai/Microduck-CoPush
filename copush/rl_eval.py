@@ -71,6 +71,7 @@ def summarize(stats: List[dict]) -> dict:
         for f in {f.split(":")[0] for f in s["flags"]}:
             flags[f] = flags.get(f, 0) + 1
     coop = cooperation.summarize_stats(stats)
+    ducks = tuple(stats[0]["contact_time"]) if stats else DUCKS          # the env's ducks (two unless Stage 3)
     return {"n": len(stats), "cooperation": coop, "cooperative_rate": coop["cooperative"]["contact"]["rate"],
             "return_mean": float(ret.mean()), "return_std": float(ret.std()),
             "return_min": float(ret.min()), "return_max": float(ret.max()), "terms": terms,
@@ -79,11 +80,11 @@ def summarize(stats: List[dict]) -> dict:
             "box_lost": reasons.get("box_lost", 0) + reasons.get("box_tipped", 0), "reasons": reasons,
             "push_share_a_mean": float(np.mean(shares)) if shares else float("nan"),
             "pushing_episodes": len(shares),
-            "contact_time_mean": {d: float(np.mean([s["contact_time"][d] for s in stats])) for d in DUCKS},
+            "contact_time_mean": {d: float(np.mean([s["contact_time"][d] for s in stats])) for d in ducks},
             "final_dist_mean": float(np.mean([s["final_dist"] for s in stats])),
             "min_dist_mean": float(np.mean([s["min_dist"] for s in stats])),
             "steps_mean": float(np.mean([s["steps"] for s in stats])),
-            "stood_up": {d: sum(s["stood_up"][d] > 0 for s in stats) for d in DUCKS},
+            "stood_up": {d: sum(s["stood_up"][d] > 0 for s in stats) for d in ducks},
             "flag_episodes": flags}
 
 
