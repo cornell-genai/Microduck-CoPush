@@ -31,7 +31,7 @@ while :; do
       kill -STOP -- "-$PGID" 2>/dev/null; paused=1; ok_run=0
       why="available $a GB, swap $s GB, pressure $p"
       _mg_log "PAUSED the job (SIGSTOP to process group $PGID): $why"
-      memguard_notify critical "CoPush run paused. Memory is low ($why). Biggest apps: $(memguard_top_apps 3 | tr '\n' ',' | sed 's/,$//; s/,/, /g'). It resumes by itself when memory is back."
+      memguard_notify critical "CoPush run paused. Memory is low ($why). Biggest apps: $(memguard_top_apps 3 | tr '\n' ',' | sed 's/,$//; s/,/, /g'). It resumes by itself when memory is back." speak
       continue
     fi
     if { [ "$low" -eq 1 ] || [ "$p" = "warn" ] || [ "$grown" -eq 1 ]; }; then

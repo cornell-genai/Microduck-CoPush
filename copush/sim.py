@@ -222,6 +222,9 @@ class CoPushSim:
                     self.geom_owner[g] = (duck, _B0.body_group(bname[len(prefix):]))
         self._cos_fall = math.cos(math.radians(FALL_TILT_DEG))
         self._f6 = np.zeros(6)
+        # env.push_log (off by default, copush.pushlog): also keep each duck's signed contact force on the box (along and
+        # across box -> target) and its turning moment about the box centre. Read-only sums; the physics is untouched
+        self.push_log = bool((cfg.get("env") or {}).get("push_log", False))
         self.events: List[Tuple[float, str, str]] = []
         self.reset()
 
@@ -253,6 +256,7 @@ class CoPushSim:
         self.contact_total = {k: {} for k in self.ducks}       # impulse by part, since reset
         self.push_step = {k: 0.0 for k in self.ducks}          # N toward the target, last control step
         self.force_step = {k: 0.0 for k in self.ducks}         # N contact force magnitude, last control step
+        self.signed_step = {k: (0.0, 0.0, 0.0) for k in self.ducks}   # push log: N along, N across, N m torque, last control step
         self.events.append((0.0, "reset", "scene reset"))
         return self.get_state()
 
@@ -313,6 +317,10 @@ class CoPushSim:
         tg = self.cfg["target"]
         u = np.array([tg["x"] - d.qpos[qb], tg["y"] - d.qpos[qb + 1], 0.0])
         u /= max(np.linalg.norm(u), 1e-9)            # box -> target, at the start of this control step
+        plog = self.push_log
+        if plog:
+            left = np.array([-u[1], u[0], 0.0])      # across the box -> target direction, to its left
+            signed = {k: [0.0, 0.0, 0.0] for k in ducks}
         for _ in range(DECIMATION):
             for duck in ducks:
                 self.bam[duck].update()
@@ -333,13 +341,22 @@ class CoPushSim:
                     # geom1 exerts on geom2 in that frame, so flip it when the box is geom1
                     f_on_box = d.contact.frame[ci].reshape(3, 3).T @ self._f6[:3]
                     fvec[duck] += f_on_box if g2 == self.box_geom else -f_on_box
+                    if plog:                         # the moment of this contact's force about the box centre (z)
+                        fb = f_on_box if g2 == self.box_geom else -f_on_box
+                        r = d.contact.pos[ci] - d.xpos[self.box_body]
+                        signed[duck][2] += float(r[0] * fb[1] - r[1] * fb[0]) / DECIMATION
             for duck in ducks:
                 # clipped per substep, then averaged over the substeps
                 push[duck] += max(0.0, float(fvec[duck] @ u)) / DECIMATION
                 fmag[duck] += float(np.linalg.norm(fvec[duck])) / DECIMATION
+                if plog:
+                    signed[duck][0] += float(fvec[duck] @ u) / DECIMATION
+                    signed[duck][1] += float(fvec[duck] @ left) / DECIMATION
         self.t = round(self.t + CONTROL_DT, 10)
         for duck in ducks:
             self.push_step[duck], self.force_step[duck] = push[duck], fmag[duck]
+            if plog:
+                self.signed_step[duck] = tuple(signed[duck])
             self.contact_step[duck] = step_imp[duck]
             tot = self.contact_total[duck]
             for grp, v in step_imp[duck].items():
@@ -418,5 +435,9 @@ class CoPushSim:
                    "total": sum(self.contact_total[duck].values(), 0.0),
                    "total_by_part": dict(self.contact_total[duck])}
             for duck in self.ducks}
+        if self.push_log:
+            for duck in self.ducks:
+                a, c, tq = self.signed_step[duck]
+                st["contact"][duck].update(force_along=a, force_across=c, torque=tq)
         st["fallen"] = dict(self.fallen)
         return st

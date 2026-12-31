@@ -120,6 +120,7 @@ def main() -> int:
     video_cfg = copy.deepcopy(cfg)
     video_cfg["env"]["box_start"]["scale"] = 1.0
     video_cfg["env"]["box_start"]["hard_frac"] = 0.0                # the same video start for every stage
+    video_cfg["env"]["box_start"]["turn_frac"] = 0.0
     vec = make_vec_env(train_cfg, pc["n_envs"])
     tb = os.path.join(out, "tb")
     ba = stage.get("bounded_action")
