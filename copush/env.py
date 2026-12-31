@@ -39,7 +39,9 @@ Fixed box by default; env.randomize samples it from env.random using the env's n
 env.box_start (off) instead offsets the box pose from box.x / box.y / box.yaw, uniform in +-scale x
 dx / dy / dyaw (mass fixed), with the ducks still placed in contact; set_box_range(scale) widens it.
 With box_start.hard_frac > 0 that fraction of starts draws its yaw offset from [hard_min_dyaw, dyaw]
-(the long-turn side) and the rest from [-dyaw, hard_min_dyaw)
+(the long-turn side) and the rest from [-dyaw, hard_min_dyaw). With box_start.turn_frac > 0 (n2) that fraction of
+starts is instead redrawn, from the same uniform range, until its turn angle (copush.pushlog.start_turn_deg: how far
+the pushing face is off the bearing to the target) is above turn_min_deg in size; the rest are plain uniform draws
 (copush.rl_callbacks.BoxRangeCallback). reset(options={"box": {"x", "y", "yaw"}}) starts from an
 explicit box pose instead (test sets, scripts/rl/test_set.py). Seeds in
 env.heldout_seeds are refused with split="train" (keep them for eval). env.curriculum (off) moves
@@ -81,6 +83,7 @@ from copush import cooperation
 from copush.chirp import ChirpSensor
 from copush.config import effective_reward, load_config
 from copush.massrange import check_points, limit_for_mass
+from copush.pushlog import start_turn_deg, step_record
 from copush.rewards import TERMS, RewardMonitor, StepSummary, TaskReward, balance
 from copush.sim import ALL_DUCKS, BOX_HALF, CONTROL_DT, DUCKS, LETTER, CoPushSim
 from copush.state import wrap_angle
@@ -254,6 +257,8 @@ class CoPushEnv(gym.Env):
         self.state = None
         self.frame_hook = None          # callable(state, return_so_far) after every control step (videos)
         self.hold = {d: False for d in self.ducks}
+        self.push_log_on = bool(self.ecfg.get("push_log", False))    # copush.pushlog: one record per env step in self.push_log
+        self.push_log = []
         self.stand_still = self.ecfg["stand_still"]
         self.switch_log = []            # one dict per policy switch, across episodes
         self._open_switches = []
@@ -332,12 +337,25 @@ class CoPushEnv(gym.Env):
             self.sim.set_box_mass(self.box0["mass"])
         elif bs["enabled"]:
             u = lambda m: self.box_scale * float(self.np_random.uniform(-m, m))   # noqa: E731
-            dx, dy = u(bs["dx"]), u(bs["dy"])
-            if bs.get("hard_frac", 0.0) > 0:
+            if bs.get("turn_frac", 0.0) > 0:              # n2: this share of starts is redrawn until it is a long turn
+                if bs.get("hard_frac", 0.0) > 0:
+                    raise ValueError("env.box_start: set turn_frac or hard_frac, not both")
+                long_turn = self.np_random.uniform() < bs["turn_frac"]
+                tg = self.cfg["target"]
+                for _ in range(1000):
+                    dx, dy, dyaw = u(bs["dx"]), u(bs["dy"]), u(bs["dyaw"])
+                    pose = {"x": self.box0["x"] + dx, "y": self.box0["y"] + dy, "yaw": self.box0["yaw"] + dyaw}
+                    if not long_turn or abs(start_turn_deg(pose, tg)) > bs["turn_min_deg"]:
+                        break
+                else:
+                    raise ValueError(f"env.box_start: no start with a turn above {bs['turn_min_deg']} degrees in 1000 draws")
+            elif bs.get("hard_frac", 0.0) > 0:
+                dx, dy = u(bs["dx"]), u(bs["dy"])
                 lo, hi = bs["hard_min_dyaw"], bs["dyaw"]
                 hard = self.np_random.uniform() < bs["hard_frac"]
                 dyaw = self.box_scale * float(self.np_random.uniform(lo, hi) if hard else self.np_random.uniform(-hi, lo))
             else:
+                dx, dy = u(bs["dx"]), u(bs["dy"])
                 dyaw = u(bs["dyaw"])
             box.update({"x": self.box0["x"] + dx, "y": self.box0["y"] + dy, "yaw": self.box0["yaw"] + dyaw})
             self.sim.set_box_mass(self.box0["mass"])
@@ -412,6 +430,7 @@ class CoPushEnv(gym.Env):
         self._last_pol = {d: self.sim.pol[d].policy for d in self.ducks}
         self.episode += 1
         self.steps, self.ret = 0, 0.0
+        self.push_log = []
         self.no_contact = {d: 0.0 for d in self.ducks}
         self.success_held = 0.0                           # the held time of the rule that ends the episode
         self.held_c = self.held_o = 0.0                   # held times of the centre rule and of the overlap rule
@@ -498,6 +517,7 @@ class CoPushEnv(gym.Env):
         push = {d: 0.0 for d in D}
         force = {d: 0.0 for d in D}
         ctime = {d: 0.0 for d in D}
+        signed = {d: [0.0, 0.0, 0.0] for d in D} if self.push_log_on else None    # push log: along, across, torque
         down_s, flags = 0.0, []
         rc = self.rcfg
         newly_fell = False
@@ -516,6 +536,9 @@ class CoPushEnv(gym.Env):
                 push[d] += c["push_force"] / self.n_ctrl
                 force[d] += c["force"] / self.n_ctrl
                 ctime[d] += CONTROL_DT if c["in_contact"] else 0.0
+                if signed is not None:
+                    for i_, k_ in enumerate(("force_along", "force_across", "torque")):
+                        signed[d][i_] += c[k_] / self.n_ctrl
                 down = st[d]["down"]
                 self.down_run[d] = self.down_run[d] + CONTROL_DT if down else 0.0
                 if not self.fell[d] and down and self.down_run[d] >= rc["fall_min_down_s"] - 1e-9:
@@ -551,6 +574,10 @@ class CoPushEnv(gym.Env):
         flags += self.monitor.update(st, reward=reward)[1]
         self.steps += 1
         self.ret += reward
+        if signed is not None:
+            self.push_log.append(step_record(st0, st, D, self.steps, self.dt, {
+                d: {"force": force[d], "push": push[d], "along": signed[d][0], "across": signed[d][1], "torque": signed[d][2],
+                    "contact_s": ctime[d]} for d in D}, {d: cmds[L] for d, L in zip(D, LS)}))
         truncated = not terminated and self.steps >= self.max_steps
         if truncated:
             reason = "timeout"

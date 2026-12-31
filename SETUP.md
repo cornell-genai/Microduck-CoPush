@@ -409,16 +409,18 @@ process passes 3 GB, or the whole job passes 12 GB, it prints `MEMORY GUARD: ...
   next. A script that builds a new `CoPushEnv` for every episode must close it (`env.close()`) or, better, reuse one.
 
 **The system guard** (`scripts/guard/memlib.sh`, `memguard.sh`) looks after the rest of the computer: a run plus other
-apps can push the Mac into heavy swap and make everything slow. It keeps a reserve free (4 GB by default).
+apps can push the Mac into heavy swap and make everything slow. It keeps a reserve free (2.5 GB by default; it was 4 GB until 2026-12-30).
 
 - **Before a run starts,** `rl.sh` measures the memory available to new work (free, inactive and purgeable pages) and
   the system memory pressure level, and sizes the evaluation worker pools to what fits after the reserve, at 1.1 GB per
   worker, never more than the script asked for (every worker pool goes through `copush.memguard.cap_workers`). It
-  prints the choice and why. If not even one worker fits, or pressure is already critical, the run does not start: it
-  prints the 5 biggest apps, notifies you, and exits with code 75.
+  prints the choice and why. A run starts when available memory is at least the reserve plus one worker (3.6 GB with
+  the defaults). If not even one worker fits, or pressure is already critical, the run does not start: it prints the 5
+  biggest apps, shows a banner (no voice) and exits with code 75. Training runs `ppo.n_envs` simulators (8) whatever
+  the worker count, so a run started near the minimum relies on the pause below.
 - **While a run is going,** the monitor checks every 30 s. Warning (available memory under the reserve, pressure
   "warn", or swap up by 2 GB within 10 minutes): one notification naming the 3 biggest apps, at most one every 10
-  minutes. Critical (available under half the reserve, or pressure "critical" on 2 checks in a row): the run is
+  minutes. Critical (available under half the reserve, 1.25 GB with the default, or pressure "critical" on 2 checks in a row): the run is
   **paused** (SIGSTOP to the run's own process group, nothing else), you are told, and it **resumes** by itself once
   available memory is back above the reserve on 2 checks in a row; you are told again. Every pause and resume is
   logged with a timestamp in the run's guard log, `runs/memguard/<run>-<time>.log`. Nothing is ever killed. A paused
@@ -434,13 +436,13 @@ Settings, all environment variables with defaults, all in one place at the top o
 | setting | default | what |
 |---|---|---|
 | `MEMGUARD` | `on` | `off` turns the system guard off (the job's own cap stays) |
-| `MEMGUARD_RESERVE_GB` | `4` | memory kept free for the rest of the computer |
+| `MEMGUARD_RESERVE_GB` | `2.5` | memory kept free for the rest of the computer |
 | `MEMGUARD_GB_PER_WORKER` | `1.1` | what one simulator worker needs |
 | `MEMGUARD_INTERVAL_S` | `30` | how often the monitor checks |
 | `MEMGUARD_WARN_SPACING_S` | `600` | at most one warning per this many seconds |
 | `MEMGUARD_SWAP_GROWTH_GB`, `MEMGUARD_SWAP_WINDOW_S` | `2`, `600` | swap growing by 2 GB within 10 minutes is a warning |
 | `MEMGUARD_BANNER` | `on` | macOS notification banner with a sound |
-| `MEMGUARD_VOICE` | `critical` | the `say` command: `off`, `critical` (pauses and refusals) or `all` |
+| `MEMGUARD_VOICE` | `pause` | the `say` command: `off`, `pause` (only when a run is paused; not launch refusals or warnings) or `all` |
 | `MEMGUARD_NTFY_TOPIC` | unset (off) | phone pushes through ntfy, see below |
 | `MEMGUARD_IMESSAGE_TO` | unset (off) | an iMessage number or address, sent through the Messages app |
 | `MEMGUARD_STATUS_MIN_S` | `300` | finished or crashed notifications only for runs at least this long |
@@ -450,7 +452,7 @@ How it tells you:
 - **Banner:** a macOS notification titled "CoPush run", with a sound. Banners slide away after a few seconds; to make
   them stay on screen until clicked, open System Settings > Notifications, find the app that sends them (Script Editor,
   or whichever app `osascript` shows up as the first time) and set it to "Alerts".
-- **Voice:** `say "CoPush run paused. Memory is low..."`. On by default for critical events only.
+- **Voice:** `say "CoPush run paused. Memory is low..."`. On by default only when a run is paused.
 - **Phone (off by default):** install the free ntfy app (ntfy.sh, iOS or Android), subscribe to a topic of your own,
   then put `export MEMGUARD_NTFY_TOPIC=<your topic>` in your shell profile (`~/.zshrc`). The topic name is the only
   secret: anyone who knows it can read the messages, so make it long and random (for example 24 random letters and

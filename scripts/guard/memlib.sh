@@ -7,14 +7,15 @@
 #
 # Settings (environment variables, all optional) and their defaults:
 MEMGUARD="${MEMGUARD:-on}"                                   # off: no pre-check, no monitor, no notifications
-MEMGUARD_RESERVE_GB="${MEMGUARD_RESERVE_GB:-4}"              # memory kept free for the rest of the computer
+MEMGUARD_RESERVE_GB="${MEMGUARD_RESERVE_GB:-2.5}"              # memory kept free for the rest of the computer
 MEMGUARD_GB_PER_WORKER="${MEMGUARD_GB_PER_WORKER:-1.1}"      # what one simulator worker needs
 MEMGUARD_INTERVAL_S="${MEMGUARD_INTERVAL_S:-30}"             # how often the monitor checks
 MEMGUARD_WARN_SPACING_S="${MEMGUARD_WARN_SPACING_S:-600}"    # at most one warning per this many seconds
 MEMGUARD_SWAP_GROWTH_GB="${MEMGUARD_SWAP_GROWTH_GB:-2}"      # swap growing by this much ...
 MEMGUARD_SWAP_WINDOW_S="${MEMGUARD_SWAP_WINDOW_S:-600}"      # ... within this window is a warning
 MEMGUARD_BANNER="${MEMGUARD_BANNER:-on}"                     # on|off: macOS notification banner with a sound
-MEMGUARD_VOICE="${MEMGUARD_VOICE:-critical}"                 # off|critical|all: the macOS `say` command
+MEMGUARD_VOICE="${MEMGUARD_VOICE:-pause}"                    # off|pause|all: the macOS `say` command. pause: only when a run is
+                                                             #   paused, not launch refusals or warnings (critical is the old name for pause)
 MEMGUARD_NTFY_TOPIC="${MEMGUARD_NTFY_TOPIC:-}"               # ntfy.sh topic for phone pushes (empty: off; never commit it)
 MEMGUARD_IMESSAGE_TO="${MEMGUARD_IMESSAGE_TO:-}"             # iMessage number or address (empty: off; never commit it)
 MEMGUARD_STATUS_MIN_S="${MEMGUARD_STATUS_MIN_S:-300}"        # finished/crashed notifications only for runs this long
@@ -82,21 +83,21 @@ _mg_log() {                                                   # _mg_log TEXT: on
 
 _mg_esc() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 
-# memguard_notify LEVEL MESSAGE: LEVEL is info, warn, critical or status. Every channel can be off (settings above).
+# memguard_notify LEVEL MESSAGE [speak]: LEVEL is info, warn, critical or status. Every channel can be off (settings above).
+# With MEMGUARD_VOICE=pause (the default) only a call that passes `speak` is spoken; the monitor passes it when it pauses a run.
 memguard_notify() {
-  level="$1"; msg="$2"; title="CoPush run"
+  level="$1"; msg="$2"; title="CoPush run"; voice=0
+  case "$MEMGUARD_VOICE" in all) voice=1 ;; pause|critical) [ "${3:-}" = "speak" ] && voice=1 ;; esac
   _mg_log "NOTIFY [$level] $msg"
   [ -n "${MEMGUARD_NOTIFY_LOG:-}" ] && echo "$(date '+%Y-%m-%d %H:%M:%S')  NOTIFY [$level] $msg" >> "$MEMGUARD_NOTIFY_LOG" 2>/dev/null
+  [ "$voice" = "1" ] && [ -n "${MEMGUARD_NOTIFY_LOG:-}" ] && echo "$(date '+%Y-%m-%d %H:%M:%S')  VOICE [$level] $msg" >> "$MEMGUARD_NOTIFY_LOG" 2>/dev/null
   [ "${MEMGUARD_DRY_NOTIFY:-}" = "1" ] && return 0
   sound="Glass"; [ "$level" = "critical" ] && sound="Basso"
   if [ "$MEMGUARD_BANNER" = "on" ] && command -v osascript >/dev/null 2>&1; then
     osascript -e "display notification \"$(_mg_esc "$msg")\" with title \"$title\" sound name \"$sound\"" >/dev/null 2>&1 || true
   fi
-  if command -v say >/dev/null 2>&1; then
-    case "$MEMGUARD_VOICE" in
-      all) say "$msg" </dev/null >/dev/null 2>&1 & ;;
-      critical) [ "$level" = "critical" ] && { say "$msg" </dev/null >/dev/null 2>&1 & } ;;
-    esac
+  if [ "$voice" = "1" ] && command -v say >/dev/null 2>&1; then
+    say "$msg" </dev/null >/dev/null 2>&1 &
   fi
   if [ -n "$MEMGUARD_NTFY_TOPIC" ] && command -v curl >/dev/null 2>&1; then
     curl -s -m 10 -H "Title: $title" --data-binary "$msg" "https://ntfy.sh/$MEMGUARD_NTFY_TOPIC" >/dev/null 2>&1 || _mg_log "ntfy push failed"
@@ -127,7 +128,7 @@ case "${0##*/}" in
       avail) memguard_avail_gb; echo ;; swap) memguard_swap_gb; echo ;; pressure) memguard_pressure ;;
       top) memguard_top_apps "${2:-5}" ;; workers) memguard_workers "$(memguard_avail_gb)" "$MEMGUARD_RESERVE_GB" "${2:-8}" ;;
       workers-for) memguard_workers "$2" "$3" "$4" "${5:-$MEMGUARD_GB_PER_WORKER}" ;;
-      notify) memguard_notify "${2:-info}" "${3:-test message}" ;;
+      notify) memguard_notify "${2:-info}" "${3:-test message}" "${4:-}" ;;
       status) memguard_status "${2:-8}" ;;
       *) echo "usage: memlib.sh status|avail|swap|pressure|top N|workers REQUESTED|workers-for AVAIL RESERVE REQUESTED [PER]|notify LEVEL MSG" >&2; exit 2 ;;
     esac ;;

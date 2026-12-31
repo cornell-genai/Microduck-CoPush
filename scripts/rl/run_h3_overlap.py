@@ -93,11 +93,13 @@ def set_cfg(key: str, config: str = CONFIG) -> dict:
 
 # ── evaluation ───────────────────────────────────────────────────────────────
 
-def _init(config):
+def _init(config, push_log=False):
+    """push_log: the envs keep the per-step push log (copush.pushlog) and every episode carries it as "push_log". The
+    episodes themselves are the same with it on."""
     import torch
     torch.set_num_threads(1)
     _W.clear()
-    _W.update(config=config, env={}, act={}, starts={}, seed0={})
+    _W.update(config=config, env={}, act={}, starts={}, seed0={}, push_log=bool(push_log))
 
 
 def _episode(job):
@@ -105,7 +107,10 @@ def _episode(job):
     from copush.env import CoPushEnv
     if key not in _W["env"]:                                             # one env per worker and set, built once and reused
         doc = load_test_set(SETS[key][0])
-        _W["env"][key] = CoPushEnv(set_cfg(key, _W["config"]), split="eval")
+        cfg = set_cfg(key, _W["config"])
+        if _W.get("push_log"):
+            cfg["env"]["push_log"] = True
+        _W["env"][key] = CoPushEnv(cfg, split="eval")
         _W["starts"][key], _W["seed0"][key] = doc["starts"], doc.get("episode_seed0", 10000)
     if policy not in _W["act"]:
         from test_set import make_act_factory
@@ -126,7 +131,8 @@ def _episode(job):
     es = info["episode_stats"]
     nn = lambda x: None if x != x else round(float(x), 4)                # noqa: E731
     r5 = lambda x: None if x is None else round(float(x), 5)             # noqa: E731
-    return {"k": k, "id": start["id"], "reason": es["reason"], "steps": int(es["steps"]),
+    extra = {"push_log": list(env.push_log)} if _W.get("push_log") else {}
+    return {**extra, "k": k, "id": start["id"], "reason": es["reason"], "steps": int(es["steps"]),
             "success_overlap": bool(es["success_overlap"]), "success_overlap_step": es["success_overlap_step"],
             "success_centre": bool(es["success_centre"]), "success_centre_step": es["success_centre_step"],
             "final_overlap": r5(es["final_overlap"]), "max_overlap": r5(es["max_overlap"]),

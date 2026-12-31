@@ -59,6 +59,9 @@ env:                        # RL environment (copush/env.py)
   step_s: 0.2               # one env step = 10 control steps
   max_steps: 130            # 26 s episodes (heavy box). Light box: 100 (20 s). The rendezvous phase has its own, separate limit
   lose_contact_s: 0.5       # Shoe Push -> velstand after this long without box contact
+  push_log: false           # true: one record per env step in env.push_log (copush.pushlog): each duck's contact force along and
+                            #   across the box-to-target direction, its turning moment, and where it stands along the box (outer or
+                            #   inner end of the turn). Logging only: the episode is the same with it on
   stand_still:              # OFF: lets the learner stand a duck still (the scripts use set_hold)
     enabled: false          # true: commanded vx < vx_threshold -> that duck on velstand at zero speed
     vx_threshold: 0.02      # m/s; action vx < -0.87 (vx = 0.15 (a + 1))
@@ -76,6 +79,8 @@ env:                        # RL environment (copush/env.py)
     scale: 1.0              # fraction of the range above in use (auto-widen: set_box_range)
     hard_frac: 0.0          # > 0: this fraction of starts has yaw offset in [hard_min_dyaw, dyaw] (the
     hard_min_dyaw: 15.0     #   long-turn side), the rest in [-dyaw, hard_min_dyaw); both scaled by scale
+    turn_frac: 0.0          # > 0 (n2): this fraction of starts is redrawn (same uniform range) until its TURN ANGLE, the rotation
+    turn_min_deg: 45.0      #   that points the pushing face at the target, is above turn_min_deg in size; the rest are uniform draws
   heldout_seeds: [10000, 10099]   # inclusive; evaluation only, refused in split="train"
   curriculum:               # OFF: target moves further / sideways as eval success grows
     enabled: false

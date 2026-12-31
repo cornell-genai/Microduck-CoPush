@@ -22,8 +22,9 @@ LIGHT = {"clean": "stage1_large", "noisy": "stage1_noisy_large", "L1": "stage1_L
 
 H2 = "experiments/d2-heavybox/h2-mass-range.yaml"
 N1 = "experiments/stage2-nopartner/n1-distill/config.yaml"     # Stage 2: h3's box task, overlap reward and rule (the view is the change)
-HEAVY_CONFIGS = {H1, H2, H3, N1}    # the configs that are meant to be the heavy box; every other config on disk must be the light box
-OVERLAP_CONFIGS = {H3, N1}          # ... and the ones on the overlap rule with the overlap reward
+N2 = "experiments/stage2-nopartner/n2-turning/config.yaml"      # n1's task with more long turns in training
+HEAVY_CONFIGS = {H1, H2, H3, N1, N2}    # the configs that are meant to be the heavy box; every other config on disk must be the light box
+OVERLAP_CONFIGS = {H3, N1, N2}          # ... and the ones on the overlap rule with the overlap reward
 SCALING_PREFIX = "experiments/stage3-scaling/configs/"   # Stage 3's N-duck boxes: each config's `scaling` block says its mass and limit
 LIGHT_TIME_PENALTY = {"experiments/stage1b-turn-direction-fix/b-lower-time-penalty/config.yaml": 0.01}   # its ONE change (reward v1.3)
 LIGHT_BOX = {"box.mass": 0.15, "env.max_steps": 100, "reward.time_penalty": 0.03, "env.random.box_mass": [0.10, 0.25]}

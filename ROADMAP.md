@@ -115,6 +115,11 @@ pushes it into the target together, and the same policy keeps working as the tea
   41 to 46%). Summary: [experiments/stage2-nopartner/n1-distill/SUMMARY.md](experiments/stage2-nopartner/n1-distill/SUMMARY.md);
   plan: [PLAN.md](experiments/stage2-nopartner/n1-distill/PLAN.md). The three picks are on the policy release as
   `d2-push-nopartner-n1-s1/s2/s3`.
+- **n2, more big turns in training (2026-12-31): did not pass.** n1 seed 1 fine-tuned for 1M steps with about half of
+  training starts needing a turn above +45 degrees (3 seeds). On the check set, cooperative success on turns needed above
+  15 degrees is -5.0 points against n1 seed 1 (-10.6 to +0.7, no measurable difference) and overall -4.3 (-8.3 to -0.3,
+  measurably worse); solo tests 0%. No measurable difference overall on any of the four test sets. n1 seed 1 stays the
+  Stage 2 policy. Read first: [experiments/stage2-nopartner/n2-turning/README.md](experiments/stage2-nopartner/n2-turning/README.md).
   D1's November model is on the policy release as `stage1-d1` (hash in `policies/manifest.json`).
 
 ## Stage 3: scaling to more ducks (starts after Stage 2 passes)
