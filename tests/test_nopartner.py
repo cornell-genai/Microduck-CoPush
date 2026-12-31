@@ -42,6 +42,18 @@ class Linear:
         return np.asarray(obs, dtype=np.float32) @ self.W, None
 
 
+def test_n2_config_is_n1_with_more_long_turns_in_training_and_starts_from_n1_seed_1():
+    stage, cfg = load_stage("experiments/stage2-nopartner/n2-turning/config.yaml")
+    stage1, n1 = load_stage(N1)
+    bs = cfg["env"]["box_start"]
+    assert bs["turn_frac"] == 0.30 and bs["turn_min_deg"] == 45.0 and n1["env"]["box_start"]["turn_frac"] == 0.0
+    cfg["env"]["box_start"] = dict(bs, turn_frac=0.0)                             # the one change
+    for k in ("box", "reward", "reward_versions", "env", "start_noise", "ppo", "target", "obs", "controller", "layouts"):
+        assert cfg[k] == n1[k], k
+    assert stage["warm_start"] == stage["n2"]["baseline"] == "runs/stage2-nopartner-n1/s1/best.zip"
+    assert stage["check_set"] == stage1["check_set"] and stage["steps"] == 1000000
+
+
 def _moved(st):
     out = copy.deepcopy(st)
     x, y = out["duck_b"]["position"]

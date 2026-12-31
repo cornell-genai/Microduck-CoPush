@@ -79,6 +79,8 @@ env:                        # RL environment (copush/env.py)
     scale: 1.0              # fraction of the range above in use (auto-widen: set_box_range)
     hard_frac: 0.0          # > 0: this fraction of starts has yaw offset in [hard_min_dyaw, dyaw] (the
     hard_min_dyaw: 15.0     #   long-turn side), the rest in [-dyaw, hard_min_dyaw); both scaled by scale
+    turn_frac: 0.0          # > 0 (n2): this fraction of starts is redrawn (same uniform range) until its TURN ANGLE, the rotation
+    turn_min_deg: 45.0      #   that points the pushing face at the target, is above turn_min_deg in size; the rest are uniform draws
   heldout_seeds: [10000, 10099]   # inclusive; evaluation only, refused in split="train"
   curriculum:               # OFF: target moves further / sideways as eval success grows
     enabled: false

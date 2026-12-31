@@ -142,7 +142,7 @@ def main() -> int:
         L.append(f"| {name} | {t['n']} | {f3(t['final_abs_yaw_deg'], 0)} | {f3(t['final_signed_yaw_deg'], 0)} | {f3(t['final_overlap'])} | "
                  f"{f3(t['max_overlap'])} | {f3(t['final_dist_m'])} | {t['max_overlap_at_least_80']} | {t['centre_rule_met']} |")
     L += ["", "The cached evaluations hold only the last step. When the angle first came within 15 degrees, and whether it was still improving at the "
-          "end, come from the replays with per-step logging (section 5, added after they ran).", "",
+          "end, come from the replays with per-step logging: [push_by_position_n1_s1.md](push_by_position_n1_s1.md).", "",
           "## 3. Steps to success against the 130-step limit", "",
           "| turn angle | successes | mean steps | median (10th to 90th) | longest | successes after step 100 |", "|---|---|---|---|---|---|"]
     for name, b in doc["bins"].items():

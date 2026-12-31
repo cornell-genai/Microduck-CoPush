@@ -346,6 +346,26 @@ def test_box_start_hard_frac_oversamples_the_long_turn_side_and_off_keeps_the_ol
     assert 12 <= hard <= 28                                          # about half (uniform would give ~13)
 
 
+def test_box_start_turn_frac_oversamples_long_turns_and_off_keeps_the_old_draws():
+    from copush.pushlog import start_turn_deg
+    cfg = load_config(overrides={"env": {"layout": "steer"}})        # a target ahead and to the right, as in training
+    cfg["env"]["box_start"].update(enabled=True, dx=0.15, dy=0.15, dyaw=45.0)
+    old = copy.deepcopy(cfg)
+    del old["env"]["box_start"]["turn_frac"], old["env"]["box_start"]["turn_min_deg"]      # a config written before n2
+    pose = lambda e, s: tuple(e.reset(seed=s)[1]["box"][k] for k in ("x", "y", "yaw"))     # noqa: E731
+    e0, e1 = CoPushEnv(old), CoPushEnv(cfg)
+    assert [pose(e0, s) for s in range(3)] == [pose(e1, s) for s in range(3)]              # off (0.0): the same draws
+    cfg["env"]["box_start"].update(turn_frac=1.0, turn_min_deg=45.0)
+    env = CoPushEnv(cfg)
+    for s in range(6):
+        info = env.reset(seed=s)[1]
+        assert abs(start_turn_deg(info["box"], info["target"])) > 45.0
+        assert abs(info["box"]["x"] - env.box0["x"]) <= 0.15 + 1e-9 and abs(info["box"]["yaw"] - env.box0["yaw"]) <= 45.0 + 1e-9
+    cfg["env"]["box_start"]["hard_frac"] = 0.5
+    with pytest.raises(ValueError):
+        CoPushEnv(cfg).reset(seed=0)
+
+
 def test_reward_v13_is_v11_with_a_lower_time_penalty():
     from copush.config import effective_reward
     v11 = effective_reward(load_config(overrides={"reward": {"version": "v1.1"}}))

@@ -39,7 +39,9 @@ Fixed box by default; env.randomize samples it from env.random using the env's n
 env.box_start (off) instead offsets the box pose from box.x / box.y / box.yaw, uniform in +-scale x
 dx / dy / dyaw (mass fixed), with the ducks still placed in contact; set_box_range(scale) widens it.
 With box_start.hard_frac > 0 that fraction of starts draws its yaw offset from [hard_min_dyaw, dyaw]
-(the long-turn side) and the rest from [-dyaw, hard_min_dyaw)
+(the long-turn side) and the rest from [-dyaw, hard_min_dyaw). With box_start.turn_frac > 0 (n2) that fraction of
+starts is instead redrawn, from the same uniform range, until its turn angle (copush.pushlog.start_turn_deg: how far
+the pushing face is off the bearing to the target) is above turn_min_deg in size; the rest are plain uniform draws
 (copush.rl_callbacks.BoxRangeCallback). reset(options={"box": {"x", "y", "yaw"}}) starts from an
 explicit box pose instead (test sets, scripts/rl/test_set.py). Seeds in
 env.heldout_seeds are refused with split="train" (keep them for eval). env.curriculum (off) moves
@@ -81,7 +83,7 @@ from copush import cooperation
 from copush.chirp import ChirpSensor
 from copush.config import effective_reward, load_config
 from copush.massrange import check_points, limit_for_mass
-from copush.pushlog import step_record
+from copush.pushlog import start_turn_deg, step_record
 from copush.rewards import TERMS, RewardMonitor, StepSummary, TaskReward, balance
 from copush.sim import ALL_DUCKS, BOX_HALF, CONTROL_DT, DUCKS, LETTER, CoPushSim
 from copush.state import wrap_angle
@@ -335,12 +337,25 @@ class CoPushEnv(gym.Env):
             self.sim.set_box_mass(self.box0["mass"])
         elif bs["enabled"]:
             u = lambda m: self.box_scale * float(self.np_random.uniform(-m, m))   # noqa: E731
-            dx, dy = u(bs["dx"]), u(bs["dy"])
-            if bs.get("hard_frac", 0.0) > 0:
+            if bs.get("turn_frac", 0.0) > 0:              # n2: this share of starts is redrawn until it is a long turn
+                if bs.get("hard_frac", 0.0) > 0:
+                    raise ValueError("env.box_start: set turn_frac or hard_frac, not both")
+                long_turn = self.np_random.uniform() < bs["turn_frac"]
+                tg = self.cfg["target"]
+                for _ in range(1000):
+                    dx, dy, dyaw = u(bs["dx"]), u(bs["dy"]), u(bs["dyaw"])
+                    pose = {"x": self.box0["x"] + dx, "y": self.box0["y"] + dy, "yaw": self.box0["yaw"] + dyaw}
+                    if not long_turn or abs(start_turn_deg(pose, tg)) > bs["turn_min_deg"]:
+                        break
+                else:
+                    raise ValueError(f"env.box_start: no start with a turn above {bs['turn_min_deg']} degrees in 1000 draws")
+            elif bs.get("hard_frac", 0.0) > 0:
+                dx, dy = u(bs["dx"]), u(bs["dy"])
                 lo, hi = bs["hard_min_dyaw"], bs["dyaw"]
                 hard = self.np_random.uniform() < bs["hard_frac"]
                 dyaw = self.box_scale * float(self.np_random.uniform(lo, hi) if hard else self.np_random.uniform(-hi, lo))
             else:
+                dx, dy = u(bs["dx"]), u(bs["dy"])
                 dyaw = u(bs["dyaw"])
             box.update({"x": self.box0["x"] + dx, "y": self.box0["y"] + dy, "yaw": self.box0["yaw"] + dyaw})
             self.sim.set_box_mass(self.box0["mass"])

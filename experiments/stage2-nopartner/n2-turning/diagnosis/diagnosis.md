@@ -24,7 +24,7 @@ Percentages in the ending columns are of that row's failures. A fall is counted 
 | +15 to +45 | 32 | 9 (4 to 20) | 9 (4 to 20) | 0.62 (0.00 to 0.77) | 0.82 (0.00 to 0.94) | 0.13 (0.10 to 0.43) | 17 | 15 |
 | above +45 | 145 | 23 (8 to 76) | 23 (8 to 76) | 0.47 (0.00 to 0.81) | 0.70 (0.00 to 0.91) | 0.14 (0.07 to 0.37) | 41 | 20 |
 
-The cached evaluations hold only the last step. When the angle first came within 15 degrees, and whether it was still improving at the end, come from the replays with per-step logging (section 5, added after they ran).
+The cached evaluations hold only the last step. When the angle first came within 15 degrees, and whether it was still improving at the end, come from the replays with per-step logging: [push_by_position_n1_s1.md](push_by_position_n1_s1.md).
 
 ## 3. Steps to success against the 130-step limit
 
