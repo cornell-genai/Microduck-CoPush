@@ -574,3 +574,52 @@ DUCK_SIM_DUCK=duck-b scripts/sim.sh ctl health
 scripts/sim.sh realtime                      # real-time factor of the shared world
 COPUSH_PLACE=";0,0.20,0" scripts/sim.sh up   # spawn duck B at (0, 0.20) instead of (0, 0.5)
 ```
+
+## Running on RunPod (scripts/cloud/)
+
+RunPod rents computers by the hour. `scripts/cloud/` runs a CoPush job on a rented CPU machine (a "pod") and brings the
+results back, so the Mac stays free. First used for the z1 zero-shot run on 2026-12-31.
+
+**Machine type: `cpu5c` (CPU5 Compute-Optimized), 16 vCPUs, 32 GB RAM, $0.56 per hour (price on 2026-12-31).** Every
+Stage 3 scaling result (z1, f1, the specialists) uses this one type, so results inside the scaling experiments come from
+one machine type. A different type needs its own reproducibility check and a note in the run's README.
+
+**Secrets.** The RunPod API key lives only in `~/.config/copush/secrets.env` (one line, `RUNPOD_API_KEY=...`,
+permissions 600), outside the repo. Make the key on runpod.io under Settings, API Keys, with read and write access to
+pods. The scripts read it there and never print it. `create_pod.sh` also makes a no-passphrase SSH (secure shell) key
+used only for pods, `~/.config/copush/runpod_ssh_ed25519`. No GitHub token goes to a pod: code is copied with rsync.
+
+**Spending limits (the rules for f1 too).** No pod above $1.00 per hour (the scripts refuse). State the budget for a job
+before starting it; z1's was $15 and it used well under $1. Spend is this pod's hourly price times its running time
+(`stop_pod.sh` prints it), not the account total, since the account is shared. Every pod stops itself 6 hours after it
+is created unless you pass a longer time. For f1 (roughly a day of training) pass the hours you need, for example 30, and
+check the price times hours against the budget first: 30 hours is about $17. Never leave a pod or a network volume
+behind: run `stop_pod.sh` at the end and read its list. Other people's pods on the account are not ours; never touch them.
+
+**The steps.**
+
+```sh
+scripts/cloud/create_pod.sh cpu5c 16 0.60 6 copush-f1    # type, vCPUs, price limit per hour, hours until auto-stop, name
+scripts/cloud/sync_up.sh runs/stage2-nopartner-n1/s1/best.zip      # code, ../microduck_rl, data/policies, the policies named (sha256 checked)
+scripts/cloud/pod_ssh.sh 'sh /root/work/copush/scripts/cloud/pod_setup.sh'    # about 5 minutes: Python 3.12.4, the locked packages, a screenless renderer
+scripts/cloud/run_remote.sh repro 'scripts/rl.sh scripts/cloud/repro_check.py run --workers $WORKERS'
+scripts/cloud/sync_down.sh && /usr/bin/python3 scripts/cloud/repro_check.py compare      # must show no measurable difference before a real run
+scripts/cloud/run_remote.sh f1 'scripts/rl.sh scripts/rl/run_f1_finetune.py --workers $WORKERS'    # runs in tmux; survives disconnecting
+scripts/cloud/sync_down.sh --every 900 experiments/stage3-scaling/decentralized/f1-finetune &    # results back every 15 minutes
+scripts/cloud/pod_ssh.sh 'tail -3 /root/work/copush/runs/f1.log'   # the log ends with "EXIT <code>" when the job is done
+scripts/cloud/sync_down.sh experiments/stage3-scaling/decentralized/f1-finetune      # final sync
+scripts/cloud/stop_pod.sh                                 # terminates the pod (its disk is deleted), prints the cost, lists what is left
+```
+
+**What differs on the pod.** It is Linux, and the memory guard reads macOS tools, so the guard is off there
+(`MEMGUARD=off`, `COPUSH_MEM_LIMIT_GB=0`, set in `~/copush_env.sh` by `pod_setup.sh`) and evaluation workers are the
+core count minus 2 (`$WORKERS`, 14 on 16 vCPUs). MuJoCo renders clips without a screen through EGL (`MUJOCO_GL=egl`;
+`pod_setup.sh` tests EGL and falls back to OSMesa). Package versions are the same as the Mac's (microduck_rl's `uv.lock`
+plus the two pinned packages `scripts/rl.sh` adds); the pod's list is saved in `runs/cloud_pod_versions.txt` and should
+be copied into the run's results. `scripts/cloud/pod_exec.sh` runs a short command through RunPod's API when SSH is not
+up yet.
+
+**Episodes are not identical across machines.** On 2026-12-31 the pod and the Mac ran n1 seed 1 on the same 1,000
+starts: 2 episodes matched in every field, 826 ended the same way, and cooperative success differed by -0.5 points
+(-3.0 to +2.0) on the four test sets pooled, not measurable. So compare policies on one machine type, and rerun a
+baseline on the pod instead of reusing its Mac numbers.
