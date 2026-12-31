@@ -8,7 +8,8 @@
     "running a policy also needs the frozen walk/push ONNX policies: sh scripts/fetch_policies.sh",
     "the d2-push-l2-s2 and d2-rendezvous-r6-s1 assets were added to the release on 2026-11-25; their test_set numbers are on 200 starts with cooperative success (each duck at least 25% of the contact impulse) next to task success",
     "the d2-push-heavy-h3-s1/s2/s3 assets were added to the release on 2026-12-07; h3-s1 is the official heavy-box push policy; their success numbers are under the 80% overlap rule, with the centre rule next to them",
-    "the d2-push-nopartner-n1-s1/s2/s3 assets were added to the release on 2026-12-30: the Stage 2 no-partner students (3 seeds, all passed the n1 rule; no single official seed yet); their success numbers are under the 80% overlap rule on the clean heavy test set, with the centre rule next to them"
+    "the d2-push-nopartner-n1-s1/s2/s3 assets were added to the release on 2026-12-30: the Stage 2 no-partner students (3 seeds, all passed the n1 rule; no single official seed yet); their success numbers are under the 80% overlap rule on the clean heavy test set, with the centre rule next to them",
+    "the central-heavy-s1/s2 assets and the stand_s2 manifest entry are for PR 27 (central heavy box); stand_s2 was already on the release; their success numbers are under the centre rule; library versions and machine are in experiments/steering/heavy-box/VERSIONS.md"
   ],
   "policies": [
     {
@@ -531,6 +532,119 @@
           "dest": "runs/stage2-nopartner-n1/s3/config.yaml",
           "bytes": 3597,
           "sha256": "8cdbeda1036e802a9614655477d6976bf6573ee6f80e38b28bd8e8d0a3da822a"
+        }
+      ]
+    },
+    {
+      "name": "central-heavy-s1",
+      "run": "runs/steering/heavy-box-s1",
+      "description": "central controller (one network commands both ducks), stand-still seed 1 fine-tuned for 1M additional simulator steps on the heavy box (0.60 kg, 130-step push limit, reward v1.1-t130), seed 1, final checkpoint.",
+      "use": "the central heavy-box policy, seed 1 (PR 27). Scored under the centre rule; evaluate with experiments/steering/heavy-box/config.yaml, which pins success_rule: centre.",
+      "branch": "steering",
+      "pr": 27,
+      "git_commit": "9d9c3db",
+      "experiment_config": "experiments/steering/heavy-box/config.yaml",
+      "controller": {
+        "mode": "central"
+      },
+      "training_steps": 1001472,
+      "steps_counted": 1001472,
+      "warm_start": "runs/steering/stand-still-s1/model.zip",
+      "reward_version": "v1.1-t130",
+      "test_set": {
+        "file": "experiments/test_sets/stage1_heavy_clean_200.json",
+        "n": 200,
+        "success": 0.78,
+        "cooperative_success": 0.775,
+        "note": "one deterministic episode per start, 200 clean heavy-box starts, centre rule; noisy set 72.5% task and 72.0% cooperative success; experiments/steering/heavy-box/SUMMARY.md"
+      },
+      "files": [
+        {
+          "asset": "central-heavy-s1.zip",
+          "dest": "runs/steering/heavy-box-s1/model.zip",
+          "bytes": 174514,
+          "sha256": "4fd10389c118ca82fb3774433227173c606bb081c5430559f850ea594e474bdf"
+        },
+        {
+          "asset": "central-heavy-s1.config.yaml",
+          "dest": "runs/steering/heavy-box-s1/config.yaml",
+          "bytes": 3478,
+          "sha256": "6eef3c5e1a2ce89d33a88dce2866fc5792fff26f2f6f06cdd2d4d1d5854edf5e"
+        }
+      ]
+    },
+    {
+      "name": "central-heavy-s2",
+      "run": "runs/steering/heavy-box-s2",
+      "description": "central controller (one network commands both ducks), stand-still seed 2 fine-tuned for 1M additional simulator steps on the heavy box (0.60 kg, 130-step push limit, reward v1.1-t130), seed 2, final checkpoint.",
+      "use": "the central heavy-box policy, seed 2 (PR 27). Scored under the centre rule; evaluate with experiments/steering/heavy-box/config.yaml, which pins success_rule: centre.",
+      "branch": "steering",
+      "pr": 27,
+      "git_commit": "9d9c3db",
+      "experiment_config": "experiments/steering/heavy-box/config.yaml",
+      "controller": {
+        "mode": "central"
+      },
+      "training_steps": 1001472,
+      "steps_counted": 1001472,
+      "warm_start": "runs/steering/stand-still-s2/model.zip",
+      "reward_version": "v1.1-t130",
+      "test_set": {
+        "file": "experiments/test_sets/stage1_heavy_clean_200.json",
+        "n": 200,
+        "success": 0.725,
+        "cooperative_success": 0.72,
+        "note": "one deterministic episode per start, 200 clean heavy-box starts, centre rule; noisy set 68.5% task and 68.5% cooperative success; experiments/steering/heavy-box/SUMMARY.md"
+      },
+      "files": [
+        {
+          "asset": "central-heavy-s2.zip",
+          "dest": "runs/steering/heavy-box-s2/model.zip",
+          "bytes": 174510,
+          "sha256": "b3683ca5fd11b12aa4a908f667bdb252c59e95ac4bf1a8a65b44e43f9a3e9599"
+        },
+        {
+          "asset": "central-heavy-s2.config.yaml",
+          "dest": "runs/steering/heavy-box-s2/config.yaml",
+          "bytes": 3478,
+          "sha256": "defd81e1245658bfe0183cd417f7270addc01a4f95409347952a2eb47c9c164b"
+        }
+      ]
+    },
+    {
+      "name": "stand_s2",
+      "run": "runs/steering/stand-still-s2",
+      "description": "central controller with the stand-still action, seed 2, trained for 1M additional simulator steps on the light box from the released Stage 1 central policy; the warm start of central-heavy-s2. Already on the policies-v1 release.",
+      "use": "warm start for central heavy-box work, seed 2.",
+      "branch": "steering",
+      "pr": 27,
+      "git_commit": "a637d4c",
+      "experiment_config": "experiments/steering/stand-still/config.yaml",
+      "controller": {
+        "mode": "central"
+      },
+      "training_steps": 1001472,
+      "steps_counted": 1001472,
+      "warm_start": "runs/stage1-random-box-pose/model.zip",
+      "reward_version": "v1.1",
+      "test_set": {
+        "file": "experiments/test_sets/stage1_large.json",
+        "n": 200,
+        "success": 0.98,
+        "note": "one deterministic episode per start, 200 clean light-box starts; experiments/steering/SUMMARY.md"
+      },
+      "files": [
+        {
+          "asset": "stand_s2.zip",
+          "dest": "runs/steering/stand-still-s2/model.zip",
+          "bytes": 174503,
+          "sha256": "3233c1e397a85b37a435ae3f50a88827f88324c244e4567992efa9b7926eb616"
+        },
+        {
+          "asset": "stand_s2.config.yaml",
+          "dest": "runs/steering/stand-still-s2/config.yaml",
+          "bytes": 3333,
+          "sha256": "6f3c0bb1e68fbabe11b18b8c79793b32e35ec020225d0a11045dc56bc7f726b5"
         }
       ]
     }
