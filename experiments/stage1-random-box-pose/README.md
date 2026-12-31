@@ -12,7 +12,7 @@
 01_reference always starts from the same box pose. This stage asks whether it can push the box
 home from any pose in a range around that start. The one change from 01_reference is
 `env.box_start`: each episode offsets the box from its nominal pose by a uniform draw within
-±0.15 m in x, ±0.15 m in y and ±45° in yaw. The ducks are then placed against the long face
+±0.15 m in x, ±0.15 m in y and ±45° in yaw (the box start angle). The ducks are then placed against the long face
 of the box, so they start touching it. Everything else (reward v1.1, PPO settings, 8 envs, layout,
 target) comes from 01_reference. The resolved config differs from 01_reference's saved
 config only in `env.box_start` (checked with a diff).

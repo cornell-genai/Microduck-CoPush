@@ -5,7 +5,7 @@ are in [REWARD_LOG.md](REWARD_LOG.md), and the 5-minute demo is in [DEMO.md](DEM
 
 **Now (2026-11-12):** with both ducks starting against the box, PPO (the reinforcement learning
 coordinator) gets the box into a target 0.30 m to the side, which needs a turn. Trained on random box
-starts (up to 0.15 m off and 45 degrees turned), it succeeds on 72% of 50 fixed test starts it never
+starts (up to 0.15 m off and 45 degrees turned, the box start angle), it succeeds on 72% of 50 fixed test starts it never
 trained on, after extra practice on the hard starts. Stage 1 got 60%, its starting policy 50%, and the best
 script 32%. It still fails most starts where the box is turned more than 15 degrees to the positive side
 (4 of 17), because those need a long turn before the push.
@@ -18,7 +18,7 @@ script 32%. It still fails most starts where the box is turned more than 15 degr
 | 2026-11-12 | In contact, target 0.30 m to the side, 0.40 m ahead | Target moved to the side | No controller succeeds. The ducks can't turn the box in time | 10 per controller | [mp4](media/steer_overshoot.mp4) |
 | 2026-11-12 | In contact, target 0.30 m to the side, 0.60 m ahead | New `pivot_push` script and a reachability sweep | The script reaches this target 4 of 5 times, but duck A does 97% of the pushing | 5 randomized per target | [gif](media/overnight_pivot_push_script.gif) |
 | 2026-11-12 | Same layout, PPO | First PPO training on this layout (7 runs overnight) | PPO succeeds 60 to 80% across 3 seeds with random starts and ties the script. From the fixed start it trained on, it beats the script. None of the 4 tweaks changed results beyond the seed spread | 5 randomized + 1 fixed (preliminary) | [gif](media/overnight_ppo_success.gif) · [side by side](media/overnight_script_vs_ppo_side_by_side.mp4) |
-| 2026-11-12 | Stage 1: random box starts | **Box starts up to 0.15 m off and 45 degrees turned, ducks still against it** | PPO succeeds on 60% of test starts (the policy it started from: 50%, `pivot_push`: 32%). Fails almost every start turned more than 15 degrees to the positive side | 50 fixed held-out starts | [gif](media/stage1_pivot_push_vs_ppo_hard_start.gif) · [side by side](media/stage1_pivot_push_vs_ppo_hard_start.mp4) · [failure](media/stage1_failure_positive_angle.mp4) |
+| 2026-11-12 | Stage 1: random box starts | **Box starts up to 0.15 m off and 45 degrees turned (box start angle), ducks still against it** | PPO succeeds on 60% of test starts (the policy it started from: 50%, `pivot_push`: 32%). Fails almost every start turned more than 15 degrees to the positive side | 50 fixed held-out starts | [gif](media/stage1_pivot_push_vs_ppo_hard_start.gif) · [side by side](media/stage1_pivot_push_vs_ppo_hard_start.mp4) · [failure](media/stage1_failure_positive_angle.mp4) |
 | 2026-11-12 | Stage 1b: why one side fails | Diagnosis only, no training | Not a physical limit: pivoting turns the box about equally fast both ways, and the policy does turn the right way. The hard side needs about 55 degrees of turning before pushing, the easy side about 1. Stopped before training | 50 test starts + 60 turning trials | none |
 | **2026-11-12** | **Stage 1b: two fixes for the hard side** | **A: half of training starts on the hard side. B: time penalty 0.03 to 0.01 (reward v1.3)** | **A succeeds on 72% of test starts and B on 68% (stage 1: 60%), but on the hard side A wins only 4 of 17 and B 1 of 17 (stage 1: 2). B lets the ducks wait on hard starts. Keep A** | **50 fixed held-out starts** | [A side by side](media/stage1b_stage1_vs_a_long_turn.mp4) · [B waiting](media/stage1b_b_idle_drift.mp4) |
 | 2026-11-12 | Stage 1 range, decentralized | Each duck runs the same network on its own view (D1), or its own view plus the partner's position (D2); copied from stage 1, then PPO | D2 succeeds on 74% (5/17 on the hard side), D1 and centralized stage 1 on 60%; no lazy duck. One seed; central with similar extra training reached 72% (stage 1b A), so no worse than central rather than better | 50 fixed test starts | [video](media/decentral_stage1_vs_d2_hard_start.mp4) |
@@ -97,7 +97,7 @@ Side by side from the same start, script on the left and PPO on the right:
 
 Details: [experiments/stage1-random-box-pose/](../experiments/stage1-random-box-pose/README.md).
 
-- **The one change:** the box starts up to 0.15 m off its usual spot and turned up to 45 degrees.
+- **The one change:** the box starts up to 0.15 m off its usual spot and turned up to 45 degrees (the box start angle).
   The ducks are still placed against it. Training continued from the overnight reference policy.
 - **Auto-widen:** the range started at 20% of that and grew one step each time a check passed 70%.
   It reached the full range at 80k steps. Training stopped early at 980k steps (66 min), after 3

@@ -137,7 +137,7 @@ before starting Stage 3 work. In short:
   per N; cooperative success is each duck at least 1/(2N) of the pushing. 2 ducks reproduces today's
   task bit for bit. Details in `experiments/stage3-scaling/SETUP.md`.
 - **Scope:** the push phase only (ducks start docked, clean and L2 noise). A short approach and then
-  rendezvous for N ducks come later. The steering range (up to 45 degrees) stays until Stage 2's
+  rendezvous for N ducks come later. The steering range (box start angle up to 45 degrees) stays until Stage 2's
   per-angle results are in.
 - **decentralized-scale** (owner: Ashwin, folder `experiments/decentralized-scale/`): the Stage 2
   student on N = 1 to 5 with no changes (zero-shot), then fine-tuned for 50k, 200k and 1M steps, against
