@@ -67,9 +67,12 @@ pushes it into the target together, and the same policy keeps working as the tea
   77.5% and 72.0% cooperative success on clean starts, and 72.0% and 68.5% on noisy starts
   (200 starts per set). With either duck held idle, solo task success is 0–4.5% and cooperative
   success is 0%. On the original light-box set, task success falls to 25.5% and 28.0% from 96.0% and 98.5%; keep separate light- and heavy-box
-  policies. A paired comparison on the same official heavy sets finds central +4.6 points over D2
-  on clean overall (+0.9 to +8.3), with non-overlapping seed rates; on noisy overall the +2.1 point
-  difference (-1.8 to +6.0) is not measurable. By angle, clean middle starts and noisy middle starts
+  policies. Central and per-duck are about even at 2 ducks against h3, the current per-duck heavy-box
+  policy: central minus h3 is +0.08 points clean and -1.25 noisy in cooperative success under the
+  centre rule (central 2-seed mean against the h3 3-seed mean). The central results are preliminary.
+  The earlier paired comparison against D2 h1 on the same official heavy sets is kept: +4.6 points
+  clean (+0.9 to +8.3), with non-overlapping seed rates; +2.1 noisy (-1.8 to +6.0, no measurable
+  difference). By angle in that earlier h1 comparison, clean middle starts and noisy middle starts
   favor central; the other per-angle comparisons show no measurable difference. The intervals are
   conditional on these training seeds. Full results and methods:
   [heavy-box summary](experiments/steering/heavy-box/SUMMARY.md).
@@ -109,8 +112,10 @@ pushes it into the target together, and the same policy keeps working as the tea
   how often a person disagrees with the metric.
 - **Central controller on the heavy box** (Anmol, [steering](experiments/steering/README.md), PR #27):
   the central stand-still policies fine-tuned for 1M steps reach 72.0 to 77.5% cooperative success on
-  clean starts (2 seeds). Against D2 (h1) on the same starts: +4.6 points (+0.9 to +8.3) clean, no
-  measurable difference with start noise; training histories differ, so this is a policy comparison,
+  clean starts (2 seeds). Central and per-duck are about even at 2 ducks against h3: central minus h3
+  is +0.08 points clean and -1.25 noisy in cooperative success under the centre rule (central
+  2-seed mean against the h3 3-seed mean). The central results are preliminary; training histories
+  differ, so this is a policy comparison,
   not an architecture comparison.
 - **Earlier, light box:** Stage 1 random box pose, the central vs decentralized comparisons (D1, D2,
   distilled, from scratch) and partner sensing by chirps are in [experiments/HISTORY.md](experiments/HISTORY.md)

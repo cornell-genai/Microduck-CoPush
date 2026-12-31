@@ -246,9 +246,12 @@ an equal-budget continuation control, and is not an architecture comparison with
 
 Both 1M-step seeds and the full evaluation finished on 2026-12-05. Results, confidence intervals,
 angle breakdowns, solo diagnostics, and representative clips are in
-[heavy-box/SUMMARY.md](heavy-box/SUMMARY.md). On the shared held-out sets, central has a +4.6-point
-cooperative-success difference over D2 on clean starts (paired 95% CI +0.9 to +8.3;
-seed rates do not overlap) and +2.1 on noisy starts (-1.8 to +6.0; no measurable difference).
+[heavy-box/SUMMARY.md](heavy-box/SUMMARY.md). On the shared held-out sets, central and per-duck are
+about even at 2 ducks against h3, the current per-duck heavy-box policy: central minus h3 is +0.08
+points clean and -1.25 noisy in cooperative success under the centre rule (central 2-seed mean
+against the h3 3-seed mean). The central results are preliminary. The earlier comparison against
+D2 h1 is kept: +4.6 points on clean starts (paired 95% CI +0.9 to +8.3; seed rates do not overlap)
+and +2.1 on noisy starts (-1.8 to +6.0; no measurable difference).
 The heavy-box policy has poor light-box retention, so preserve the original light-box policies.
 This is a policy comparison, not an architecture-only test: training histories and budgets differ,
 and intervals are conditional on two central and three D2 training seeds.
