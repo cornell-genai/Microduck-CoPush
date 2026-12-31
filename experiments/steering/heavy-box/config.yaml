@@ -10,7 +10,7 @@ check_set: experiments/test_sets/stage1_heavy_checks.json
 overrides:
   controller: {mode: central}
   box: {mass: 0.60, mass_range: null}
-  reward: {version: v1.1-t130, cooperation_mode: none}
+  reward: {version: v1.1-t130, cooperation_mode: none, success_rule: centre}  # Keeps the centre rule this run was trained and scored with.
   rl: {eval_every: 20000}
   metrics: {cooperative_share: 0.25}
   env:
