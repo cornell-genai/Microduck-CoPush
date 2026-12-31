@@ -54,7 +54,8 @@ student is +5.7 (+0.0 to +11.3) on L1, measurable, and +5.7 (-0.1 to +11.4) on n
 
 ## Where the student loses ground: the long clockwise turns
 
-Cooperative success by the box's start angle (clean test set; the other sets are in results.md):
+Cooperative success by **box start angle** (the `dyaw` of a start, how far the box starts rotated from the target's
+heading; this is not the turn needed, see the addendum below) (clean test set; the other sets are in results.md):
 
 | policy | turned < -15 deg (67 starts) | -15 to +15 deg (70) | turned > +15 deg (63) |
 |---|---|---|---|
@@ -73,6 +74,40 @@ long-turn bin: pooled over the four test sets the three n1 seeds together win 45
 44.6% of far ones (teacher 46.5, 39.6 and 41.9%), and each cell holds only 17 to 34 starts. The one clear case is seed 1
 on L2 and L1, where close starts are worst (18% and 29% against 45% far). The full distance-by-angle tables for every
 policy are in [results/results.md](results/results.md#cooperative-success-by-target-distance-and-box-angle-test-sets).
+
+## Addendum (2026-12-30): the same breakdown by turn needed
+
+The table in "Where the student loses ground" above is by **box start angle**: how far the box starts rotated from the
+target's heading (the `dyaw` of a start, at most 45 degrees). That is a task setting, not the size of the turn. The
+angle that measures the turn is the **turn needed**: the clockwise rotation that points the box's pushing face at the
+target centre (`copush.angles.turn_needed_deg`; both terms are defined in [AGENTS.md](../../../AGENTS.md)). On the heavy
+test sets it runs from -24 to +79 degrees. The tables below redo the breakdown by turn needed from the same cached
+episodes (nothing was re-run, and no other number in this summary changes). Cells are cooperative successes / starts,
+80% rule; intervals, task success and the check set are in [results/by_turn_needed.md](results/by_turn_needed.md)
+(made by `scripts/rl/turn_needed_table.py`).
+
+Clean test set (200 starts):
+
+| policy | below -15 | -15 to +15 | +15 to +45 | above +45 |
+|---|---|---|---|---|
+| teacher (h3 seed 1) | 6/8 (75%) | 64/68 (94%) | 60/68 (88%) | 19/56 (34%) |
+| n1 seed 1 | 8/8 (100%) | 68/68 (100%) | 58/68 (85%) | 13/56 (23%) |
+| n1 seed 2 | 6/8 (75%) | 63/68 (93%) | 55/68 (81%) | 32/56 (57%) |
+| n1 seed 3 | 8/8 (100%) | 68/68 (100%) | 57/68 (84%) | 18/56 (32%) |
+
+Four test sets pooled (800 episodes per policy):
+
+| policy | below -15 | -15 to +15 | +15 to +45 | above +45 |
+|---|---|---|---|---|
+| teacher (h3 seed 1) | 28/33 (85%) | 250/264 (95%) | 227/274 (83%) | 81/229 (35%) |
+| n1 seed 1 | 31/33 (94%) | 258/264 (98%) | 238/274 (87%) | 50/229 (22%) |
+| n1 seed 2 | 22/33 (67%) | 237/264 (90%) | 242/274 (88%) | 104/229 (45%) |
+| n1 seed 3 | 30/33 (91%) | 254/264 (96%) | 228/274 (83%) | 79/229 (34%) |
+
+What it shows: the weak spot is narrower than the box-start-angle table suggests. Turns needed between +15 and +45
+degrees are fine (83 to 88% pooled). The losses are in turns needed above +45 degrees, where every policy drops to
+22 to 45% pooled (teacher 35%, n1 seeds 22, 45 and 34%). The old "turned > +15 deg" column mixed
+these two groups, and its "turned < -15 deg" column is mostly starts whose turn needed is small.
 
 ## Failures, falls and the solo test
 

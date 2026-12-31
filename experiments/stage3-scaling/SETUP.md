@@ -43,7 +43,7 @@ Box length is 0.28 + 0.20 (N - 2) m for N of 2 or more: each extra duck adds one
 is 0.12 m longer than the box, as today's 0.40 m target is for the 0.28 m box, and 0.20 m wide. Depth
 and height stay 0.10 and 0.09 m. Everything else is h3's task: the overnight layout (target 0.60 m
 ahead and 0.30 m to the right of the nominal box), Stage 1's box start range (dx, dy within 0.15 m,
-yaw within 45 degrees), the L2 duck start noise, the stand-still action, the 80% overlap rule with the
+box start angle within 45 degrees), the L2 duck start noise, the stand-still action, the 80% overlap rule with the
 overlap reward (`w_overlap` 8.0), and a time penalty that costs 3 over a full episode whatever the step
 limit (`reward.time_penalty_total: 3.0`; N = 2 keeps h3's per-step value, which is the same number).
 The per-N configs are `configs/n1.yaml` to `configs/n5.yaml`; their `scaling:` block states the

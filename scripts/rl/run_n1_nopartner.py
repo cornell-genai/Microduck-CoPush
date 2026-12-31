@@ -41,6 +41,7 @@ os.chdir(ROOT)
 
 import run_h1_heavy_finetune as H  # noqa: E402
 import run_h3_overlap as R  # noqa: E402
+from copush import angles  # noqa: E402
 from copush import cooperation as C  # noqa: E402
 from copush.experiments import load_stage, load_test_set  # noqa: E402
 
@@ -155,8 +156,25 @@ def make_gifs(ev, run, config, label, policy, th) -> list:
 
 # ── report helpers ───────────────────────────────────────────────────────────
 
+def by_turn_needed(key: str, eps: list, th: float) -> dict:
+    """Cooperative and task success (80% rule) by turn needed (copush.angles): the four bins every breakdown uses."""
+    doc = load_test_set(R.SETS[key][0])
+    return angles.by_turn_needed(eps, doc["starts"], doc["target"],
+                                 {"cooperative": lambda e: R.coop(e, "new", th), "task": lambda e: e["success_overlap"]})
+
+
+def turn_table(title: str, rows: dict) -> list:
+    L = [f"{title}: cooperative success / task success (80% rule) by turn needed (the clockwise rotation that points the pushing face at the target)", "",
+         "| policy | " + " | ".join(angles.TURN_BIN_NAMES) + " |", "|---|" + "---|" * len(angles.TURN_BIN_NAMES)]
+    for n, b in rows.items():
+        L.append(f"| {n} | " + " | ".join(f"{c['cooperative']}/{c['n']} ({100 * c['cooperative'] / c['n']:.0f}%) / {c['task']}/{c['n']}" if c["n"] else "none"
+                                          for c in b.values()) + " |")
+    return L + [""]
+
+
 def by_angle(key: str, eps: list, th: float) -> dict:
-    """Cooperative and task success (80% rule) by the box's start angle (the set's dyaw): three sides."""
+    """Cooperative and task success (80% rule) by the BOX START ANGLE (the set's dyaw, not turn needed): three sides. Kept for
+    the tables n1's summary was written with; new breakdowns use by_turn_needed."""
     starts = load_test_set(R.SETS[key][0])["starts"]
     out = {}
     for name, test in SIDES:
@@ -200,7 +218,7 @@ def angle_distance_table(policy_name: str, per_set: dict) -> list:
 
 
 def angle_table(title: str, rows: dict) -> list:
-    L = [f"{title}: cooperative success / task success (80% rule) by the box's start angle", "",
+    L = [f"{title}: cooperative success / task success (80% rule) by the box start angle (the start's dyaw; not turn needed)", "",
          "| policy | " + " | ".join(s for s, _ in SIDES) + " |", "|---|" + "---|" * len(SIDES)]
     for n, b in rows.items():
         L.append(f"| {n} | " + " | ".join(f"{c['cooperative']}/{c['n']} ({100 * c['cooperative'] / c['n']:.0f}%) / {c['task']}/{c['n']}" if c["n"] else "none"
@@ -276,6 +294,7 @@ def run(a) -> int:
         E_[key] = {p: {m: ev(p, pols[p], key, m) for m in modes_of(p)} for p in pols}
     S = {key: {p: {m: R.summarize(e, th) for m, e in v.items()} for p, v in d.items()} for key, d in E_.items()}
     A = {key: {p: by_angle(key, v["both"], th) for p, v in d.items()} for key, d in E_.items()}
+    T = {key: {p: by_turn_needed(key, v["both"], th) for p, v in d.items()} for key, d in E_.items()}
     AD = {key: {p: by_angle_distance(key, E_[key][p]["both"], th) for p in ["teacher"] + list(picks)} for key in R.TEST_ORDER}
     pair = {}
     if picks:
@@ -312,7 +331,7 @@ def run(a) -> int:
            "teacher": {"path": teacher, "sha256": n["teacher_sha256"], "tag": TEACHER_TAG},
            "distilled": {"path": ds["student"], "sha256": ds["sha256"], "tag": STUDENT_TAG, "rounds": ds["report"]["variants"]["n1"]["rounds"],
                          "obs_size": ds["report"]["variants"]["n1"]["obs_size"], "n_train_steps": ds["report"]["n_train_steps"]},
-           "seeds": seeds_res, "names": names, "policies": pols, "summary": S, "by_angle": A, "by_angle_distance": AD, "paired": pair, "decision": dec,
+           "seeds": seeds_res, "names": names, "policies": pols, "summary": S, "by_angle": A, "by_turn_needed": T, "by_angle_distance": AD, "paired": pair, "decision": dec,
            "best": best, "gifs": gifs, "sets": {k: v[0] for k, v in R.SETS.items()}}
     os.makedirs(rp(results), exist_ok=True)
     H.write_json(os.path.join(results, "results.json"), doc, indent=1)
@@ -350,6 +369,7 @@ def run(a) -> int:
     for key in S:
         L += R.table(title[key], {names[p]: S[key][p]["both"] for p in pols},
                      {names[p]: {m: S[key][p][m] for m in ("A_idle", "B_idle") if m in S[key][p]} for p in pols})
+        L += turn_table(title[key].split(" (")[0], {names[p]: T[key][p] for p in pols})
         L += angle_table(title[key].split(" (")[0], {names[p]: A[key][p] for p in pols})
         if picks:
             for ref, lab in (("students_vs_teacher", f"n1 (the {len(picks)} seeds averaged per start) minus the teacher"),
