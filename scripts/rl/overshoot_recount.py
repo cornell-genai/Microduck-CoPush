@@ -138,6 +138,10 @@ def episode_row(e: dict, key: str) -> tuple:
         row["at_old_step"] = {"dist": pl[i]["dist"], "overlap": pl[i]["overlap"], "aim_past_deg": round(past[i], 3),
                               "heading_past_deg": round(head[i], 3), "arc_allowed_deg": round(allowed[i], 3),
                               "in_approach": i < gate, "t": pl[i]["t"]}
+    if d["overshoot_step"] is not None:
+        i = next(j for j, r in enumerate(pl) if r["step"] == d["overshoot_step"])
+        row["at_aim_overshoot_step"] = {"t": pl[i]["t"], "dist": pl[max(0, i - 1)]["dist"], "overlap": pl[max(0, i - 1)]["overlap"],
+                                        "heading_past_deg": round(head[max(0, i - 1)], 3), "aim_past_deg": round(past[i], 3)}
     sl = slip_angles(pl)
     row["slip_steps"], row["slip_median_deg"] = len(sl), (round(quant(sl, 0.5), 2) if sl else None)
     order = position_order(pl)
@@ -213,7 +217,19 @@ def summarise(n: int, pairs: list) -> dict:
         "start_aim_heading_deg": spread([r["start_aim_heading_deg"] for r in rows]),
         "aim_heading_more_than_15_past": sum(r["side"] * r["start_aim_heading_deg"] > O.TOL for r in rows),
         "start_dist_m": spread([r["start_dist"] for r in rows])}
-    groups = {"all": rows, "success": [r for r in rows if r["success"]], "failure": [r for r in rows if not r["success"]]}
+    aos = [r for r in rows if r["overshoot_step"] is not None]
+    out["at_aim_overshoot_step"] = {
+        "episodes": len(aos), "time_s": spread([r["at_aim_overshoot_step"]["t"] for r in aos]),
+        "dist_m": spread([r["at_aim_overshoot_step"]["dist"] for r in aos]),
+        "overlap": spread([r["at_aim_overshoot_step"]["overlap"] for r in aos]),
+        "heading_past_deg": spread([r["at_aim_overshoot_step"]["heading_past_deg"] for r in aos]),
+        "peak_aim_past_deg": spread([r["peak_past_deg"] for r in aos]),
+        "ids": ["%s %d" % (r["set"], r["id"]) for r in aos],
+        "ids_far": ["%s %d" % (r["set"], r["id"]) for r in aos if r["far_overshoot_step"] is not None]}
+    groups = {"all": rows, "success": [r for r in rows if r["success"]], "failure": [r for r in rows if not r["success"]],
+              "aim short": [r for r in rows if r["category"] == "short"], "aim reached": [r for r in rows if r["category"] == "reached"],
+              "aim overshoot": [r for r in rows if r["category"] == "overshoot"],
+              "ends in the target, heading past": [r for r in rows if r["end_past_in_target"]]}
     out["aim_and_endings"] = {}
     for name, g in groups.items():
         free = [r for r in g if not r["reached_target"]]      # the box never came within 0.10 m: the end aim is meaningful
@@ -353,6 +369,19 @@ def write_md(path: str, out: dict) -> None:
         L.append("| %d | %d | %s | %s | %s | %s | %d / %d / %d |" % (
             n, a["episodes"], sp(a["time_s"]), sp(a["dist_m"], 2), frac(a["overlap_above_0"], a["episodes"]), sp(a["aim_past_deg"]),
             a["face_still_short_by_more_than_15"], a["face_within_15"], a["face_more_than_15_past"]))
+    L += ["", "## Where the box is at an aim overshoot", "",
+          "At the first step with the face more than 15 degrees past the target centre. Median (25th to 75th percentile; range).", "",
+          "| N | episodes | which (set and start id; * = also with the approach ending at 0.27 m) | time (s) | distance to the target centre (m) | "
+          "share of the box inside | heading past the target's heading (deg) | most the face got past the target centre (deg) |",
+          "|---|---|---|---|---|---|---|---|"]
+    for n in ns:
+        a = out["n"][str(n)]["at_aim_overshoot_step"]
+        if not a["episodes"]:
+            L.append("| %d | 0 | | | | | | |" % n)
+            continue
+        L.append("| %d | %d | %s | %s | %s | %s | %s | %s |" % (
+            n, a["episodes"], ", ".join(x + ("*" if x in a["ids_far"] else "") for x in a["ids"]), sp(a["time_s"]), sp(a["dist_m"], 2),
+            sp(a["overlap"], 2), sp(a["heading_past_deg"]), sp(a["peak_aim_past_deg"])))
     L += ["", "## The aim over the approach, and how episodes end", "",
           "Peak aim past: the furthest the face got toward (negative) or past (positive) the target centre on the approach. "
           "Most heading past and end heading past are against the target's heading. Median (25th to 75th percentile; range).", "",

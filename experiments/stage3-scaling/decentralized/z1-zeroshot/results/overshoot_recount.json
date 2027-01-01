@@ -308,6 +308,61 @@
      "max": 0.8437
     }
    },
+   "at_aim_overshoot_step": {
+    "episodes": 6,
+    "time_s": {
+     "n": 6,
+     "median": 17.6,
+     "q25": 16.35,
+     "q75": 19.75,
+     "min": 15.2,
+     "max": 23.4
+    },
+    "dist_m": {
+     "n": 6,
+     "median": 0.23271999999999998,
+     "q25": 0.1891725,
+     "q75": 0.37729250000000003,
+     "min": 0.14416,
+     "max": 0.43003
+    },
+    "overlap": {
+     "n": 6,
+     "median": 0.142075,
+     "q25": 0.0037275,
+     "q75": 0.3486575,
+     "min": 0.0,
+     "max": 0.40898
+    },
+    "heading_past_deg": {
+     "n": 6,
+     "median": 64.29299999999999,
+     "q25": 52.06325,
+     "q75": 69.95275,
+     "min": 46.304,
+     "max": 78.892
+    },
+    "peak_aim_past_deg": {
+     "n": 6,
+     "median": 21.5605,
+     "q25": 17.613,
+     "q75": 25.50425,
+     "min": 16.297,
+     "max": 38.389
+    },
+    "ids": [
+     "clean 72",
+     "clean 122",
+     "L2 9",
+     "L2 69",
+     "L2 116",
+     "L2 117"
+    ],
+    "ids_far": [
+     "L2 9",
+     "L2 69"
+    ]
+   },
    "aim_and_endings": {
     "all": {
      "episodes": 60,
@@ -723,6 +778,561 @@
       "q25": 36.787,
       "q75": 46.061,
       "min": 27.728,
+      "max": 62.082
+     }
+    },
+    "aim short": {
+     "episodes": 32,
+     "peak_aim_past_deg": {
+      "n": 32,
+      "median": -32.629000000000005,
+      "q25": -41.1045,
+      "q75": -28.420749999999998,
+      "min": -65.427,
+      "max": -19.189
+     },
+     "start_aim_heading_past_deg": {
+      "n": 32,
+      "median": 32.031,
+      "q25": 24.0185,
+      "q75": 35.520250000000004,
+      "min": 14.609,
+      "max": 42.189
+     },
+     "most_heading_past_t": {
+      "n": 32,
+      "median": 15.600000000000001,
+      "q25": 12.3,
+      "q75": 17.15,
+      "min": 0.2,
+      "max": 25.6
+     },
+     "most_heading_past_dist_m": {
+      "n": 32,
+      "median": 0.25914000000000004,
+      "q25": 0.1467,
+      "q75": 0.3455325,
+      "min": 0.06351,
+      "max": 0.83928
+     },
+     "turned_back_deg": {
+      "n": 32,
+      "median": 25.0485,
+      "q25": 17.04175,
+      "q75": 31.784750000000003,
+      "min": 0.0,
+      "max": 42.891
+     },
+     "end_turn_back_rate_dps": {
+      "n": 32,
+      "median": 0.093,
+      "q25": 0.0,
+      "q75": 2.33875,
+      "min": -6.222,
+      "max": 7.301
+     },
+     "aim_sign_changes": {
+      "n": 32,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0,
+      "max": 0
+     },
+     "most_heading_past_deg": {
+      "n": 32,
+      "median": 39.4675,
+      "q25": 28.62925,
+      "q75": 52.3205,
+      "min": -33.747,
+      "max": 66.863
+     },
+     "end_heading_past_deg": {
+      "n": 32,
+      "median": 12.3935,
+      "q25": 8.16825,
+      "q75": 22.32425,
+      "min": -33.753,
+      "max": 58.099
+     },
+     "end_dist_m": {
+      "n": 32,
+      "median": 0.1655,
+      "q25": 0.1175,
+      "q75": 0.224,
+      "min": 0.05,
+      "max": 0.839
+     },
+     "end_overlap": {
+      "n": 32,
+      "median": 0.3285,
+      "q25": 0.1755,
+      "q75": 0.66075,
+      "min": 0.0,
+      "max": 0.961
+     },
+     "end_heading": {
+      "short": 1,
+      "within": 19,
+      "past": 12
+     },
+     "end_in_target": 5,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 2,
+      "in target, heading past": 3,
+      "not in target, heading short": 1,
+      "not in target, heading within": 17,
+      "not in target, heading past": 9
+     },
+     "came_within_gate": 7,
+     "never_within_gate": {
+      "episodes": 25,
+      "end_aim_past_deg": {
+       "n": 25,
+       "median": -108.149,
+       "q25": -121.941,
+       "q75": -71.27,
+       "min": -138.634,
+       "max": -25.973
+      },
+      "end_face_short_by_more_than_15": 25,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {
+      "fall": 4,
+      "success": 2,
+      "timeout": 26
+     },
+     "falls": 4,
+     "entered_target": 8,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 8
+     },
+     "entry_heading_past_deg": {
+      "n": 8,
+      "median": 38.807,
+      "q25": 30.223,
+      "q75": 45.65075,
+      "min": 27.728,
+      "max": 50.551
+     }
+    },
+    "aim reached": {
+     "episodes": 22,
+     "peak_aim_past_deg": {
+      "n": 22,
+      "median": -2.1660000000000004,
+      "q25": -12.14225,
+      "q75": 1.5345,
+      "min": -14.748,
+      "max": 12.992
+     },
+     "start_aim_heading_past_deg": {
+      "n": 22,
+      "median": 28.687,
+      "q25": 25.365,
+      "q75": 31.19875,
+      "min": 16.51,
+      "max": 36.689
+     },
+     "most_heading_past_t": {
+      "n": 22,
+      "median": 16.8,
+      "q25": 13.850000000000001,
+      "q75": 18.349999999999998,
+      "min": 11.6,
+      "max": 22.0
+     },
+     "most_heading_past_dist_m": {
+      "n": 22,
+      "median": 0.27135,
+      "q25": 0.217335,
+      "q75": 0.32487750000000004,
+      "min": 0.1138,
+      "max": 0.43596
+     },
+     "turned_back_deg": {
+      "n": 22,
+      "median": 40.105000000000004,
+      "q25": 33.8705,
+      "q75": 42.743500000000004,
+      "min": 14.649,
+      "max": 54.4
+     },
+     "end_turn_back_rate_dps": {
+      "n": 22,
+      "median": 2.5785,
+      "q25": 1.6585,
+      "q75": 5.88,
+      "min": -0.084,
+      "max": 12.857
+     },
+     "aim_sign_changes": {
+      "n": 22,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 2.0,
+      "min": 0,
+      "max": 4
+     },
+     "most_heading_past_deg": {
+      "n": 22,
+      "median": 61.348,
+      "q25": 50.272999999999996,
+      "q75": 67.00825,
+      "min": 21.595,
+      "max": 78.781
+     },
+     "end_heading_past_deg": {
+      "n": 22,
+      "median": 18.523,
+      "q25": 12.111749999999999,
+      "q75": 23.544999999999998,
+      "min": 5.783,
+      "max": 55.271
+     },
+     "end_dist_m": {
+      "n": 22,
+      "median": 0.0775,
+      "q25": 0.05,
+      "q75": 0.0995,
+      "min": 0.028,
+      "max": 0.188
+     },
+     "end_overlap": {
+      "n": 22,
+      "median": 0.85,
+      "q25": 0.5762499999999999,
+      "q75": 0.9562499999999999,
+      "min": 0.303,
+      "max": 1.0
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 8,
+      "past": 14
+     },
+     "end_in_target": 13,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 6,
+      "in target, heading past": 7,
+      "not in target, heading short": 0,
+      "not in target, heading within": 2,
+      "not in target, heading past": 7
+     },
+     "came_within_gate": 17,
+     "never_within_gate": {
+      "episodes": 5,
+      "end_aim_past_deg": {
+       "n": 5,
+       "median": -125.238,
+       "q25": -127.107,
+       "q75": -108.331,
+       "min": -127.605,
+       "max": -77.538
+      },
+      "end_face_short_by_more_than_15": 5,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {
+      "success": 6,
+      "timeout": 16
+     },
+     "falls": 0,
+     "entered_target": 20,
+     "entry_heading": {
+      "short": 0,
+      "within": 1,
+      "past": 19
+     },
+     "entry_heading_past_deg": {
+      "n": 20,
+      "median": 37.729,
+      "q25": 27.62125,
+      "q75": 42.593999999999994,
+      "min": 10.768,
+      "max": 62.082
+     }
+    },
+    "aim overshoot": {
+     "episodes": 6,
+     "peak_aim_past_deg": {
+      "n": 6,
+      "median": 21.5605,
+      "q25": 17.613,
+      "q75": 25.50425,
+      "min": 16.297,
+      "max": 38.389
+     },
+     "start_aim_heading_past_deg": {
+      "n": 6,
+      "median": 31.1605,
+      "q25": 28.67825,
+      "q75": 35.43825,
+      "min": 22.404,
+      "max": 37.855
+     },
+     "most_heading_past_t": {
+      "n": 6,
+      "median": 17.2,
+      "q25": 16.25,
+      "q75": 19.950000000000003,
+      "min": 16.2,
+      "max": 24.2
+     },
+     "most_heading_past_dist_m": {
+      "n": 6,
+      "median": 0.20497500000000002,
+      "q25": 0.184935,
+      "q75": 0.360075,
+      "min": 0.17369,
+      "max": 0.40596
+     },
+     "turned_back_deg": {
+      "n": 6,
+      "median": 36.8765,
+      "q25": 29.916249999999998,
+      "q75": 41.54625,
+      "min": 2.662,
+      "max": 50.88
+     },
+     "end_turn_back_rate_dps": {
+      "n": 6,
+      "median": 0.8230000000000001,
+      "q25": 0.357,
+      "q75": 3.6972500000000004,
+      "min": 0.016,
+      "max": 8.125
+     },
+     "aim_sign_changes": {
+      "n": 6,
+      "median": 1.0,
+      "q25": 1.0,
+      "q75": 1.0,
+      "min": 1,
+      "max": 2
+     },
+     "most_heading_past_deg": {
+      "n": 6,
+      "median": 65.526,
+      "q25": 54.32525,
+      "q75": 73.55425,
+      "min": 50.034,
+      "max": 79.772
+     },
+     "end_heading_past_deg": {
+      "n": 6,
+      "median": 31.619,
+      "q25": 23.179,
+      "q75": 42.81225,
+      "min": 10.091,
+      "max": 49.448
+     },
+     "end_dist_m": {
+      "n": 6,
+      "median": 0.1005,
+      "q25": 0.07325,
+      "q75": 0.187,
+      "min": 0.068,
+      "max": 0.37
+     },
+     "end_overlap": {
+      "n": 6,
+      "median": 0.5475,
+      "q25": 0.11099999999999999,
+      "q75": 0.741,
+      "min": 0.0,
+      "max": 0.785
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 1,
+      "past": 5
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 1,
+      "not in target, heading past": 5
+     },
+     "came_within_gate": 3,
+     "never_within_gate": {
+      "episodes": 3,
+      "end_aim_past_deg": {
+       "n": 3,
+       "median": 17.819,
+       "q25": -8.0475,
+       "q75": 19.1615,
+       "min": -33.914,
+       "max": 20.504
+      },
+      "end_face_short_by_more_than_15": 1,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 2
+     },
+     "reasons": {
+      "timeout": 6
+     },
+     "falls": 0,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "ends in the target, heading past": {
+     "episodes": 10,
+     "peak_aim_past_deg": {
+      "n": 10,
+      "median": 1.412,
+      "q25": -18.391750000000002,
+      "q75": 4.79625,
+      "min": -38.108,
+      "max": 12.992
+     },
+     "start_aim_heading_past_deg": {
+      "n": 10,
+      "median": 31.8585,
+      "q25": 26.991,
+      "q75": 33.022999999999996,
+      "min": 22.404,
+      "max": 36.689
+     },
+     "most_heading_past_t": {
+      "n": 10,
+      "median": 18.299999999999997,
+      "q25": 17.75,
+      "q75": 19.7,
+      "min": 16.4,
+      "max": 22.0
+     },
+     "most_heading_past_dist_m": {
+      "n": 10,
+      "median": 0.15471000000000001,
+      "q25": 0.1387275,
+      "q75": 0.217805,
+      "min": 0.09695,
+      "max": 0.33397
+     },
+     "turned_back_deg": {
+      "n": 10,
+      "median": 36.6485,
+      "q25": 33.70625,
+      "q75": 42.5955,
+      "min": 18.785,
+      "max": 45.427
+     },
+     "end_turn_back_rate_dps": {
+      "n": 10,
+      "median": 1.661,
+      "q25": 1.21475,
+      "q75": 2.9619999999999997,
+      "min": 0.0,
+      "max": 12.857
+     },
+     "aim_sign_changes": {
+      "n": 10,
+      "median": 1.5,
+      "q25": 0.0,
+      "q75": 2.0,
+      "min": 0,
+      "max": 4
+     },
+     "most_heading_past_deg": {
+      "n": 10,
+      "median": 64.6675,
+      "q25": 58.60275,
+      "q75": 69.4805,
+      "min": 36.082,
+      "max": 78.781
+     },
+     "end_heading_past_deg": {
+      "n": 10,
+      "median": 23.9965,
+      "q25": 19.55525,
+      "q75": 27.24825,
+      "min": 17.297,
+      "max": 55.271
+     },
+     "end_dist_m": {
+      "n": 10,
+      "median": 0.051000000000000004,
+      "q25": 0.0395,
+      "q75": 0.07325000000000001,
+      "min": 0.028,
+      "max": 0.088
+     },
+     "end_overlap": {
+      "n": 10,
+      "median": 0.8835,
+      "q25": 0.85225,
+      "q75": 0.94675,
+      "min": 0.81,
+      "max": 1.0
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 10
+     },
+     "end_in_target": 10,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 10,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 10,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {
+      "timeout": 10
+     },
+     "falls": 0,
+     "entered_target": 10,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 10
+     },
+     "entry_heading_past_deg": {
+      "n": 10,
+      "median": 42.528499999999994,
+      "q25": 38.46125,
+      "q75": 50.094500000000004,
+      "min": 28.681,
       "max": 62.082
      }
     }
@@ -1269,6 +1879,51 @@
      "max": 0.84333
     }
    },
+   "at_aim_overshoot_step": {
+    "episodes": 0,
+    "time_s": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "dist_m": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "overlap": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "heading_past_deg": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "peak_aim_past_deg": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "ids": [],
+    "ids_far": []
+   },
    "aim_and_endings": {
     "all": {
      "episodes": 60,
@@ -1671,6 +2326,554 @@
       "timeout": 46
      },
      "falls": 13,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim short": {
+     "episodes": 60,
+     "peak_aim_past_deg": {
+      "n": 60,
+      "median": -53.4425,
+      "q25": -60.2095,
+      "q75": -48.52825,
+      "min": -78.089,
+      "max": -27.536
+     },
+     "start_aim_heading_past_deg": {
+      "n": 60,
+      "median": 29.631,
+      "q25": 24.192,
+      "q75": 33.789500000000004,
+      "min": 14.609,
+      "max": 42.183
+     },
+     "most_heading_past_t": {
+      "n": 60,
+      "median": 23.4,
+      "q25": 23.05,
+      "q75": 23.4,
+      "min": 1.2,
+      "max": 23.4
+     },
+     "most_heading_past_dist_m": {
+      "n": 60,
+      "median": 0.584665,
+      "q25": 0.5249925,
+      "q75": 0.646025,
+      "min": 0.33032,
+      "max": 0.80249
+     },
+     "turned_back_deg": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0.0,
+      "max": 0.952
+     },
+     "end_turn_back_rate_dps": {
+      "n": 60,
+      "median": -0.676,
+      "q25": -0.98125,
+      "q75": -0.446,
+      "min": -3.076,
+      "max": 0.374
+     },
+     "aim_sign_changes": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0,
+      "max": 0
+     },
+     "most_heading_past_deg": {
+      "n": 60,
+      "median": -3.4429999999999996,
+      "q25": -8.173,
+      "q75": 1.88825,
+      "min": -36.815,
+      "max": 37.092
+     },
+     "end_heading_past_deg": {
+      "n": 60,
+      "median": -3.4545,
+      "q25": -8.173,
+      "q75": 1.88825,
+      "min": -36.815,
+      "max": 37.092
+     },
+     "end_dist_m": {
+      "n": 60,
+      "median": 0.5834999999999999,
+      "q25": 0.525,
+      "q75": 0.6435,
+      "min": 0.33,
+      "max": 0.802
+     },
+     "end_overlap": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0.0,
+      "max": 0.073
+     },
+     "end_heading": {
+      "short": 9,
+      "within": 49,
+      "past": 2
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 9,
+      "not in target, heading within": 49,
+      "not in target, heading past": 2
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 60,
+      "end_aim_past_deg": {
+       "n": 60,
+       "median": -55.2345,
+       "q25": -66.49674999999999,
+       "q75": -51.328250000000004,
+       "min": -85.173,
+       "max": -27.536
+      },
+      "end_face_short_by_more_than_15": 60,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {
+      "box_tipped": 1,
+      "fall": 13,
+      "timeout": 46
+     },
+     "falls": 13,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim reached": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim overshoot": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "ends in the target, heading past": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
      "entered_target": 0,
      "entry_heading": {
       "short": 0,
@@ -2247,6 +3450,51 @@
      "max": 0.8432
     }
    },
+   "at_aim_overshoot_step": {
+    "episodes": 0,
+    "time_s": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "dist_m": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "overlap": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "heading_past_deg": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "peak_aim_past_deg": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "ids": [],
+    "ids_far": []
+   },
    "aim_and_endings": {
     "all": {
      "episodes": 60,
@@ -2647,6 +3895,553 @@
       "timeout": 37
      },
      "falls": 23,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim short": {
+     "episodes": 60,
+     "peak_aim_past_deg": {
+      "n": 60,
+      "median": -56.939499999999995,
+      "q25": -64.525,
+      "q75": -52.78975,
+      "min": -78.667,
+      "max": -45.009
+     },
+     "start_aim_heading_past_deg": {
+      "n": 60,
+      "median": 29.631999999999998,
+      "q25": 24.19875,
+      "q75": 34.4705,
+      "min": 14.609,
+      "max": 42.181
+     },
+     "most_heading_past_t": {
+      "n": 60,
+      "median": 27.0,
+      "q25": 18.8,
+      "q75": 27.0,
+      "min": 0.6,
+      "max": 27.0
+     },
+     "most_heading_past_dist_m": {
+      "n": 60,
+      "median": 0.606115,
+      "q25": 0.5509375,
+      "q75": 0.6769700000000001,
+      "min": 0.4243,
+      "max": 0.76981
+     },
+     "turned_back_deg": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0.0,
+      "max": 12.291
+     },
+     "end_turn_back_rate_dps": {
+      "n": 60,
+      "median": -0.2555,
+      "q25": -0.36575,
+      "q75": -0.094,
+      "min": -1.228,
+      "max": 0.538
+     },
+     "aim_sign_changes": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0,
+      "max": 0
+     },
+     "most_heading_past_deg": {
+      "n": 60,
+      "median": -16.998,
+      "q25": -22.988999999999997,
+      "q75": -10.46675,
+      "min": -35.534,
+      "max": 8.556
+     },
+     "end_heading_past_deg": {
+      "n": 60,
+      "median": -16.998,
+      "q25": -23.3035,
+      "q75": -10.46675,
+      "min": -47.825,
+      "max": 8.556
+     },
+     "end_dist_m": {
+      "n": 60,
+      "median": 0.6025,
+      "q25": 0.5495000000000001,
+      "q75": 0.67325,
+      "min": 0.424,
+      "max": 0.751
+     },
+     "end_overlap": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0.0,
+      "max": 0.006
+     },
+     "end_heading": {
+      "short": 38,
+      "within": 22,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 38,
+      "not in target, heading within": 22,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 60,
+      "end_aim_past_deg": {
+       "n": 60,
+       "median": -62.5095,
+       "q25": -72.908,
+       "q75": -58.29225,
+       "min": -92.295,
+       "max": -45.648
+      },
+      "end_face_short_by_more_than_15": 60,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {
+      "fall": 23,
+      "timeout": 37
+     },
+     "falls": 23,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim reached": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim overshoot": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "ends in the target, heading past": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
      "entered_target": 0,
      "entry_heading": {
       "short": 0,
@@ -3241,6 +5036,51 @@
      "max": 0.84325
     }
    },
+   "at_aim_overshoot_step": {
+    "episodes": 0,
+    "time_s": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "dist_m": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "overlap": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "heading_past_deg": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "peak_aim_past_deg": {
+     "n": 0,
+     "median": null,
+     "q25": null,
+     "q75": null,
+     "min": null,
+     "max": null
+    },
+    "ids": [],
+    "ids_far": []
+   },
    "aim_and_endings": {
     "all": {
      "episodes": 60,
@@ -3641,6 +5481,553 @@
       "timeout": 21
      },
      "falls": 39,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim short": {
+     "episodes": 60,
+     "peak_aim_past_deg": {
+      "n": 60,
+      "median": -57.1035,
+      "q25": -65.114,
+      "q75": -52.93025,
+      "min": -78.674,
+      "max": -45.375
+     },
+     "start_aim_heading_past_deg": {
+      "n": 60,
+      "median": 29.7265,
+      "q25": 24.201749999999997,
+      "q75": 33.791,
+      "min": 14.609,
+      "max": 42.174
+     },
+     "most_heading_past_t": {
+      "n": 60,
+      "median": 27.2,
+      "q25": 19.1,
+      "q75": 39.6,
+      "min": 0.6,
+      "max": 39.6
+     },
+     "most_heading_past_dist_m": {
+      "n": 60,
+      "median": 0.6355249999999999,
+      "q25": 0.5594225,
+      "q75": 0.7017275,
+      "min": 0.47055,
+      "max": 0.8368
+     },
+     "turned_back_deg": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0.0,
+      "max": 0.651
+     },
+     "end_turn_back_rate_dps": {
+      "n": 60,
+      "median": -0.06,
+      "q25": -0.09875,
+      "q75": -0.03675,
+      "min": -0.793,
+      "max": 0.227
+     },
+     "aim_sign_changes": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0,
+      "max": 0
+     },
+     "most_heading_past_deg": {
+      "n": 60,
+      "median": -27.1,
+      "q25": -33.76925,
+      "q75": -16.99725,
+      "min": -40.167,
+      "max": -1.015
+     },
+     "end_heading_past_deg": {
+      "n": 60,
+      "median": -27.1585,
+      "q25": -33.86275,
+      "q75": -16.99725,
+      "min": -40.167,
+      "max": -1.015
+     },
+     "end_dist_m": {
+      "n": 60,
+      "median": 0.6355,
+      "q25": 0.5595000000000001,
+      "q75": 0.701,
+      "min": 0.465,
+      "max": 0.813
+     },
+     "end_overlap": {
+      "n": 60,
+      "median": 0.0,
+      "q25": 0.0,
+      "q75": 0.0,
+      "min": 0.0,
+      "max": 0.095
+     },
+     "end_heading": {
+      "short": 50,
+      "within": 10,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 50,
+      "not in target, heading within": 10,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 60,
+      "end_aim_past_deg": {
+       "n": 60,
+       "median": -64.981,
+       "q25": -71.81375,
+       "q75": -58.42275,
+       "min": -89.309,
+       "max": -45.936
+      },
+      "end_face_short_by_more_than_15": 60,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {
+      "fall": 39,
+      "timeout": 21
+     },
+     "falls": 39,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim reached": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "aim overshoot": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
+     "entered_target": 0,
+     "entry_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "entry_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     }
+    },
+    "ends in the target, heading past": {
+     "episodes": 0,
+     "peak_aim_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "start_aim_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_t": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "turned_back_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_turn_back_rate_dps": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "aim_sign_changes": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "most_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading_past_deg": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_dist_m": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_overlap": {
+      "n": 0,
+      "median": null,
+      "q25": null,
+      "q75": null,
+      "min": null,
+      "max": null
+     },
+     "end_heading": {
+      "short": 0,
+      "within": 0,
+      "past": 0
+     },
+     "end_in_target": 0,
+     "end_heading_by_place": {
+      "in target, heading short": 0,
+      "in target, heading within": 0,
+      "in target, heading past": 0,
+      "not in target, heading short": 0,
+      "not in target, heading within": 0,
+      "not in target, heading past": 0
+     },
+     "came_within_gate": 0,
+     "never_within_gate": {
+      "episodes": 0,
+      "end_aim_past_deg": {
+       "n": 0,
+       "median": null,
+       "q25": null,
+       "q75": null,
+       "min": null,
+       "max": null
+      },
+      "end_face_short_by_more_than_15": 0,
+      "end_face_within_15": 0,
+      "end_face_more_than_15_past": 0
+     },
+     "reasons": {},
+     "falls": 0,
      "entered_target": 0,
      "entry_heading": {
       "short": 0,
@@ -4866,6 +7253,13 @@
     "in_approach": true,
     "t": 10.2
    },
+   "at_aim_overshoot_step": {
+    "t": 17.4,
+    "dist": 0.14416,
+    "overlap": 0.37513,
+    "heading_past_deg": 46.304,
+    "aim_past_deg": 16.534
+   },
    "slip_steps": 96,
    "slip_median_deg": 13.79
   },
@@ -5697,6 +8091,13 @@
     "in_approach": true,
     "t": 10.2
    },
+   "at_aim_overshoot_step": {
+    "t": 20.4,
+    "dist": 0.19935,
+    "overlap": 0.26924,
+    "heading_past_deg": 67.954,
+    "aim_past_deg": 18.015
+   },
    "slip_steps": 126,
    "slip_median_deg": 14.85
   },
@@ -6047,6 +8448,13 @@
     "arc_allowed_deg": 31.353,
     "in_approach": true,
     "t": 19.2
+   },
+   "at_aim_overshoot_step": {
+    "t": 23.4,
+    "dist": 0.43003,
+    "overlap": 0.0,
+    "heading_past_deg": 49.207,
+    "aim_past_deg": 16.296
    },
    "slip_steps": 86,
    "slip_median_deg": 20.0
@@ -6518,6 +8926,13 @@
     "arc_allowed_deg": 41.737,
     "in_approach": true,
     "t": 8.8
+   },
+   "at_aim_overshoot_step": {
+    "t": 16.0,
+    "dist": 0.41436,
+    "overlap": 0.0,
+    "heading_past_deg": 60.632,
+    "aim_past_deg": 15.644
    },
    "slip_steps": 116,
    "slip_median_deg": 17.45
@@ -7290,6 +9705,13 @@
     "in_approach": true,
     "t": 8.8
    },
+   "at_aim_overshoot_step": {
+    "t": 17.8,
+    "dist": 0.18578,
+    "overlap": 0.40898,
+    "heading_past_deg": 78.892,
+    "aim_past_deg": 16.93
+   },
    "slip_steps": 113,
    "slip_median_deg": 16.59
   },
@@ -7349,6 +9771,13 @@
     "arc_allowed_deg": 55.468,
     "in_approach": true,
     "t": 8.8
+   },
+   "at_aim_overshoot_step": {
+    "t": 15.2,
+    "dist": 0.26609,
+    "overlap": 0.01491,
+    "heading_past_deg": 70.619,
+    "aim_past_deg": 16.072
    },
    "slip_steps": 106,
    "slip_median_deg": 13.86

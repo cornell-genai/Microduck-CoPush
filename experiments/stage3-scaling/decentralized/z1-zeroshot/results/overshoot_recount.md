@@ -64,6 +64,17 @@ Median (25th to 75th percentile; range). Aim past: negative = the face still poi
 | 4 | 0 | | | | | |
 | 5 | 0 | | | | | |
 
+## Where the box is at an aim overshoot
+
+At the first step with the face more than 15 degrees past the target centre. Median (25th to 75th percentile; range).
+
+| N | episodes | which (set and start id; * = also with the approach ending at 0.27 m) | time (s) | distance to the target centre (m) | share of the box inside | heading past the target's heading (deg) | most the face got past the target centre (deg) |
+|---|---|---|---|---|---|---|---|
+| 2 | 6 | clean 72, clean 122, L2 9*, L2 69*, L2 116, L2 117 | 17.6 (16.4 to 19.8; range 15.2 to 23.4) | 0.23 (0.19 to 0.38; range 0.14 to 0.43) | 0.14 (0.00 to 0.35; range 0.00 to 0.41) | 64.3 (52.1 to 70.0; range 46.3 to 78.9) | 21.6 (17.6 to 25.5; range 16.3 to 38.4) |
+| 3 | 0 | | | | | | |
+| 4 | 0 | | | | | | |
+| 5 | 0 | | | | | | |
+
 ## The aim over the approach, and how episodes end
 
 Peak aim past: the furthest the face got toward (negative) or past (positive) the target centre on the approach. Most heading past and end heading past are against the target's heading. Median (25th to 75th percentile; range).
@@ -73,12 +84,19 @@ Peak aim past: the furthest the face got toward (negative) or past (positive) th
 | 2 | all | 60 | -21.8 (-33.8 to -1.2; range -65.4 to 38.4) | 0 (0 to 0; range 0 to 4) | 51.2 (36.0 to 62.0; range -33.7 to 79.8) | 16.9 (9.4 to 25.5; range -33.8 to 58.1) | 0.12 (0.07 to 0.18; range 0.03 to 0.84) | 0.57 (0.28 to 0.85; range 0.00 to 1.00) |
 | 2 | success | 8 | -9.7 (-18.5 to -1.3; range -31.7 to 1.6) | 0 (0 to 0; range 0 to 4) | 40.3 (32.2 to 45.6; range 21.6 to 62.0) | 7.6 (6.9 to 9.2; range 5.8 to 13.1) | 0.06 (0.05 to 0.07; range 0.03 to 0.10) | 0.95 (0.93 to 0.98; range 0.88 to 1.00) |
 | 2 | failure | 52 | -24.9 (-36.4 to -1.0; range -65.4 to 38.4) | 0 (0 to 0; range 0 to 4) | 52.1 (37.1 to 63.2; range -33.7 to 79.8) | 18.8 (11.5 to 26.7; range -33.8 to 58.1) | 0.13 (0.09 to 0.18; range 0.03 to 0.84) | 0.43 (0.26 to 0.76; range 0.00 to 1.00) |
+| 2 | aim short | 32 | -32.6 (-41.1 to -28.4; range -65.4 to -19.2) | 0 (0 to 0; range 0 to 0) | 39.5 (28.6 to 52.3; range -33.7 to 66.9) | 12.4 (8.2 to 22.3; range -33.8 to 58.1) | 0.17 (0.12 to 0.22; range 0.05 to 0.84) | 0.33 (0.18 to 0.66; range 0.00 to 0.96) |
+| 2 | aim reached | 22 | -2.2 (-12.1 to 1.5; range -14.7 to 13.0) | 0 (0 to 2; range 0 to 4) | 61.3 (50.3 to 67.0; range 21.6 to 78.8) | 18.5 (12.1 to 23.5; range 5.8 to 55.3) | 0.08 (0.05 to 0.10; range 0.03 to 0.19) | 0.85 (0.58 to 0.96; range 0.30 to 1.00) |
+| 2 | aim overshoot | 6 | 21.6 (17.6 to 25.5; range 16.3 to 38.4) | 1 (1 to 1; range 1 to 2) | 65.5 (54.3 to 73.6; range 50.0 to 79.8) | 31.6 (23.2 to 42.8; range 10.1 to 49.4) | 0.10 (0.07 to 0.19; range 0.07 to 0.37) | 0.55 (0.11 to 0.74; range 0.00 to 0.79) |
+| 2 | ends in the target, heading past | 10 | 1.4 (-18.4 to 4.8; range -38.1 to 13.0) | 2 (0 to 2; range 0 to 4) | 64.7 (58.6 to 69.5; range 36.1 to 78.8) | 24.0 (19.6 to 27.2; range 17.3 to 55.3) | 0.05 (0.04 to 0.07; range 0.03 to 0.09) | 0.88 (0.85 to 0.95; range 0.81 to 1.00) |
 | 3 | all | 60 | -53.4 (-60.2 to -48.5; range -78.1 to -27.5) | 0 (0 to 0; range 0 to 0) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | 0.58 (0.53 to 0.64; range 0.33 to 0.80) | 0.00 (0.00 to 0.00; range 0.00 to 0.07) |
 | 3 | failure | 60 | -53.4 (-60.2 to -48.5; range -78.1 to -27.5) | 0 (0 to 0; range 0 to 0) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | 0.58 (0.53 to 0.64; range 0.33 to 0.80) | 0.00 (0.00 to 0.00; range 0.00 to 0.07) |
+| 3 | aim short | 60 | -53.4 (-60.2 to -48.5; range -78.1 to -27.5) | 0 (0 to 0; range 0 to 0) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | 0.58 (0.53 to 0.64; range 0.33 to 0.80) | 0.00 (0.00 to 0.00; range 0.00 to 0.07) |
 | 4 | all | 60 | -56.9 (-64.5 to -52.8; range -78.7 to -45.0) | 0 (0 to 0; range 0 to 0) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | 0.60 (0.55 to 0.67; range 0.42 to 0.75) | 0.00 (0.00 to 0.00; range 0.00 to 0.01) |
 | 4 | failure | 60 | -56.9 (-64.5 to -52.8; range -78.7 to -45.0) | 0 (0 to 0; range 0 to 0) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | 0.60 (0.55 to 0.67; range 0.42 to 0.75) | 0.00 (0.00 to 0.00; range 0.00 to 0.01) |
+| 4 | aim short | 60 | -56.9 (-64.5 to -52.8; range -78.7 to -45.0) | 0 (0 to 0; range 0 to 0) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | 0.60 (0.55 to 0.67; range 0.42 to 0.75) | 0.00 (0.00 to 0.00; range 0.00 to 0.01) |
 | 5 | all | 60 | -57.1 (-65.1 to -52.9; range -78.7 to -45.4) | 0 (0 to 0; range 0 to 0) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | 0.64 (0.56 to 0.70; range 0.47 to 0.81) | 0.00 (0.00 to 0.00; range 0.00 to 0.10) |
 | 5 | failure | 60 | -57.1 (-65.1 to -52.9; range -78.7 to -45.4) | 0 (0 to 0; range 0 to 0) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | 0.64 (0.56 to 0.70; range 0.47 to 0.81) | 0.00 (0.00 to 0.00; range 0.00 to 0.10) |
+| 5 | aim short | 60 | -57.1 (-65.1 to -52.9; range -78.7 to -45.4) | 0 (0 to 0; range 0 to 0) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | 0.64 (0.56 to 0.70; range 0.47 to 0.81) | 0.00 (0.00 to 0.00; range 0.00 to 0.10) |
 
 Aim heading at the start: how far past the target's heading the box must be for its face to point at the target centre from where it starts. Turned back: from the most heading past to the end. Turn-back rate: the box's mean turning rate over the last 2 s, + = back toward the target's heading.
 
@@ -87,24 +105,38 @@ Aim heading at the start: how far past the target's heading the box must be for 
 | 2 | all | 60 | 29.6 (24.2 to 33.8; range 14.6 to 42.2) | 51.2 (36.0 to 62.0; range -33.7 to 79.8) | 16.2 (13.5 to 18.2; range 0.2 to 25.6) | 0.26 (0.18 to 0.33; range 0.06 to 0.84) | 31.7 (20.6 to 39.4; range 0.0 to 54.4) | 16.9 (9.4 to 25.5; range -33.8 to 58.1) | 1.6 (0.0 to 3.9; range -6.2 to 12.9) |
 | 2 | success | 8 | 27.6 (23.4 to 29.6; range 16.5 to 29.7) | 40.3 (32.2 to 45.6; range 21.6 to 62.0) | 13.4 (12.8 to 14.8; range 11.6 to 17.0) | 0.20 (0.11 to 0.40; range 0.06 to 0.40) | 28.2 (23.6 to 39.3; range 14.6 to 54.4) | 7.6 (6.9 to 9.2; range 5.8 to 13.1) | 6.3 (4.1 to 7.6; range 2.1 to 8.8) |
 | 2 | failure | 52 | 31.2 (24.2 to 34.5; range 14.6 to 42.2) | 52.1 (37.1 to 63.2; range -33.7 to 79.8) | 16.5 (13.9 to 18.2; range 0.2 to 25.6) | 0.27 (0.19 to 0.33; range 0.10 to 0.84) | 32.0 (19.1 to 39.4; range 0.0 to 50.9) | 18.8 (11.5 to 26.7; range -33.8 to 58.1) | 1.2 (0.0 to 2.5; range -6.2 to 12.9) |
+| 2 | aim short | 32 | 32.0 (24.0 to 35.5; range 14.6 to 42.2) | 39.5 (28.6 to 52.3; range -33.7 to 66.9) | 15.6 (12.3 to 17.1; range 0.2 to 25.6) | 0.26 (0.15 to 0.35; range 0.06 to 0.84) | 25.0 (17.0 to 31.8; range 0.0 to 42.9) | 12.4 (8.2 to 22.3; range -33.8 to 58.1) | 0.1 (0.0 to 2.3; range -6.2 to 7.3) |
+| 2 | aim reached | 22 | 28.7 (25.4 to 31.2; range 16.5 to 36.7) | 61.3 (50.3 to 67.0; range 21.6 to 78.8) | 16.8 (13.9 to 18.3; range 11.6 to 22.0) | 0.27 (0.22 to 0.32; range 0.11 to 0.44) | 40.1 (33.9 to 42.7; range 14.6 to 54.4) | 18.5 (12.1 to 23.5; range 5.8 to 55.3) | 2.6 (1.7 to 5.9; range -0.1 to 12.9) |
+| 2 | aim overshoot | 6 | 31.2 (28.7 to 35.4; range 22.4 to 37.9) | 65.5 (54.3 to 73.6; range 50.0 to 79.8) | 17.2 (16.2 to 20.0; range 16.2 to 24.2) | 0.20 (0.18 to 0.36; range 0.17 to 0.41) | 36.9 (29.9 to 41.5; range 2.7 to 50.9) | 31.6 (23.2 to 42.8; range 10.1 to 49.4) | 0.8 (0.4 to 3.7; range 0.0 to 8.1) |
+| 2 | ends in the target, heading past | 10 | 31.9 (27.0 to 33.0; range 22.4 to 36.7) | 64.7 (58.6 to 69.5; range 36.1 to 78.8) | 18.3 (17.8 to 19.7; range 16.4 to 22.0) | 0.15 (0.14 to 0.22; range 0.10 to 0.33) | 36.6 (33.7 to 42.6; range 18.8 to 45.4) | 24.0 (19.6 to 27.2; range 17.3 to 55.3) | 1.7 (1.2 to 3.0; range 0.0 to 12.9) |
 | 3 | all | 60 | 29.6 (24.2 to 33.8; range 14.6 to 42.2) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | 23.4 (23.1 to 23.4; range 1.2 to 23.4) | 0.58 (0.52 to 0.65; range 0.33 to 0.80) | 0.0 (0.0 to 0.0; range 0.0 to 1.0) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | -0.7 (-1.0 to -0.4; range -3.1 to 0.4) |
 | 3 | failure | 60 | 29.6 (24.2 to 33.8; range 14.6 to 42.2) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | 23.4 (23.1 to 23.4; range 1.2 to 23.4) | 0.58 (0.52 to 0.65; range 0.33 to 0.80) | 0.0 (0.0 to 0.0; range 0.0 to 1.0) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | -0.7 (-1.0 to -0.4; range -3.1 to 0.4) |
+| 3 | aim short | 60 | 29.6 (24.2 to 33.8; range 14.6 to 42.2) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | 23.4 (23.1 to 23.4; range 1.2 to 23.4) | 0.58 (0.52 to 0.65; range 0.33 to 0.80) | 0.0 (0.0 to 0.0; range 0.0 to 1.0) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | -0.7 (-1.0 to -0.4; range -3.1 to 0.4) |
 | 4 | all | 60 | 29.6 (24.2 to 34.5; range 14.6 to 42.2) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | 27.0 (18.8 to 27.0; range 0.6 to 27.0) | 0.61 (0.55 to 0.68; range 0.42 to 0.77) | 0.0 (0.0 to 0.0; range 0.0 to 12.3) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | -0.3 (-0.4 to -0.1; range -1.2 to 0.5) |
 | 4 | failure | 60 | 29.6 (24.2 to 34.5; range 14.6 to 42.2) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | 27.0 (18.8 to 27.0; range 0.6 to 27.0) | 0.61 (0.55 to 0.68; range 0.42 to 0.77) | 0.0 (0.0 to 0.0; range 0.0 to 12.3) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | -0.3 (-0.4 to -0.1; range -1.2 to 0.5) |
+| 4 | aim short | 60 | 29.6 (24.2 to 34.5; range 14.6 to 42.2) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | 27.0 (18.8 to 27.0; range 0.6 to 27.0) | 0.61 (0.55 to 0.68; range 0.42 to 0.77) | 0.0 (0.0 to 0.0; range 0.0 to 12.3) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | -0.3 (-0.4 to -0.1; range -1.2 to 0.5) |
 | 5 | all | 60 | 29.7 (24.2 to 33.8; range 14.6 to 42.2) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | 27.2 (19.1 to 39.6; range 0.6 to 39.6) | 0.64 (0.56 to 0.70; range 0.47 to 0.84) | 0.0 (0.0 to 0.0; range 0.0 to 0.7) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | -0.1 (-0.1 to -0.0; range -0.8 to 0.2) |
 | 5 | failure | 60 | 29.7 (24.2 to 33.8; range 14.6 to 42.2) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | 27.2 (19.1 to 39.6; range 0.6 to 39.6) | 0.64 (0.56 to 0.70; range 0.47 to 0.84) | 0.0 (0.0 to 0.0; range 0.0 to 0.7) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | -0.1 (-0.1 to -0.0; range -0.8 to 0.2) |
+| 5 | aim short | 60 | 29.7 (24.2 to 33.8; range 14.6 to 42.2) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | 27.2 (19.1 to 39.6; range 0.6 to 39.6) | 0.64 (0.56 to 0.70; range 0.47 to 0.84) | 0.0 (0.0 to 0.0; range 0.0 to 0.7) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | -0.1 (-0.1 to -0.0; range -0.8 to 0.2) |
 
 | N | group | ended how | in the target at the end: heading short / within / past | not in the target at the end: heading short / within / past | never within 0.10 m: episodes | their face at the end: short by more than 15 / within 15 / more than 15 past | entered the target (80% inside at some step) | heading at entry: short / within / past |
 |---|---|---|---|---|---|---|---|---|
 | 2 | all | timeout 48, success 8, fall 4 (falls 4) | 0 / 8 / 10 | 1 / 20 / 21 | 33 | 31 / 0 / 2 | 28 | 0 / 1 / 27 |
 | 2 | success | success 8 (falls 0) | 0 / 8 / 0 | 0 / 0 / 0 | 1 | 1 / 0 / 0 | 8 | 0 / 1 / 7 |
 | 2 | failure | timeout 48, fall 4 (falls 4) | 0 / 0 / 10 | 1 / 20 / 21 | 32 | 30 / 0 / 2 | 20 | 0 / 0 / 20 |
+| 2 | aim short | timeout 26, fall 4, success 2 (falls 4) | 0 / 2 / 3 | 1 / 17 / 9 | 25 | 25 / 0 / 0 | 8 | 0 / 0 / 8 |
+| 2 | aim reached | timeout 16, success 6 (falls 0) | 0 / 6 / 7 | 0 / 2 / 7 | 5 | 5 / 0 / 0 | 20 | 0 / 1 / 19 |
+| 2 | aim overshoot | timeout 6 (falls 0) | 0 / 0 / 0 | 0 / 1 / 5 | 3 | 1 / 0 / 2 | 0 | 0 / 0 / 0 |
+| 2 | ends in the target, heading past | timeout 10 (falls 0) | 0 / 0 / 10 | 0 / 0 / 0 | 0 | 0 / 0 / 0 | 10 | 0 / 0 / 10 |
 | 3 | all | timeout 46, fall 13, box_tipped 1 (falls 13) | 0 / 0 / 0 | 9 / 49 / 2 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
 | 3 | failure | timeout 46, fall 13, box_tipped 1 (falls 13) | 0 / 0 / 0 | 9 / 49 / 2 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 3 | aim short | timeout 46, fall 13, box_tipped 1 (falls 13) | 0 / 0 / 0 | 9 / 49 / 2 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
 | 4 | all | timeout 37, fall 23 (falls 23) | 0 / 0 / 0 | 38 / 22 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
 | 4 | failure | timeout 37, fall 23 (falls 23) | 0 / 0 / 0 | 38 / 22 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 4 | aim short | timeout 37, fall 23 (falls 23) | 0 / 0 / 0 | 38 / 22 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
 | 5 | all | fall 39, timeout 21 (falls 39) | 0 / 0 / 0 | 50 / 10 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
 | 5 | failure | fall 39, timeout 21 (falls 39) | 0 / 0 / 0 | 50 / 10 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 5 | aim short | fall 39, timeout 21 (falls 39) | 0 / 0 / 0 | 50 / 10 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
 
 ## Stand-still use in each measure's groups
 
