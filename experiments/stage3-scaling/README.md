@@ -1,6 +1,6 @@
 # Stage 3: more ducks on the box
 
-*Front page for the scaling work. Last updated 2026-12-31. Status: plans written, nothing run yet.*
+*Front page for the scaling work. Last updated 2026-12-31. Status: the zero-shot run (z1) is done; the fine-tune run (f1) is planned and not started.*
 
 ## What this stage asks
 
@@ -52,14 +52,37 @@ number was measured: [SETUP.md](SETUP.md).
 |---|---|---|
 | Stage 3 plan and rules for both tracks | written 2026-12-30 | [PLAN.md](PLAN.md) |
 | The N-duck environment, box sizes, sets | built (pull request #32) | [SETUP.md](SETUP.md) |
-| Per-duck, zero-shot at N = 1 to 5 | plan written, not run | [decentralized/z1-zeroshot/PLAN.md](decentralized/z1-zeroshot/PLAN.md) |
-| Per-duck, fine-tune and specialist at N = 3 | plan written, not run | [decentralized/f1-finetune/PLAN.md](decentralized/f1-finetune/PLAN.md) |
+| Per-duck, zero-shot at N = 1 to 5 (z1) | **done 2026-12-31: works only at N = 2** | [decentralized/z1-zeroshot/README.md](decentralized/z1-zeroshot/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot/SUMMARY.md) |
+| Per-duck, fine-tune and specialist at N = 3 (f1) | plan written, not run | [decentralized/f1-finetune/PLAN.md](decentralized/f1-finetune/PLAN.md) |
 | Central track | on branch `centralized-scale` (Anmol) | not started here |
 
 ## Key numbers
 
-None yet. This table is filled in when z1 and f1 finish; it will show cooperative success against team size for the
-per-duck policy zero-shot, fine-tuned and specialist, with 95% intervals and the number of seeds.
+Per-duck policy n1 seed 1 with no training at the new team size (zero-shot), clean and L2 test sets pooled, 400 starts
+per N, one policy and one seed, run on one RunPod `cpu5c` machine:
+
+| ducks (N) | cooperative success | 95% interval | what happens |
+|---|---|---|---|
+| 1 | 60/400 (15.0%) | 11.8 to 18.8 | mostly runs out of time |
+| 2 | 271/400 (67.8%) | 63.0 to 72.1 | the size it was trained on |
+| 3 | 0/400 (0.0%) | 0.0 to 1.0 | the box covers 28% of the way in the median episode; 27% of episodes end in a fall |
+| 4 | 0/400 (0.0%) | 0.0 to 1.0 | 22% of the way; 39% falls |
+| 5 | 0/400 (0.0%) | 0.0 to 1.0 | 14% of the way; 66% falls |
+
+![Success against team size](decentralized/z1-zeroshot/figures/success_vs_team_size.png)
+
+*Cooperative success (blue) and task success (orange) of n1 seed 1 at each team size, 400 test starts per N, 95%
+intervals.*
+
+So the 2-duck policy cannot simply be copied onto more ducks. Whether a little training at N = 3 fixes that is the f1
+run's question. Fine-tuned and specialist rows will be added here when f1 finishes. Nothing from the central track yet.
+
+**Fixed on 2026-12-31:** six of the Stage 3 set files (check and clean at N = 2, 4 and 5) were rebuilt because the
+check used to build them ran with the wrong start noise and dropped one or two starts each. Anyone who evaluated on the
+old files should rerun; they are kept in `experiments/test_sets/superseded/`. See [SETUP.md](SETUP.md).
+
+**Where runs happen:** on RunPod, pod type `cpu5c` with 16 vCPUs, for every scaling result, so all of them come from one
+machine type (the repo's top-level SETUP.md, "Running on RunPod").
 
 ## The starting policy
 

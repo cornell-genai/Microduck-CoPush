@@ -149,6 +149,11 @@ before starting Stage 3 work. In short:
   a specialist trained only on that N for 2M steps from the same student. Decision rule: per-duck
   "scales" if, at N = 3, fine-tuning from the 2-duck student reaches within 5 points of the N = 3
   specialist using under 20% of its steps.
+  **Zero-shot (z1, 2026-12-31, n1 seed 1, one seed, 400 test starts per N): cooperative success 15.0% at
+  N = 1, 67.8% at N = 2 and 0 of 400 at N = 3, 4 and 5**, where the box covers 28%, 22% and 14% of the way and
+  falls reach 66% at N = 5. The fine-tune run (f1) is planned, not started. Six Stage 3 set files were
+  rebuilt first (see `experiments/stage3-scaling/SETUP.md`). Runs are on RunPod pod type `cpu5c`. Read
+  [experiments/stage3-scaling/README.md](experiments/stage3-scaling/README.md).
 - **centralized-scale** (owner: Anmol, folder `experiments/centralized-scale/`): the central controller
   retrained for each N (its inputs and outputs depend on N) from the same kind of warm start, 2M steps
   per N, under the 80% rule; "not reached within budget" is a valid result; models on the release with

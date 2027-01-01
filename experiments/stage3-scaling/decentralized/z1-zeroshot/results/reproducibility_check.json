@@ -1,0 +1,122 @@
+{
+ "check": {
+  "episodes": 200,
+  "identical_in_every_field": 0,
+  "same_outcome": 162,
+  "cooperative_mac": 147,
+  "cooperative_new": 137,
+  "task_mac": 147,
+  "task_new": 137,
+  "cooperative_difference_points": -5.0,
+  "paired_95_interval_points": [
+   -10.152059645711113,
+   0.1520596457111105
+  ],
+  "measurable": false,
+  "coop_flips": {
+   "mac_only": 19,
+   "new_only": 9
+  },
+  "mean_abs_step_difference": 9.495
+ },
+ "heavy_clean": {
+  "episodes": 200,
+  "identical_in_every_field": 0,
+  "same_outcome": 166,
+  "cooperative_mac": 147,
+  "cooperative_new": 150,
+  "task_mac": 147,
+  "task_new": 150,
+  "cooperative_difference_points": 1.5,
+  "paired_95_interval_points": [
+   -3.6007519398377763,
+   6.600751939837776
+  ],
+  "measurable": false,
+  "coop_flips": {
+   "mac_only": 12,
+   "new_only": 15
+  },
+  "mean_abs_step_difference": 8.645
+ },
+ "heavy_L2": {
+  "episodes": 200,
+  "identical_in_every_field": 0,
+  "same_outcome": 161,
+  "cooperative_mac": 144,
+  "cooperative_new": 140,
+  "task_mac": 144,
+  "task_new": 140,
+  "cooperative_difference_points": -2.0,
+  "paired_95_interval_points": [
+   -7.19125356420192,
+   3.191253564201921
+  ],
+  "measurable": false,
+  "coop_flips": {
+   "mac_only": 16,
+   "new_only": 12
+  },
+  "mean_abs_step_difference": 10.49
+ },
+ "heavy_noisy": {
+  "episodes": 200,
+  "identical_in_every_field": 0,
+  "same_outcome": 170,
+  "cooperative_mac": 140,
+  "cooperative_new": 143,
+  "task_mac": 140,
+  "task_new": 143,
+  "cooperative_difference_points": 1.5,
+  "paired_95_interval_points": [
+   -2.9973674041420315,
+   5.9973674041420315
+  ],
+  "measurable": false,
+  "coop_flips": {
+   "mac_only": 9,
+   "new_only": 12
+  },
+  "mean_abs_step_difference": 8.09
+ },
+ "heavy_L1": {
+  "episodes": 200,
+  "identical_in_every_field": 2,
+  "same_outcome": 167,
+  "cooperative_mac": 146,
+  "cooperative_new": 140,
+  "task_mac": 146,
+  "task_new": 140,
+  "cooperative_difference_points": -3.0,
+  "paired_95_interval_points": [
+   -7.794964695611514,
+   1.7949646956115144
+  ],
+  "measurable": false,
+  "coop_flips": {
+   "mac_only": 15,
+   "new_only": 9
+  },
+  "mean_abs_step_difference": 9.015
+ },
+ "four_test_sets_pooled": {
+  "episodes": 800,
+  "identical_in_every_field": 2,
+  "same_outcome": 664,
+  "cooperative_mac": 577,
+  "cooperative_new": 573,
+  "task_mac": 577,
+  "task_new": 573,
+  "cooperative_difference_points": -0.5,
+  "paired_95_interval_points": [
+   -2.9512875215162637,
+   1.9512875215162637
+  ],
+  "measurable": false,
+  "coop_flips": {
+   "mac_only": 52,
+   "new_only": 48
+  },
+  "mean_abs_step_difference": 9.06
+ }
+}

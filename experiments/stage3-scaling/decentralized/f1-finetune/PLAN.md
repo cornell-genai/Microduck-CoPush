@@ -43,6 +43,9 @@ costs 3 in time penalty), the 80% rule, L2 start noise in training, uniform box 
   specialist at 200k, 400k and so on to 2M. Checkpoints closer than 3,000 steps count once (the later one), as in n2.
 - **Order:** fine-tune seeds 1 to 3, then specialist seeds 4 to 6, one at a time, through `scripts/rl.sh` with output
   redirected to a file. N = 3 only.
+- **Machine (decided 2026-12-31):** every arm, the specialists included, runs on RunPod pod type `cpu5c` with 16 vCPUs,
+  the type z1 ran on, so all scaling results come from one machine type (`scripts/cloud/`, SETUP.md "Running on
+  RunPod"). The starting policy's N = 3 numbers are z1's, from the same pod type (0 of 400 on the test sets).
 - **Then, for each pick** (3 seeds x 3 budgets, 3 specialists, and the starting policy with no training): the clean and
   L2 test sets with all ducks active; the held-still test for each of the 3 ducks on the check set; the per-step push
   log on the first 30 big-turn starts by id of each test set, for the starting policy, the 200k picks and the

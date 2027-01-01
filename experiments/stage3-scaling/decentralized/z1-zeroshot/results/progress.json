@@ -1,0 +1,62 @@
+{
+ "1": {
+  "episodes": 400,
+  "start_dist_p50": 0.6808024034182018,
+  "progress_p10": 0.3740373066810556,
+  "progress_p50": 0.5462754968919853,
+  "progress_p90": 0.6326006844044093,
+  "share_covered_p50": 0.7811437560671116,
+  "scripted_reach_m": 0.878715,
+  "scripted_speed_m_step": 0.007641,
+  "final_overlap_mean": 0.6154962500000005,
+  "episodes_with_zero_overlap": 12
+ },
+ "2": {
+  "episodes": 400,
+  "start_dist_p50": 0.7072218657535979,
+  "progress_p10": 0.42494324453143,
+  "progress_p50": 0.6280259886088678,
+  "progress_p90": 0.7448395539443797,
+  "share_covered_p50": 0.9223344060096812,
+  "scripted_reach_m": 0.9961899999999999,
+  "scripted_speed_m_step": 0.007663,
+  "final_overlap_mean": 0.7948357500000003,
+  "episodes_with_zero_overlap": 36
+ },
+ "3": {
+  "episodes": 400,
+  "start_dist_p50": 0.6820000998533651,
+  "progress_p10": 0.08298419459935336,
+  "progress_p50": 0.1842649249119147,
+  "progress_p90": 0.3624281442860354,
+  "share_covered_p50": 0.2819018329444124,
+  "scripted_reach_m": 0.880074,
+  "scripted_speed_m_step": 0.007522,
+  "final_overlap_mean": 0.0046447500000000004,
+  "episodes_with_zero_overlap": 378
+ },
+ "4": {
+  "episodes": 400,
+  "start_dist_p50": 0.6909326268168264,
+  "progress_p10": 0.057235078570153974,
+  "progress_p50": 0.14574813890220512,
+  "progress_p90": 0.2958741073654365,
+  "share_covered_p50": 0.223324379924087,
+  "scripted_reach_m": 0.880065,
+  "scripted_speed_m_step": 0.006519,
+  "final_overlap_mean": 0.0013067500000000002,
+  "episodes_with_zero_overlap": 385
+ },
+ "5": {
+  "episodes": 400,
+  "start_dist_p50": 0.6820000998533651,
+  "progress_p10": 0.041969152899792306,
+  "progress_p50": 0.09579813230920009,
+  "progress_p90": 0.17166065008236264,
+  "share_covered_p50": 0.14279791541228132,
+  "scripted_reach_m": 0.874566,
+  "scripted_speed_m_step": 0.004417,
+  "final_overlap_mean": 0.0007300000000000001,
+  "episodes_with_zero_overlap": 386
+ }
+}

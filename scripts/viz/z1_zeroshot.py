@@ -81,7 +81,7 @@ def main():
                     color=col, marker="o", ms=6, lw=2, capsize=3, label=lab)
         for n, v in zip(ns, y):
             if key == "coop":
-                ax.annotate(f"{v:.0f}%", (n + dx, v), textcoords="offset points", xytext=(-16, 6), color=INK, fontsize=8)
+                ax.annotate(f"{v:.0f}%", (n + dx, v), textcoords="offset points", xytext=(-9, 12), ha="right", color=INK, fontsize=8)
         for s, mk in (("clean", "^"), ("L2", "v")):
             ys = [100 * sum(e[key] for e in tests if e["n"] == n and e["set"] == s) / max(1, sum(1 for e in tests if e["n"] == n and e["set"] == s)) for n in ns]
             ax.scatter([n + dx for n in ns], ys, marker=mk, s=14, color=col, alpha=0.45, zorder=3)
@@ -126,7 +126,9 @@ def main():
                 ax.bar(x, y, 0.7, color=POS[:len(sh)])
                 ax.errorbar(x, y, yerr=[[100 * (c["mean"] - c["lo"]) for c in sh], [100 * (c["hi"] - c["mean"]) for c in sh]], fmt="none", ecolor=INK, lw=0.9, capsize=2)
                 for xi, v in zip(x, y):
-                    ax.annotate(f"{v:.0f}", (xi, v), textcoords="offset points", xytext=(0, 9), ha="center", color=INK, fontsize=8)
+                    ax.annotate(f"{v:.0f}%", (xi, 2), ha="center", color="white" if xi < 3 else INK, fontsize=8)
+            else:
+                ax.text((n + 1) / 2, 28, "the box never turned\nat 10 deg per second\nin any replay", ha="center", color=MUTED, fontsize=8)
             ax.axhline(100 / n, color=MUTED, ls="--", lw=1)
             ax.set_title(f"N = {n} ({p['episodes_with_turning']} ep.)", fontsize=9, color=INK)
             ax.set_xticks(range(1, n + 1))
@@ -154,6 +156,7 @@ def main():
         bottom = [b0 + v for b0, v in zip(bottom, y)]
     ax.set_xticks(ns)
     ax.set_xlabel("ducks on the box (N)")
+    ax.set_ylim(0, max(bottom) * 1.06)
     ax.set_ylabel("big-turn episodes\n(turn needed above +45 deg)")
     ax.legend(fontsize=8, loc="center left", bbox_to_anchor=(1.0, 0.5))
     save(fig, "big_turn_endings.png")
