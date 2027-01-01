@@ -1,0 +1,50 @@
+# Stage 3 shared setup: the 3-duck push task (experiments/stage3-scaling/SETUP.md says how every number was measured).
+# Same task as h3 (experiments/d2-heavybox/h3-overlap.yaml: heavy-box push, L2 duck start noise, stage 1 box range, stand-still
+# action, 80% overlap rule with the overlap reward, a full episode costs 3 in time penalty) with 3 ducks docked along a box
+# sized for them. CONSTANT LOAD (decided 2027-01-01): 0.30 kg of box per duck, the load a duck carries at N = 2, so 0.90 kg.
+# The step limit counts straight travel plus turning time with a 30% margin (results/limits_constant_load.json). There is no
+# "a team missing one duck cannot finish" condition and no start filter for it: cooperation is read from cooperative
+# success, and held-still results are reported as a cost. The earlier box (1.20 kg, 117 steps) is in
+# configs/superseded/n3.yaml with its sets in experiments/test_sets/superseded/design1/.
+# The controller is not set here: the per-duck branch runs decentral / include_partner false (with obs.history_steps 4 for
+# the Stage 2 student), the central branch runs central with 2N outputs.
+name: stage3-n3
+base: configs/copush.yaml
+reference: configs/overnight.yaml                           # the overnight layout: target 0.60 m ahead and 0.30 m right, as the heavy sets
+check_set: experiments/test_sets/stage3_n3_checks.json
+test_sets:
+  clean: experiments/test_sets/stage3_n3_clean_200.json
+  L2: experiments/test_sets/stage3_n3_L2_200.json
+results: experiments/stage3-scaling/results
+
+scaling:                                                    # what the tests check this config resolves to (tests/test_scaling.py)
+  n: 3
+  spacing_m: 0.20                                           # distance between neighbouring ducks along the box (results/spacing.json)
+  box_length_m: 0.48                                        # 0.28 + 0.20 x (N - 2): the Shoe Push box for 1 and 2 ducks
+  design: constant_load                                    # 0.30 kg per duck; no N-1 window, no N-1 start filter
+  mass_kg: 0.90                                            # 0.30 kg x 3 ducks
+  step_limit: 365                                        # results/limits_constant_load.json
+  status: "constant load since 2027-01-01: speed and turn rate measured with the simulator built at 0.90 kg; limit = ceil(1.3 x (p90 entry / speed + p90 turn needed / turn rate))"
+
+overrides:
+  env:
+    n_ducks: 3
+    max_steps: 365
+    contact_spacing: 0.20
+    random: {box_mass: [0.40, 1.00]}                        # inactive (env.randomize is off), as h3
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, as h3
+    stand_still: {enabled: true, vx_threshold: 0.02}        # as h3
+  box:
+    mass: 0.90
+    size: [0.48, 0.10, 0.09]                                # length, width, height (m)
+  target:
+    size: [0.60, 0.20]                                     # box length + 0.12, as the 0.40 target of the 0.28 box
+  reward:
+    version: v1.1-t130                                      # v1.1 terms; time_penalty_total below makes a full episode cost 3 at any limit
+    time_penalty_total: 3.0
+    w_overlap: 8.0                                          # as h3: pay for the box moving into the target
+    success_rule: overlap                                   # the 80% rule (the default; written out on purpose)
+    success_overlap: 0.80
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as h3

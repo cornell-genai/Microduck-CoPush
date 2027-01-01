@@ -1,0 +1,57 @@
+{
+ "created": "2027-01-01",
+ "margin": 1.3,
+ "load_per_duck_kg": 0.3,
+ "rule": "step_limit = ceil(1.3 x (p90 entry distance / N-duck speed + p90 turn needed / (turn rate x 0.2 s)))",
+ "speeds_from": "experiments/stage3-scaling/box-design/results/openloop.json",
+ "turn_rates_from": "experiments/stage3-scaling/box-design/results/turn_rate.json",
+ "turn_rate_steer": "toward",
+ "note": "speeds: 10 open-loop runs of 10 s; turn rates: the scripted push controller on 10 big-turn starts, 10 s each; both with the simulator built at the mass (never a mass set at reset). p90s over the 200 starts of the N clean test set.",
+ "rows": [
+  {
+   "n": 3,
+   "mass_kg": 0.9,
+   "speed_all_m_step": 0.01045,
+   "turn_rate_deg_s": 1.46696,
+   "entry_p90_m": 0.6723,
+   "turn_p90_deg": 63.427,
+   "straight_steps": 64.33,
+   "turning_steps": 216.18,
+   "step_limit": 365,
+   "step_limit_straight_only": 84,
+   "config_step_limit": 365,
+   "set": "experiments/test_sets/stage3_n3_clean_200.json",
+   "limit_s": 73.0
+  },
+  {
+   "n": 4,
+   "mass_kg": 1.2,
+   "speed_all_m_step": 0.011746,
+   "turn_rate_deg_s": 1.25592,
+   "entry_p90_m": 0.6723,
+   "turn_p90_deg": 63.427,
+   "straight_steps": 57.24,
+   "turning_steps": 252.51,
+   "step_limit": 403,
+   "step_limit_straight_only": 75,
+   "config_step_limit": 403,
+   "set": "experiments/test_sets/stage3_n4_clean_200.json",
+   "limit_s": 80.6
+  },
+  {
+   "n": 5,
+   "mass_kg": 1.5,
+   "speed_all_m_step": 0.011766,
+   "turn_rate_deg_s": 0.76082,
+   "entry_p90_m": 0.6723,
+   "turn_p90_deg": 63.427,
+   "straight_steps": 57.14,
+   "turning_steps": 416.83,
+   "step_limit": 617,
+   "step_limit_straight_only": 75,
+   "config_step_limit": 617,
+   "set": "experiments/test_sets/stage3_n5_clean_200.json",
+   "limit_s": 123.4
+  }
+ ]
+}

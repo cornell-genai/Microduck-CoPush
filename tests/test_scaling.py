@@ -309,3 +309,31 @@ def test_spacing_noise_cannot_push_an_outer_duck_off_a_long_box():
     assert clamped["duck_c"] == free["duck_c"]      # the middle duck is untouched
     two = docking_spots(box, TARGET, 0.20, 0.20, noise, n=2)
     assert docking_spots(box, TARGET, 0.20, 0.20, noise, n=2, max_offset=0.01) == two
+
+
+@pytest.mark.parametrize("n", [3, 4, 5])
+def test_constant_load_configs_hold_the_measured_limit_and_have_no_start_filter(n):
+    """N = 3 to 5 since 2027-01-01: 0.30 kg of box per duck, the step limit of results/limits_constant_load.json
+    (straight travel plus turning time, 30% margin), and sets with no N-1 start filter."""
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "rl"))
+    import scaling_setup as S
+    sc = S.scaling_block(n)
+    assert sc["design"] == "constant_load" and sc["mass_kg"] == pytest.approx(0.30 * n)
+    row = next(r for r in S.read_json(S.TURN_LIMITS_FILE)["rows"] if r["n"] == n)
+    assert row["step_limit"] == row["config_step_limit"] == sc["step_limit"] == S.n_cfg(n)["env"]["max_steps"]
+    want = S.turn_limit(row["speed_all_m_step"], row["entry_p90_m"], row["turn_p90_deg"], row["turn_rate_deg_s"])
+    assert want["step_limit"] == row["step_limit"] > want["step_limit_straight_only"]
+    for key in S.SETS:
+        doc = S.read_json(S.SETS[key].format(n=n))
+        assert doc["box"]["mass"] == pytest.approx(0.30 * n) and doc["max_steps"] == sc["step_limit"]
+        assert doc["filter"]["rule"].startswith("none") and doc["filter"]["removed_ids"] == [] and len(doc["starts"]) == 200
+    assert not S.constant_load(1) and not S.constant_load(2)
+
+
+def test_turn_limit_formula_on_made_up_numbers():
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "rl"))
+    import scaling_setup as S
+    r = S.turn_limit(0.010, 0.50, 60.0, 1.5)                 # 50 straight steps; 60 / (1.5 x 0.2) = 200 turning steps
+    assert r == {"straight_steps": 50.0, "turning_steps": 200.0, "step_limit": 325, "step_limit_straight_only": 65}

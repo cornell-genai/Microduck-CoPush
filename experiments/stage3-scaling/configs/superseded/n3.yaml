@@ -1,16 +1,18 @@
+# SUPERSEDED 2027-01-01 by ../n3.yaml (constant load, 0.30 kg per duck). Kept so the first z1 run, the scripted baseline and
+# the box-design comparison reproduce. Why: experiments/stage3-scaling/box-design/FINDINGS.md.
 # Stage 3 shared setup: the 3-duck push task (experiments/stage3-scaling/SETUP.md says how every number was measured).
 # Same task as h3 (experiments/d2-heavybox/h3-overlap.yaml: heavy-box push, L2 duck start noise, stage 1 box range, stand-still
 # action, 80% overlap rule with the overlap reward, a full episode costs 3 in time penalty) with 3 ducks docked along a box
 # sized for them, a mass 3 ducks push and 2 push at most half as fast, and the step limit the N-duck margin gives (see SETUP.md).
 # The controller is not set here: the per-duck branch runs decentral / include_partner false (with obs.history_steps 4 for
 # the Stage 2 student), the central branch runs central with 2N outputs.
-name: stage3-n3
+name: stage3-n3-design1
 base: configs/copush.yaml
 reference: configs/overnight.yaml                           # the overnight layout: target 0.60 m ahead and 0.30 m right, as the heavy sets
-check_set: experiments/test_sets/stage3_n3_checks.json
+check_set: experiments/test_sets/superseded/design1/stage3_n3_checks.json
 test_sets:
-  clean: experiments/test_sets/stage3_n3_clean_200.json
-  L2: experiments/test_sets/stage3_n3_L2_200.json
+  clean: experiments/test_sets/superseded/design1/stage3_n3_clean_200.json
+  L2: experiments/test_sets/superseded/design1/stage3_n3_L2_200.json
 results: experiments/stage3-scaling/results
 
 scaling:                                                    # what the tests check this config resolves to (tests/test_scaling.py)
