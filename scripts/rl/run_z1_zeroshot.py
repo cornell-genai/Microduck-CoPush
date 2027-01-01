@@ -3,6 +3,11 @@ Plan: experiments/stage3-scaling/decentralized/z1-zeroshot/PLAN.md. Evaluation o
 
     scripts/rl.sh scripts/rl/run_z1_zeroshot.py > runs/z1.log 2>&1          # everything (resumes: finished batches are cached)
     scripts/rl.sh scripts/rl/run_z1_zeroshot.py --dry-run > runs/z1_dry.log 2>&1   # 4 starts per batch, N = 2 and 3, own folder
+    scripts/rl.sh scripts/rl/run_z1_zeroshot.py --tag constant-load > runs/z1b.log 2>&1   # a rerun kept apart from the first:
+                                    # results in <this folder>-constant-load/, caches in runs/stage3-scaling/z1-constant-load/
+
+The first z1 (2026-12-30, no --tag) ran on the earlier N = 3 to 5 boxes (configs/superseded/, test_sets/superseded/design1/);
+its results folder is kept as it is. The sets and configs this script reads are the current ones (scaling_setup.SETS, CFG).
 
 Per N: all ducks active on the check, clean and L2 sets; each duck held still in turn on the check set; the first 30
 big-turn starts (turn needed above +45 degrees) by id of the clean and of the L2 test set replayed with the per-step
@@ -296,9 +301,10 @@ def choose_clips(n: int, eps: list, tn: list) -> list:
 def run(a) -> int:
     dry = a.dry_run
     ns = [2, 3] if dry and not a.ns else (a.ns or [1, 2, 3, 4, 5])
-    run_dir = "runs/stage3-scaling/z1" + ("-dry" if dry else "")
-    res = os.path.join(run_dir, "results") if dry else f"{E}/results"
-    gdir = os.path.join(run_dir, "gifs_out") if dry else f"{E}/gifs"
+    tag = f"-{a.tag}" if a.tag else ""
+    run_dir = "runs/stage3-scaling/z1" + tag + ("-dry" if dry else "")
+    res = os.path.join(run_dir, "results") if dry else f"{E}{tag}/results"
+    gdir = os.path.join(run_dir, "gifs_out") if dry else f"{E}{tag}/gifs"
     limit, n_rep = (10, 2) if dry else (None, N_REPLAY)
     if sha256(POLICY) != POLICY_SHA:
         raise SystemExit(f"{POLICY} is not n1 seed 1's pick (sha256 {sha256(POLICY)})")
@@ -456,6 +462,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--tag", default="", help="letters, digits and dashes: keeps this run's results and caches apart from the first z1")
     ap.add_argument("--ns", type=int, nargs="*")
     return run(ap.parse_args())
 

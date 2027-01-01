@@ -1,10 +1,11 @@
 # f1 plan: does the 2-duck no-partner policy reach 3 ducks cheaply?
 
-*Written 2026-12-31, before launch. Stage 3 plan and rule: [../../PLAN.md](../../PLAN.md), section 4. The N = 3 task:
+*Written 2026-12-31; updated 2027-01-01, before launch, for the new N = 3 task (the section "Status" says what changed;
+the decision rule did not). Stage 3 plan and rule: [../../PLAN.md](../../PLAN.md), section 4. The N = 3 task:
 [../../configs/n3.yaml](../../configs/n3.yaml). Run before this one: [../z1-zeroshot/PLAN.md](../z1-zeroshot/PLAN.md).*
 
 Terms. A **duck** is a simulated MicroDuck robot. **N** is the number of ducks on the box; here N = 3 (box 0.48 m long,
-1.20 kg, 117-step limit). **PPO** (proximal policy optimization) is the training method. **Fine-tuning** is more PPO
+0.90 kg, 365-step limit; until 2027-01-01 it was 1.20 kg and 117 steps). **PPO** (proximal policy optimization) is the training method. **Fine-tuning** is more PPO
 training starting from an existing policy. The **specialist** is the reference: the same starting policy trained at
 N = 3 with the full budget. **Cooperative success** is a success under the **80% rule** (at least 80% of the box inside
 the target, box angle within 15 degrees, every duck standing, held 1 s) where every duck did at least 1/(2N) = about 17%
@@ -12,20 +13,34 @@ of the pushing by contact impulse. The **check set** (200 fixed starts) picks ch
 sets (200 fixed starts each, never trained on) give every reported number. **Turn needed** is the clockwise rotation that
 points the box's pushing face at the target centre; a **big turn** needs more than +45 degrees.
 
-## Status: not launched (gate failed, 2026-12-31)
+## Status: approved for launch on the new N = 3 task (2027-01-01)
 
-The project lead set a gate for this run: it launches only if a scripted, non-learned controller at N = 3 falls no more
-than 10 points more often than at N = 2 and covers at least 80% of the distance on straight pushes (median). The gate
-failed on the second condition (falls +6.5 points, median straight-push progress 50.7%), so f1 has not been run. The
-same controller is weak at N = 2 as well (54.1% on straight pushes), so the gate could not
-have passed at any team size with this controller; whether that makes the failure about the controller and not the
-N = 3 task is a guess, and the `toward` variant does show 3 ducks doing clearly worse than 2. Details:
-[../../scripted-baseline/SUMMARY.md](../../scripted-baseline/SUMMARY.md). Nothing below was changed; the decision rule
-stands as written for when the run is approved.
+Three things changed since this plan was first written, all decided by the project lead before any f1 result exists.
+The decision rule below is unchanged.
 
-The non-learned reference at N = 3, for the day f1 runs: the scripted controller on the N = 3 check set (clean and L2
-start noise pooled, 400 episodes) gets 14 of 400 task successes (`cart` variant) or 16 of 400 (`toward` variant), all of
-them cooperative, with no success on any start that needs a turn above +15 degrees.
+1. **The N = 3 task is the constant-load box.** 0.30 kg of box per duck, the load a duck carries at N = 2, so 0.90 kg
+   (it was 1.20 kg). Reason: under the earlier sizing the box became nearly impossible to turn as the team grew (the
+   scripted controller turned the 5-duck box at 0.10 degrees per second, against 0.76 on the constant-load box and 2.16
+   at N = 2): [../../box-design/FINDINGS.md](../../box-design/FINDINGS.md).
+2. **The step limit counts turning time:** 365 steps (73 s), from `ceil(1.3 x (p90 entry distance / 3-duck speed + p90
+   turn needed / turn rate))` with the speed (10.45 mm per step) and turn rate (1.47 degrees per second, scripted
+   controller) measured with the simulator built at 0.90 kg (`../../results/limits_constant_load.json`; p90 is the 90th
+   percentile over the clean test set). It was 117. The turn rate comes from a weak scripted controller with a wide
+   interval (0.89 to 2.04), so 365 is generous for a policy that turns well; a full episode still costs 3 in time
+   penalty. Training simulates the same number of steps either way, but evaluation episodes that time out are three
+   times longer.
+3. **The scripted gate is retired.** It was: launch only if a scripted, non-learned controller at N = 3 falls no more
+   than 10 points more often than at N = 2 and covers at least 80% of the distance on straight pushes. It failed on
+   the second condition (50.7%), but the same controller covers only 54.1% at N = 2, so the gate mostly measured a weak
+   controller, not the 3-duck task ([../../scripted-baseline/SUMMARY.md](../../scripted-baseline/SUMMARY.md)). That
+   result was on the earlier 1.20 kg box; the scripted controller was not run on the 0.90 kg N = 3 box.
+
+Also new: no start is removed for being reachable by a team missing one duck, and **held-still results are reported as
+a cost, not expected to be zero**; cooperation is read from cooperative success. The starting policy's N = 3 numbers
+come from this run's own `start` stage and from the z1 rerun on the new sets
+(`../z1-zeroshot-constant-load/`), not from the first z1. "Overshoot" is reported with the corrected measure of
+`../z1-zeroshot/results/overshoot_label.md` (defined from the N = 2 logs before any f1 result exists) next to the
+first z1's label.
 
 ## Starting policy
 
@@ -60,7 +75,12 @@ costs 3 in time penalty), the 80% rule, L2 start noise in training, uniform box 
   redirected to a file. N = 3 only.
 - **Machine (decided 2026-12-31):** every arm, the specialists included, runs on RunPod pod type `cpu5c` with 16 vCPUs,
   the type z1 ran on, so all scaling results come from one machine type (`scripts/cloud/`, SETUP.md "Running on
-  RunPod"). The starting policy's N = 3 numbers are z1's, from the same pod type (0 of 400 on the test sets).
+  RunPod"). One compute job per pod at a time. If the timing of the first 100k steps shows one pod cannot finish inside
+  its 30-hour stop, the seeds are split over two pods of this type with disjoint seeds (the run script supports it);
+  the summary then says which seed trained where, and every test-set evaluation is run on one pod so the reported
+  numbers come from one processor.
+- **Spending limit (2027-01-01):** 20 dollars for the z1 rerun and this run together, counted as each pod's hourly price
+  times its runtime. If the projection from the first 100k steps goes over it, the run stops there and is reported.
 - **Then, for each pick** (3 seeds x 3 budgets, 3 specialists, and the starting policy with no training): the clean and
   L2 test sets with all ducks active; the held-still test for each of the 3 ducks on the check set; the per-step push
   log on the first 30 big-turn starts by id of each test set, for the starting policy, the 200k picks and the
@@ -109,5 +129,5 @@ end, and one straight push.
 
 ## Not done in this run
 
-N = 4 and N = 5 fine-tunes and specialists (the brief says N = 3 only if the total passes about 24 hours, and the
-estimate is close to that). The central track. Any change to the reward, the view or the step limit.
+N = 4 and N = 5: nothing is trained or launched there until the project lead has seen the N = 3 result (scaling goes
+one team size at a time: 4 only if 3 works, 5 only if 4 works). The central track. Any change to the reward, the view or the step limit.
