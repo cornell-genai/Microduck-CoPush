@@ -1,0 +1,116 @@
+# Stage 3, f1: the 2-duck no-partner policy (n1 seed 1) trained on at N = 3 ducks (PLAN.md in this folder).
+#
+# Two arms, the same recipe, both starting from n1 seed 1's pick:
+#   fine-tune    PPO (proximal policy optimization) seeds 1, 2, 3, 1,000,000 duck steps each, read at 50k, 200k and 1M
+#   specialist   PPO seeds 4, 5, 6, 2,000,000 duck steps each
+# A duck step is one duck's action, the unit stage.py counts for a per-duck policy; at N = 3, 3 duck steps are 1 simulator step.
+#
+# EVERY setting that differs from n1's config (experiments/stage2-nopartner/n1-distill/config.yaml), and why. The first
+# block is the one change (the team size and the N = 3 task, copied from experiments/stage3-scaling/configs/n3.yaml;
+# tests/test_f1.py checks that this config resolves to that task and that nothing else differs from n1):
+#   env.n_ducks 3                       THE change: three ducks on the box (n1: 2)
+#   box.size [0.48, 0.10, 0.09]         the N = 3 box (n1: 0.28 m long)
+#   box.mass 1.20                       the N = 3 mass: 3 ducks push it, 2 push at most half as fast (n1: 0.60)
+#   target.size [0.60, 0.20]            box length + 0.12, as n1's 0.40 target for the 0.28 box
+#   env.max_steps 117                   the N = 3 step limit (n1: 130)
+#   reward.time_penalty_total 3.0       keeps a full episode costing 3 in time penalty at 117 steps, as n1's 130 steps cost 3
+#   env.contact_spacing 0.20            written out by n3.yaml; the same value n1 resolves to
+# Run settings that are not training settings of the policy:
+#   warm_start                          n1 seed 1's pick (n1 started from its distilled student)
+#   steps, checkpoint_every             the run script trains in pieces, one stage.py call per kept checkpoint (the f1 block
+#                                       below), so the only checkpoints are the plan's; n1 kept one every 200k
+#   max_videos 0                        no videos inside training (n1: 12): clips come from the run script's own gifs stage,
+#                                       so a rendering problem on the cloud machine cannot stop training. Videos never
+#                                       touched the training envs or their random numbers.
+#   check_set, test_sets                the N = 3 sets (n1: the two-duck heavy-box sets)
+# Consequence of the team size, not a setting: PPO's settings are n1's (8 simulators, 256 steps per simulator per update),
+# so one update now holds 8 x 256 x 3 = 6,144 duck steps (n1: 4,096), the same 2,048 simulator steps.
+#
+#   scripts/rl.sh scripts/rl/run_f1_finetune.py --workers $WORKERS > runs/f1.log 2>&1      # the whole run (resumes)
+#   scripts/rl.sh scripts/rl/run_f1_finetune.py --dry-run > runs/f1_dry.log 2>&1           # tiny end-to-end test
+name: stage3-f1
+change: "the team size: 3 ducks and the N = 3 task (box 0.48 m, 1.20 kg, 117 steps, target 0.60 x 0.20); n1 seed 1 trained on, everything else as n1"
+base: configs/copush.yaml
+reference: configs/overnight.yaml                           # the overnight layout, as n1 and n3.yaml
+warm_start: runs/stage2-nopartner-n1/s1/best.zip            # n1 seed 1's pick (step 1201408 of n1; release d2-push-nopartner-n1-s1)
+out: runs/stage3-scaling/f1/s1                              # the run script passes --out per seed
+results: experiments/stage3-scaling/decentralized/f1-finetune/results
+check_set: experiments/test_sets/stage3_n3_checks.json      # the run script evaluates on it (not stage.py)
+test_sets:
+  clean: experiments/test_sets/stage3_n3_clean_200.json
+  L2: experiments/test_sets/stage3_n3_L2_200.json
+
+overrides:
+  env:
+    n_ducks: 3                                                     # THE change
+    max_steps: 117                                                 # the N = 3 task (n3.yaml)
+    contact_spacing: 0.20                                          # as n3.yaml (and n1's resolved value)
+    random: {box_mass: [0.40, 1.00]}                               # inactive (env.randomize is off), as n1
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, uniform (no turn_frac), as n1
+    stand_still: {enabled: true, vx_threshold: 0.02}               # as n1
+  box:
+    mass: 1.20                                                     # the N = 3 task (n3.yaml)
+    size: [0.48, 0.10, 0.09]                                       # the N = 3 task (n3.yaml)
+  target:
+    size: [0.60, 0.20]                                             # the N = 3 task (n3.yaml)
+  reward:
+    version: v1.1-t130                                             # as n1: v1.1 terms
+    time_penalty_total: 3.0                                        # the N = 3 task (n3.yaml): a full episode costs 3, as n1's
+    w_overlap: 8.0                                                 # as n1: 8 x the change in overlap
+    success_rule: overlap                                          # as n1: the 80% rule
+    success_overlap: 0.80
+  controller: {mode: decentral, include_partner: false}            # as n1: no partner entries in a duck's view
+  obs: {history_steps: 4}                                          # as n1: the last 4 views (0.8 s), newest first
+  rl: {eval_every: 20000}                                          # as n1
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as n1
+
+steps: 1000000                            # the run script passes --steps per piece (see f1.arms)
+checkpoint_every: 1000000000              # stage.py saves one checkpoint at the end of each piece; those are the plan's checkpoints
+keep_checkpoints: true                    # every checkpoint is kept and evaluated on the check set by the run script
+max_videos: 0
+
+widen:                                    # no widening and no in-training check evals (the run script does them), as n1
+  levels: [1.0]
+  threshold: 0.70
+  eval_every: 1000000000
+  episodes: 50
+  seed0: 10050
+
+early_stop: {success: 0.80, evals: 0}     # stage.py never stops early
+
+# What the run script (scripts/rl/run_f1_finetune.py) reads. Steps are duck steps ADDED at N = 3 (stage.py counts a warm
+# start from 0). A checkpoint is saved at the last PPO update at or before each listed step (updates are 6,144 duck steps).
+f1:
+  n: 3
+  start: runs/stage2-nopartner-n1/s1/best.zip
+  start_sha256: dbf709acd617fdbae1762046365fbd8ba7f4612b546c22600154b8252a7cbf3e
+  start_steps: 1201408                    # the duck steps n1 seed 1 had at its pick (at N = 2); not counted in any budget here
+  n1_config: experiments/stage2-nopartner/n1-distill/config.yaml     # the PPO settings must equal this config's
+  arms:                                   # in the plan's order
+    finetune:
+      seeds: [1, 2, 3]
+      checkpoints: [50000, 100000, 200000, 400000, 600000, 800000, 1000000]
+      budgets: [50000, 200000, 1000000]   # a pick per budget: the best check-set checkpoint at or before it
+    specialist:
+      seeds: [4, 5, 6]
+      checkpoints: [200000, 400000, 600000, 800000, 1000000, 1200000, 1400000, 1600000, 1800000, 2000000]
+      budgets: [2000000]
+  rule_budget: 200000                     # the decision rule's fine-tune point (10% of the specialist's 2M)
+  within_points: 5.0                      # ... within 5 points of the specialist: the difference is -5.0 or better
+  specialist_floor: 0.20                  # specialist cooperative success below this: "empty pass"
+  dedup_steps: 3000                       # checkpoints closer than this count once (the later one), as n2
+  big_turn_deg: 45.0                      # a big turn: turn needed above +45 degrees
+  replay_starts: 30                       # push-log replays: the first 30 big-turn starts by id of each test set
+  timing_at: 100000                       # the first seed's speed is measured at its first checkpoint at or past this
+  dry_run:
+    n_envs: 1                             # DRY RUN ONLY: one training simulator on a laptop; the real run uses n1's 8
+    starts: 4                             # starts per evaluation
+    replay_starts: 2
+    timing_at: 4000
+    dedup_steps: 100                      # DRY RUN ONLY: its checkpoints are a few updates apart (768 duck steps each with one simulator)
+    arms:
+      finetune: {seeds: [1], checkpoints: [2000, 4000, 8000], budgets: [2000, 4000, 8000]}
+      specialist: {seeds: [4], checkpoints: [4000, 8000], budgets: [8000]}
+    rule_budget: 4000
