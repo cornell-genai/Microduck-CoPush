@@ -17,8 +17,9 @@ points the box's pushing face at the target centre; a **big turn** needs more th
 The project lead set a gate for this run: it launches only if a scripted, non-learned controller at N = 3 falls no more
 than 10 points more often than at N = 2 and covers at least 80% of the distance on straight pushes (median). The gate
 failed on the second condition (falls +6.5 points, median straight-push progress 50.7%), so f1 has not been run. The
-same controller is weak at N = 2 as well (54.1% on straight pushes), so the failure says more about the scripted
-controller than about the N = 3 task. Details:
+same controller is weak at N = 2 as well (54.1% on straight pushes), so the gate could not
+have passed at any team size with this controller; whether that makes the failure about the controller and not the
+N = 3 task is a guess, and the `toward` variant does show 3 ducks doing clearly worse than 2. Details:
 [../../scripted-baseline/SUMMARY.md](../../scripted-baseline/SUMMARY.md). Nothing below was changed; the decision rule
 stands as written for when the run is approved.
 
