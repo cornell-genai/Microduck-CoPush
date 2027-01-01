@@ -318,6 +318,14 @@ def replay_extras(rec: dict) -> dict:
             "part_share": {k: v / (n * len(ducks)) for k, v in parts.items()}}
 
 
+def replay_digest(rec: dict) -> dict:
+    """One replay without its per-step rows and picture paths: small enough to keep next to the findings."""
+    out = {k: v for k, v in rec.items() if k not in ("ctrl", "env_steps")}
+    out["summary"] = {k: v for k, v in rec["summary"].items() if k != "stills"}
+    out["extras"] = replay_extras(rec)
+    return out
+
+
 def pushlog_signature(eps: list, first: int = 30, window: int = 10) -> dict:
     """From push-log replays (copush.pushlog records): for the episodes that ended box_tipped and for all of them, each
     duck's mean forward command and stand-still share over the first steps and the box's speed then; for the tipped
@@ -822,11 +830,14 @@ def pushlog_lines() -> list:
 
 
 def cmd_report(a) -> int:
-    """Every table of the findings as Markdown (no simulator): printed and written under the tag."""
+    """Every table of the findings as Markdown (no simulator): printed and written under the tag, with `replays.json`."""
     L = ["# box_tip_probe report", "", f"Made by `scripts/rl/box_tip_probe.py report --tag {a.tag}` on {time.strftime('%Y-%m-%d')}.", "",
          "## 1. `box_tipped` in the two z1 runs (the pod's per-episode files)", ""]
     L += z1_lines(read_json(Z1_EPISODES), read_json(Z1_OLD_EPISODES), read_json(Z1_RESULTS))
     L += ["", "## 2. The replays on this machine", ""] + replay_lines(a.tag)
+    import glob
+    write_json(os.path.join(RUN, a.tag, "replays.json"),                   # one small record per replay, for the findings' results folder
+               [replay_digest(json.load(open(p))) for p in sorted(glob.glob(rp(os.path.join(RUN, a.tag, "*", "id*.json"))))], indent=1)
     L += ["", "## 3. The pod's push logs before a tip", ""] + pushlog_lines()
     text = "\n".join(L) + "\n"
     os.makedirs(rp(os.path.join(RUN, a.tag)), exist_ok=True)

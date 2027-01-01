@@ -181,6 +181,10 @@ def test_band_stats_and_replay_extras():
     assert x["tilt_over_5_share"] == pytest.approx(2 / 3) and x["tilt_over_15_share"] == 0.0
     assert x["box_mm_per_step"] == pytest.approx(8.0) and x["closest_neighbours_m"] == pytest.approx(0.08)
     assert x["part_share"] == {"hip": pytest.approx(2 / 6), "none": pytest.approx(1 / 6), "foot": pytest.approx(3 / 6)}
+    d = P.replay_digest({"ctrl": rows, "env_steps": [1], "ducks": ["duck_a", "duck_b"], "env_dt": 0.2, "reason": "timeout",
+                         "summary": {"tilt_max": 12.0, "stills": ["a.png"]}})
+    assert sorted(d) == ["ducks", "env_dt", "extras", "reason", "summary"] and d["summary"] == {"tilt_max": 12.0}
+    assert d["extras"]["closest_neighbours_m"] == pytest.approx(0.08)
 
 
 def test_pushlog_signature_reads_the_slowdown():
