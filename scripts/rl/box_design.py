@@ -365,7 +365,8 @@ def cmd_openloop(args) -> int:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("openloop",))
-    p.add_argument("--ns", type=int, nargs="+", choices=(4, 5), default=None, help="team sizes (default 4 5; a dry run 4)")
+    p.add_argument("--ns", type=int, nargs="+", choices=(1, 2, 3, 4, 5), default=None,
+                   help="team sizes (default 4 5; a dry run 4). 1 to 3 are for re-measuring the current speeds; at N = 2 both designs are 0.60 kg")
     p.add_argument("--runs", type=int, default=10, help="runs per (N, mass, mode) cell; run s uses seed s and pose s")
     p.add_argument("--seconds", type=float, default=10.0)
     p.add_argument("--workers", type=int, default=1, help="worker processes, one simulator each (about 1 GB)")
