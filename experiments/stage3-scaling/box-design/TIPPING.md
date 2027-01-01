@@ -482,20 +482,22 @@ Check sets, 200 starts, all ducks active:
 | N = 2, scripted `toward` (365 steps) | 51 | 2 | 1 | 3 (1.5%) | 53 | 3.7 degrees | 0.090 m |
 | N = 3, scripted `toward` (365 steps) | 36 | 2 | 14 | 15 (7.5%) | 57 | 4.6 degrees | 0.090 m |
 
-- **The test fixed above holds.** With n1 seed 1 at N = 3, 185 episodes are not task successes; 135 of them are
-  tipped or propped, against 34 falls and 44 timeouts in all (some episodes are in two groups: a propped box can end
-  in a fall or a timeout). Tipped or propped is the largest group.
+- **The test fixed above holds.** With n1 seed 1 at N = 3, 185 episodes are not task successes; 132 of them are
+  tipped or propped, against 34 falls and 44 timeouts (24 of those timeouts are neither tipped nor propped). Some
+  episodes are in two groups: a propped box can end in a fall, a timeout or even a success (3 of the 135 tipped or
+  propped episodes are task successes, which is why the count here is 132 and the table says 135). Tipped or propped
+  is the largest group. Every row of the table is one run of 200 starts; the policy rows are one policy seed.
 - **When:** the median tip is at step 47, and 60 of the 107 tips come before step 50 (10 s).
 - **Where the ducks push:** the typical contact before the box tilts is at 0.090 m, the top rear edge of the 0.090 m
-  tall box, at both team sizes and under both controllers. The hips carry 75% to 85% of the push. So the working
-  guess is right in kind and slightly low in number: the ducks push at the very top of the box, not at 8 cm.
+  tall box, at both team sizes and under both controllers. The hips carry 75% to 85% of the push. This agrees with
+  part 1 (0.083 to 0.092 m): the ducks push at the very top of the box.
 - **Statics:** with friction 1.0, a box 0.10 m deep rolls about its front edge before it slides for any push above
   0.050 m (56% of its height). At the top edge it starts to roll at 0.56 of the force that would slide it. This is
   the same for the N = 2 and N = 3 boxes (mass cancels).
 - **So statics do not explain why N = 3 tips and N = 2 does not.** Both boxes are in the "rolls first" regime and
-  both rock (median rock 2.0 degrees at N = 2 under the policy, 6.3 at N = 3). What differs is the controller: on the
-  same N = 3 starts the learned policy tips or props 60.0 points more often than the scripted one (95% interval 52.5
-  to 67.5). Why the learned policy does this with three ducks is still not established (part 1's guess: the end
+  both rock (median rock 2.0 degrees at N = 2 under the policy, 6.3 at N = 3). What differs in these runs is the
+  controller: on the same N = 3 starts the learned policy tips or props 60.0 points more often than the scripted one
+  (95% interval 52.5 to 67.5). This is one policy seed (n1 seed 1), so it says nothing yet about other seeds. Why the learned policy does this with three ducks is still not established (part 1's guess: the end
   ducks steer against each other and the box slows under full forward commands).
 - **Clips**, by the rule fixed above, all identical to their evaluation episodes: [gifs/](gifs/). N = 3: starts 1,
   2, 3 and 4 (tipped at step 170, fall at step 110 after propping, tipped at step 65, tipped at step 35). N = 2:
@@ -520,12 +522,22 @@ and 78.
 pushes), A and C do not; A and C both have a tipping rate of 0 of 400 and their paired difference is exactly 0, so A
 is taken. A's tipping rate is 8.0 points below the current box's (paired 95% interval -10.7 to -5.3).
 
+How much this choice rests on: A and C tie at 0, so the "interval includes 0" clause holds only trivially (neither
+shape tips under the scripted controller at all). A is preferred to C because it is the simpler change, not because
+any number separates them. The script (`scripts/rl/box_shape_choice.py`) breaks a tie in tipping rate alphabetically,
+which the plan above did not state; here that gives the same answer as rule 3.
+
 Things to know about A before trusting it:
 
-- **More falls.** With the scripted controller 169 falls of 400 against 149; with n1 seed 1, 78 of 200 against 34
-  (on the current box many episodes end tipped before a duck can fall, so part of that gap is only the tipping
-  going away).
-- **It turns more slowly**: 1.13 degrees per second against 1.47 (scripted), so its step limit is 444, not 365.
+- **More falls.** With the scripted controller 169 falls of 400 against 149; with n1 seed 1, 78 of 200 against 34.
+  A guess, not checked: on the current box many episodes end tipped before a duck can fall, so part of that gap may
+  only be the tipping going away.
+- **Its measured turn rate is lower, but not measurably so**: 1.13 degrees per second against 1.47 (scripted, 10
+  runs each on the same starts; paired difference -0.34, 95% interval -1.02 to 0.34, A slower in 7 of 10). The step
+  limits come from these rates by the existing rule, so 444 (A) and 605 (C) carry that noise; C's rate is 0.78 with
+  an interval of 0.37 to 1.20.
+- **The check set is used twice.** The shape was chosen on each shape's check set and the learnability check scores
+  on A's check set too. No test set exists for the variants.
 - **The target is not resized.** It stays 0.60 by 0.20 m, so a 14 cm deep box has about 5.8 cm of slack across the
   target under the 80% rule instead of about 7 cm.
 - **The ducks stand 2 cm further from the box centre** than the policy was trained with.
@@ -533,3 +545,18 @@ Things to know about A before trusting it:
   current box) and 27.8% under `cart`. B's task success is not lower (53 of 400). Not investigated; B was not chosen.
 - The shape comparison is one pod, one run per cell, the scripted controller only. Whether a policy can be *trained*
   on A is the learnability check's question.
+
+Notes on how this was run, found by the check of this write-up against the per-episode files:
+
+- **One thing ran before the plan was committed.** A 3-episode local smoke test of the script (14:45 to 14:47, in
+  `runs/stage3-scaling/tip-eval/local-check`) ran about 12 minutes before the plan commit; its three N = 3 policy
+  episodes were all tipped or propped. The 200-start pod runs all started after the commit. The zero-shot rerun had
+  already shown the box tipping in more than half of N = 3 episodes, so this did not tell us anything new, but "fixed
+  before any of these runs" above is true of the pod runs only.
+- **An edge of the "tipped" definition.** Start 181 in both N = 2 scripted runs ends a step at 39.5 degrees of tilt
+  but the episode is recorded as a fall, so it is not counted as tipped. Counting it would make those two rows 3 and
+  4 instead of 2 and 3.
+- **Recorded hashes.** The variant configs and check sets were rewritten after these runs to store the measured step
+  limits (starts unchanged), so the config and set SHA-256 values stored in each run's `run.json` match commits
+  de692bc and c9439ac, not the files as they are now.
+- Exact halves are rounded inconsistently by the table script (37.25 shown as 37.2, 10.75 as 10.8).

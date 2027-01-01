@@ -1,6 +1,6 @@
 # f1 on the N = 3 check set, per checkpoint
 
-Made by `scripts/rl/f1_check_curve.py` from the cached checkpoint evaluations. 200 starts per row, all ducks active, 95% Wilson intervals. Steps are the plan's duck steps (3 duck steps are 1 simulator step at N = 3; the real checkpoint is the nearest multiple of 6,144 duck steps at or below). The check set picks checkpoints; no test set was evaluated because the run was stopped.
+Made by `scripts/rl/f1_check_curve.py` from the cached checkpoint evaluations. 200 starts per row, all ducks active, 95% Wilson intervals. Steps are the plan's duck steps (3 duck steps are 1 simulator step at N = 3; the real checkpoint is the nearest multiple of 6,144 duck steps at or below). The check set picks checkpoints; no trained checkpoint was evaluated on a test set because the run was stopped.
 
 | run | seed | duck steps | simulator steps | cooperative success | task success | box tipped | falls | timeouts | mean share of the box inside |
 |---|---|---|---|---|---|---|---|---|---|
