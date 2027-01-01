@@ -9,7 +9,13 @@ the box at most half as fast) with the step limit in that config.
 Design 2 (constant load): 0.30 kg of box per duck (the two-duck heavy box is 0.60 kg), with the step limit the Stage 3
 rule gives from the N-duck open-loop speed: ceil(1.3 x p90 entry distance / N-duck speed).
 
-The open-loop run is scaling_setup's (`_speed_job`): every duck at full forward command, no turn, for `--seconds`
+Every run uses a simulator BUILT at the run's box mass. scaling_setup's speed command builds the simulator once at the
+config's mass and sets each run's mass at reset; that changes the box's mass and inertia but leaves MuJoCo's
+compile-time weights (body_invweight0) at the build mass, and the same run then gives a different speed (see
+experiments/stage3-scaling/box-design/results/speed_mismatch_cause.md). Here a worker builds its simulator at the mass
+it runs, checks the compiled weight against that mass before and after every run, and records `built_at_mass_kg`.
+
+The open-loop run itself is scaling_setup's (`_speed_job`): every duck at full forward command, no turn, for `--seconds`
 (10 s = 50 control steps), from box pose s of the check pose pool with the ducks docked without noise (run s uses seed
 s and pose s, as `scaling_setup.py speed`); travel is measured along the ducks' mean start heading. Mode "all" pushes
 with every duck; "hold_a", "hold_b", ... force one duck to stand still (a team missing one duck).
@@ -34,6 +40,9 @@ import scaling_setup as S  # noqa: E402  (sets the repo root as the working dire
 LOAD_PER_DUCK_KG = 0.30                                    # Design 2: the two-duck heavy box, 0.60 kg / 2 ducks
 HALF_RULE = 0.50                                           # Design 1's mass rule: (missing one) / (all) at most this
 DEFAULT_NS = (4, 5)
+# The box mass in each N config when the 2026-12-30 speeds (results/speeds_n{N}.json) were measured: the simulator was
+# built at these, whatever mass a run then set. Found by reproduction (results/speed_mismatch_cause.md).
+BUILD_MASS_2026_12_30 = {1: 0.30, 2: 0.60, 3: 1.00, 4: 1.40, 5: 1.80}
 RUN_ROOT = f"{S.RUN}/box-design"
 DEFAULT_OUT = f"{S.E}/box-design/results/openloop.json"
 # nothing under these may be written (the Stage 3 setup's own results, configs and set files)
@@ -109,7 +118,8 @@ def check_outputs(pl: dict) -> None:
 
 
 def run_file(cache_dir: str, n: int, mass: float, mode: str, seed: int, steps: int) -> str:
-    return f"{cache_dir}/n{n}_m{mass:.3f}_{mode}_s{seed}_t{steps}.json"
+    """One record per run. The name carries the build mass, so a record made with another build is never reused."""
+    return f"{cache_dir}/n{n}_m{mass:.3f}_built{mass:.3f}_{mode}_s{seed}_t{steps}.json"
 
 
 def log(pl: dict, msg: str) -> None:
@@ -122,39 +132,89 @@ def log(pl: dict, msg: str) -> None:
 
 # ── the runs ─────────────────────────────────────────────────────────────────
 
+def _init(n, steps, mass):
+    """A worker of the pool for one N and one mass."""
+    S._speed_init(n, steps, "clean")
+    S._W["built_at"] = None
+
+
+def build_env(n: int, mass: float, steps: int):
+    """The N-duck simulator compiled at this box mass (scaling_setup builds it at the config's mass)."""
+    from copush.env import CoPushEnv
+    return CoPushEnv(S.n_cfg(n, mass=float(mass), noise=S.CLEAN_NOISE, max_steps=steps), split="eval")
+
+
+def box_weights(env) -> tuple:
+    """(box mass now, the box's compile-time inverse weight). The second is 1 / mass only when the simulator was
+    compiled at the mass it now has."""
+    sim = env.sim
+    return float(sim.m.body_mass[sim.box_body]), float(sim.m.body_invweight0[sim.box_body][0])
+
+
+def check_built_at(env, mass: float) -> float:
+    """Stop when the simulator's compiled weight is not the run's mass (the mixed setup of 2026-12-30)."""
+    now, inv = box_weights(env)
+    if abs(now - mass) > 1e-9 or abs(inv * mass - 1.0) > 1e-6:
+        raise RuntimeError(f"box mass {now} kg with compiled inverse weight {inv} (1 / {1 / inv:.4f} kg): the simulator was "
+                           f"not built at the run's mass {mass} kg")
+    return inv
+
+
 def _job(job):
-    """One open-loop run in a worker (scaling_setup._speed_job), with its wall time (a worker's first run also
-    builds the N-duck simulator)."""
-    first = S._W.get("env") is None
+    """One open-loop run in a worker, in a simulator built at the run's mass. The run is scaling_setup._speed_job, not a
+    copy: it builds a simulator only when the worker has none, so the worker is handed one built at the right mass
+    first (one simulator at a time; another mass closes it and builds again). A test checks that at the config mass
+    this gives the identical record to S._speed_job alone."""
+    mass, _mode, _seed, steps = job
+    mass = float(mass)
     t0 = time.time()
+    built = S._W.get("env") is None or S._W.get("built_at") != mass
+    if built:
+        if S._W.get("env") is not None:
+            S._W["env"].close()
+            S._W["env"] = None
+        S._W["env"] = build_env(S._W["n"], mass, steps)
+        S._W["poses"] = S.read_json(S.POOL_FILE)["pools"]["checks"]["starts"]
+        S._W["built_at"] = mass
+    env = S._W["env"]
     r = S._speed_job(job)
+    if S._W["env"] is not env:
+        raise RuntimeError("scaling_setup._speed_job built its own simulator; the run was not made at the build mass")
+    r["box_invweight0"] = round(check_built_at(env, mass), 6)     # after the run: its reset set the run's mass
+    r["built_at_mass_kg"] = mass
     r["wall_s"] = round(time.time() - t0, 2)
-    r["built_env"] = first
+    r["built_env"] = built
     return r
 
 
 def measure(pl: dict, n: int, masses: list, steps: int, workers: int) -> list:
-    """Every (mass, mode, run) of one N: cached records are read, the rest run in one pool for this N."""
+    """Every (mass, mode, run) of one N: cached records are read, the rest run in one pool per mass, so a worker
+    builds one simulator, at the mass it runs."""
     from copush.memguard import cap_workers
-    cells = [(float(m), md, s) for m in masses for md in modes_for(n) for s in range(pl["runs"])]
-    done, todo = [], []
-    for m, md, s in cells:
-        r = S.read_json(run_file(pl["cache_dir"], n, m, md, s, steps))
-        if r is None:
-            todo.append((m, md, s, steps))
-        else:
-            done.append(r)
-    log(pl, f"n={n}: {len(todo)} runs to do, {len(done)} cached (masses {masses}, {len(modes_for(n))} modes, {pl['runs']} runs, {steps} steps)")
-    t0 = time.time()
-    if todo:
-        w = max(1, min(cap_workers(workers), len(todo)))
-        with Pool(w, initializer=S._speed_init, initargs=(n, steps, "clean")) as p:     # one pool per N: a worker holds one N
-            for i, r in enumerate(p.imap_unordered(_job, todo, chunksize=1), 1):
-                r["n"] = n
-                S.write_json(run_file(pl["cache_dir"], n, r["mass"], r["mode"], r["seed"], steps), r, indent=None)
-                done.append(r)
-                if i % 10 == 0 or i == len(todo):
-                    log(pl, f"n={n}: {i}/{len(todo)} runs, {time.time() - t0:.0f} s, last run {r['wall_s']:.1f} s")
+    done = []
+    for m in masses:
+        m = float(m)
+        todo, cached = [], 0
+        for md in modes_for(n):
+            for s in range(pl["runs"]):
+                r = S.read_json(run_file(pl["cache_dir"], n, m, md, s, steps))
+                if r is not None and r.get("built_at_mass_kg") == m:
+                    done.append(r)
+                    cached += 1
+                else:
+                    todo.append((m, md, s, steps))
+        log(pl, f"n={n} mass {m:.2f} kg (simulator built at {m:.2f} kg): {len(todo)} runs to do, {cached} cached "
+                f"({len(modes_for(n))} modes, {pl['runs']} runs, {steps} steps)")
+        t0 = time.time()
+        if todo:
+            w = max(1, min(cap_workers(workers), len(todo)))
+            with Pool(w, initializer=_init, initargs=(n, steps, m)) as p:
+                for i, r in enumerate(p.imap_unordered(_job, todo, chunksize=1), 1):
+                    r["n"] = n
+                    S.write_json(run_file(pl["cache_dir"], n, r["mass"], r["mode"], r["seed"], steps), r, indent=None)
+                    done.append(r)
+                    if i % 10 == 0 or i == len(todo):
+                        log(pl, f"n={n} mass {m:.2f}: {i}/{len(todo)} runs, {time.time() - t0:.0f} s, last run {r['wall_s']:.1f} s")
     return done
 
 
@@ -228,7 +288,24 @@ def design_summary(n: int, design: str, mass: float, cells: dict, entry: dict) -
             "speed_missing_one_m_step": {"previous": p_held.get(p_fast), "previous_mode": p_fast, "new": v_n1, "new_mode": fastest,
                                          "new_minus_previous": round(v_n1 - p_held[p_fast], 6) if p_fast else None},
             "step_limit_formula": {"previous": step_limit(p_all, entry["p90"]), "new": formula}}
+    if design == "design1":
+        out["built_at_mass_kg_2026_12_30"] = BUILD_MASS_2026_12_30.get(n)
     return out
+
+
+def remeasured_limits(summary: list) -> list:
+    """Per N, at the config mass: the config's step limit, the speed and formula limit now, and the 2026-12-30 ones."""
+    rows = []
+    for s in summary:
+        if s["design"] != "design1":
+            continue
+        c = s.get("previous_vs_new") or {}
+        rows.append({"n": s["n"], "config_mass_kg": s["mass_kg"], "config_step_limit": s["step_limit_config"],
+                     "speed_all_m_step_now": s["speed_all_m_step"], "step_limit_formula_now": s["step_limit_formula"],
+                     "speed_all_m_step_2026_12_30": (c.get("speed_all_m_step") or {}).get("previous"),
+                     "step_limit_formula_2026_12_30": (c.get("step_limit_formula") or {}).get("previous"),
+                     "built_at_mass_kg_now": s["mass_kg"], "built_at_mass_kg_2026_12_30": BUILD_MASS_2026_12_30.get(s["n"])})
+    return rows
 
 
 def summarize(pl: dict, records: dict, steps: int, seconds: float, workers: int, wall_s: float) -> dict:
@@ -237,6 +314,8 @@ def summarize(pl: dict, records: dict, steps: int, seconds: float, workers: int,
            "wall_s_this_invocation": round(wall_s, 1), "cache_dir": pl["cache_dir"],
            "designs": {"design1": "current: the mass and step limit in experiments/stage3-scaling/configs/n{N}.yaml",
                        "design2": f"constant load: {LOAD_PER_DUCK_KG:.2f} kg of box per duck, step limit from the formula"},
+           "built_at_mass_kg": "every run's simulator is built at the run's mass (in each cell and each cached run); the "
+                               "worker checks the box's compile-time weight (body_invweight0) against it before and after the run",
            "method": "scaling_setup._speed_job: every duck full forward, no turn; run s uses seed s and box pose s of the check "
                      "pose pool, ducks docked without noise; speed = travel along the ducks' mean start heading / steps run. "
                      "hold_x = duck x forced to stand still. Missing one = the fastest of the hold modes.",
@@ -260,9 +339,17 @@ def summarize(pl: dict, records: dict, steps: int, seconds: float, workers: int,
             for md in modes_for(n):
                 rs = [r for r in records[n] if abs(r["mass"] - mass) < 1e-9 and r["mode"] == md]
                 cells[md] = cell_stats(rs)
-                doc["cells"].append({"n": n, "design": design, "mass_kg": mass, "mode": md, **cells[md],
+                built = sorted({r.get("built_at_mass_kg") for r in rs})
+                if built != [mass]:
+                    raise RuntimeError(f"n={n} {mass} kg {md}: runs built at {built}, not at the run's mass")
+                doc["cells"].append({"n": n, "design": design, "mass_kg": mass, "built_at_mass_kg": mass, "mode": md, **cells[md],
                                      "speed_m_step_runs": [r["speed_m_step"] for r in sorted(rs, key=lambda r: r["seed"])]})
             doc["summary"].append(design_summary(n, design, mass, cells, entry))
+    doc["step_limits_remeasured"] = {
+        "note": "The 2026-12-30 speeds were measured with the simulator built at an earlier config mass (0.30, 0.60, 1.00, 1.40, "
+                "1.80 kg at N = 1 to 5) and the run's mass set at reset, which leaves MuJoCo's compile-time weights at the build "
+                "mass; the speeds now are measured with the simulator built at the run's mass. See speed_mismatch_cause.md.",
+        "rows": remeasured_limits(doc["summary"])}
     return doc
 
 
@@ -280,6 +367,8 @@ def markdown(doc: dict) -> str:
             f"{doc['seconds']:g} s ({doc['steps']} control steps) per run, {doc['workers']} workers.",
             f"Machine: {m.get('system')} ({m.get('machine')}), python {m.get('python')}, mujoco {m.get('mujoco')}, "
             f"numpy {m.get('numpy')}, onnxruntime {m.get('onnxruntime')}, torch {m.get('torch')}.", "",
+            "Every run's simulator is built at the run's box mass (`built_at_mass_kg` in the JSON), and the worker checks the "
+            "compiled weight against it. The earlier output, built at the config's mass, is `openloop_mixed_build.md`.", "",
             "Design 1 is the current Stage 3 box (the mass and step limit in the N config). Design 2 is a constant load of "
             f"{LOAD_PER_DUCK_KG:.2f} kg of box per duck. Every duck is commanded full forward with no turn; \"missing one\" is the "
             "fastest of the runs with one duck held still. Speeds are in mm per control step (0.2 s).", "",
@@ -300,22 +389,21 @@ def markdown(doc: dict) -> str:
             out.append(f"| {s['n']} | {s['design'][-1]} | {w['step_limit']} ({name}) | {w['missing_one_reach_m']} m | {w['allowed_m']} m | {_ok(w['window_ok'])} |")
     out += ["", "Entry distances (m) of the first 200 test poses: " +
             "; ".join(f"N = {n}: p10 {v['entry_m']['p10']}, p50 {v['entry_m']['p50']}, p90 {v['entry_m']['p90']}" for n, v in doc["per_n"].items()) + ".",
-            "", "## Design 1 against the speeds recorded before", ""]
-    prev_rows = [s for s in doc["summary"] if s.get("previous_vs_new")]
-    if prev_rows:
-        pm = prev_rows[0]["previous"]["machine"] or {}
-        out += [f"The earlier speeds (`experiments/stage3-scaling/results/speeds_n{{N}}.json`, {prev_rows[0]['previous']['created']}) were "
-                f"measured on {pm.get('system')} ({pm.get('machine')}); the new ones on the machine above.", "",
-                "| N | mass | all ducks: before | now | change | missing one: before | now | formula limit: before | now |",
-                "|---|---|---|---|---|---|---|---|---|"]
-        for s in prev_rows:
-            c = s["previous_vs_new"]
-            a, h, f = c["speed_all_m_step"], c["speed_missing_one_m_step"], c["step_limit_formula"]
-            out.append(f"| {s['n']} | {s['mass_kg']:.2f} kg | {a['previous'] * 1000:.2f} | {a['new'] * 1000:.2f} | {a['percent']:+.1f}% | "
-                       f"{h['previous'] * 1000:.2f} ({h['previous_mode'][-1].upper()}) | {h['new'] * 1000:.2f} ({h['new_mode'][-1].upper()}) | "
-                       f"{f['previous']} | {f['new']} |")
-    else:
-        out.append("No earlier speeds are recorded for these masses.")
+            "", "## Step limits from the re-measured speeds", "",
+            "At each N's config mass: the step limit in the config, the all-duck speed measured now and the limit the formula "
+            "gives from it, and the speed recorded on 2026-12-30 (`experiments/stage3-scaling/results/speeds_n{N}.json`) with the "
+            "limit it gave.", "",
+            "| N | config mass | config limit | all ducks now | formula limit now | all ducks 2026-12-30 | limit it gave | simulator built at, 2026-12-30 |",
+            "|---|---|---|---|---|---|---|---|"]
+    mm = lambda v: "-" if v is None else f"{v * 1000:.2f}"                    # noqa: E731
+    dash = lambda v, f="{}": "-" if v is None else f.format(v)                # noqa: E731
+    for r in doc["step_limits_remeasured"]["rows"]:
+        out.append(f"| {r['n']} | {r['config_mass_kg']:.2f} kg | {r['config_step_limit']} | {mm(r['speed_all_m_step_now'])} | "
+                   f"{r['step_limit_formula_now']} | {mm(r['speed_all_m_step_2026_12_30'])} | {dash(r['step_limit_formula_2026_12_30'])} | "
+                   f"{dash(r['built_at_mass_kg_2026_12_30'], '{:.2f} kg')} |")
+    out += ["", "Cause of the difference: the 2026-12-30 runs were made with the simulator built at an earlier config mass (0.30, "
+            "0.60, 1.00, 1.40, 1.80 kg at N = 1 to 5) and the run's mass set at reset, which leaves MuJoCo's compile-time weights "
+            "at the build mass. Now the simulator is built at the run's mass. The reproduction is in `speed_mismatch_cause.md`."]
     out += ["", "## Every cell", "",
             "| N | design | mass | mode | runs | speed mean (mm/step) | sd | speed mean (m/step) | sd | travel mean (m) | falls | how the runs ended |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -370,7 +458,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--runs", type=int, default=10, help="runs per (N, mass, mode) cell; run s uses seed s and pose s")
     p.add_argument("--seconds", type=float, default=10.0)
     p.add_argument("--workers", type=int, default=1, help="worker processes, one simulator each (about 1 GB)")
-    p.add_argument("--tag", default="openloop", help="cache folder name under runs/stage3-scaling/box-design/")
+    p.add_argument("--tag", default="built-at-mass", help="cache folder name under runs/stage3-scaling/box-design/")
     p.add_argument("--out", default=DEFAULT_OUT, help="the JSON output; a Markdown table is written beside it")
     p.add_argument("--dry-run", action="store_true", help="2 runs per cell, N = 4 unless --ns, tag suffixed -dry, output in the run folder")
     return p
