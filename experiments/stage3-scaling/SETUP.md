@@ -246,3 +246,22 @@ names by `scripts/rl/rebuild_stage3_clean_sets.py` (same pool, same pose per id,
 in `experiments/test_sets/superseded/`. Side effect: at N = 2, 4 and 5 the clean and L2 test sets now differ by one start
 (the L2 set rightly lacks the start that does not touch under L2 noise), so a clean-against-L2 comparison pairs 199
 starts there. `cmd_sets` now uses clean starts for those sets. The central track must use the rebuilt files.
+
+## Correction, 2026-12-31: the open-loop speeds were measured on a mixed setup
+
+The speeds in `results/speeds_n{N}.json`, and so the masses and step limits chosen from them, were measured with the
+simulator built at one box mass and each run's mass set at reset. Setting the mass at reset changes the box's mass and
+inertia but not the weights MuJoCo computes from the mass when it builds the model, so those runs are not the same as
+runs on a box built at that mass. On 2026-12-30 the simulators were built at 0.30, 0.60, 1.00, 1.40 and 1.80 kg for
+N = 1 to 5 (the masses the configs held then); N = 2 is the only size measured at its build mass. Rebuilding at those
+masses reproduces the recorded runs exactly.
+
+Re-measured on 2026-12-31 with every simulator built at the run's mass (10 runs per cell, RunPod `cpu5c`), the
+all-duck speeds at the config masses are 6.87, 7.64, 7.76, 6.18 and 3.71 mm per step at N = 1 to 5 (recorded: 7.64,
+7.66, 7.52, 6.52, 4.42), and the step-limit rule gives 128, 115, 113, 142 and 236 steps (configs: 115, 130, 117, 135,
+198). The ratio "missing one duck over all ducks" is 0.46, 0.42, 0.51 and 0.46 at N = 2 to 5, so N = 4 no longer meets
+"at most half" exactly. **The configs, the sets and the files in `results/` are unchanged**; the new numbers, the cause
+and what was ruled out are in [box-design/FINDINGS.md](box-design/FINDINGS.md) and
+[box-design/results/speed_mismatch_cause.md](box-design/results/speed_mismatch_cause.md). `scaling_setup.py speed`
+still measures this way for any mass other than the config's; use `scripts/rl/box_design.py openloop`, which builds
+the simulator at each mass. Training and evaluation runs build at the config mass and are not affected.

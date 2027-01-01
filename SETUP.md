@@ -623,3 +623,16 @@ up yet.
 starts: 2 episodes matched in every field, 826 ended the same way, and cooperative success differed by -0.5 points
 (-3.0 to +2.0) on the four test sets pooled, not measurable. So compare policies on one machine type, and rerun a
 baseline on the pod instead of reusing its Mac numbers.
+
+**Lessons from the second pod session (2026-12-31).**
+- **One job at a time on a pod.** A 14-worker run at N = 5 holds about 28 GB of the pod's 32 GB (about 2 GB per
+  worker at N = 5). Two jobs at once ran the pod out of memory, workers were killed and both jobs hung. Queue jobs in
+  one `run_remote.sh` command joined with `&&`, or start the next one with a wait loop on the first log's `EXIT` line.
+- **Sync down only result folders.** `sync_down.sh PATH` copies the pod's copy over the local one, so syncing a folder
+  that also holds a plan or a write-up edited locally since the last `sync_up.sh` brings the old text back. Pass the
+  `results` subfolder. Likewise `sync_up.sh` deletes files on the pod that are not on the Mac, so sync results down
+  before syncing code up.
+- **A second pod:** set `COPUSH_POD_STATE=runs/cloud/pod_<name>.json` in front of every `scripts/cloud/` command for
+  it; without it the scripts use `runs/cloud/pod.json`.
+- **The processor differs between pods of one type** (an AMD EPYC 4564P on 2026-12-31 afternoon, an EPYC 9575F that
+  evening). Record it with the results (`pod_setup.sh` prints it).
