@@ -130,22 +130,27 @@ episodes end, against 2 ducks:
 **1. Falls explain most of it.** A duck falls in 63 to 78 of 200 episodes at 3 ducks (start policy and the three
 checkpoints looked at) against 12 at 2 ducks. It is not the longer episode: 50 to 70 of those falls come within the
 first 130 steps, the 2-duck limit. It is not only the turns: on straight pushes (turn needed within 15 degrees) 17
-to 21 of 69 episodes end in a fall at 3 ducks against 1 of 72 at 2 ducks, which is nearly all of the drop there (94% to
-about 60%). In the replays, in the 2 s before a fall the box is almost stopped (a median of 1.1 to 2.0 mm per step
-toward the target, against 3.4 to 4.4 over the episode) while the duck that falls is commanded at 70% to 82% of full
-speed. So a duck falls while pushing hard on a box that has stopped moving. Training did not reduce this (61 to 93
-falls across the ten trained checkpoints, 78 before training). Under this policy the 3-duck box moves at about 6.5
-mm per step, against 10.5 for 2 ducks, although three ducks walking straight move it at 11.2.
+to 21 of 69 episodes end in a fall at 3 ducks against 1 of 72 at 2 ducks, which is 57% to 83% of the drop there (94%
+to about 55% to 60%; the rest is a duck under its share and a few timeouts). In the replays, in the 2 s before a fall the box is almost stopped (a median of 1.1 to 2.0 mm per step
+toward the target, against 3.4 to 4.5 over the episode) while the duck that falls is commanded at 70% to 82% of full
+speed on average (the median is 90% to 100%). So the pattern is a duck falling while pushing hard on a box that has
+nearly stopped; this is 16 to 18 replayed falls per policy on a Mac, a correlation, not a tested cause. Training did
+not reduce the falls (61 to 93 across the ten trained checkpoints, 78 before training). Under this policy the 3-duck
+box moves at a median of 5.9 (no training) to 6.8 mm per step, against 10.5 for 2 ducks, although three ducks
+walking straight with no controller move this box at 11.2 (`../../box-design/results/variants_sizing.md`).
 
 **2. The timeouts are not a lack of time: the team stops.** Of the 69 replayed episodes that reach step 444 without
 ending, none finishes by step 888. In 65 of them every duck was commanded to stand still for 5 s straight, starting
-around step 125 to 160 (25 to 32 s in), with the box a median of about 0.24 m from the target and no duck touching
-it afterwards; only 2 of the 69 had the box still moving at step 444. So **a longer step limit would add nothing**,
-and the 444 steps are not what limits success (the median success takes 78 to 97 steps). The policy gives up short
+at a median of step 125 to 160 depending on the policy (single stalls start anywhere from step 73 to 407), with the
+box a median of about 0.24 m from the target. In 59 of the 69 no duck touches the box in the last 5 s before step
+444, and only 2 had the box still moving then. So **there is no sign that a longer step limit would add anything**
+(60 starts per policy, on a Mac), and the 444 steps are not what limits success (the median success takes 78 to 97
+steps). The policy gives up short
 of the target, mostly on turns: the stalls are 0 to 1 on straight pushes, 6 to 10 on +15 to +45 degrees and 10 to
 15 above +45 degrees (of 12, 26 and 19 starts). Where it stops on those turns, the angle is usually close (median
-error 4 to 20 degrees) and the box is short of the target (median overlap 0.2 to 0.6). In the 200-start evaluations no timeout
-ends "80% in"; they end under 80% in, with the angle fine (22 to 28) or off (38 to 45).
+error 4 to 20 degrees) and the box is short of the target (median overlap 0.2 to 0.6). In the 200-start evaluations of the start
+policy and the three checkpoints looked at, no timeout ends "80% in"; they end under 80% in, with the angle fine (36
+for the start policy, 22 to 28 trained) or off (28, and 38 to 45 trained).
 
 **3. By turn needed** (cooperative success; N = 2, then the 3-duck start policy, seed 1 at 1M, seed 2 at 1M):
 
@@ -156,19 +161,22 @@ ends "80% in"; they end under 80% in, with the angle fine (22 to 28) or off (38 
 | +15 to +45 | 43/54 (80%) | 6/58 (10%) | 21/58 (36%) | 5/58 (9%) |
 | above +45 | 14/63 (22%) | 0/63 | 1/63 | 0/63 |
 
-About a third of the gap sits on straight pushes (falls), a third to a half on +15 to +45 degrees (falls and
-stalls), and the rest on big turns, which the policy already fails at 2 ducks (22%). The only place training moved
-anything is +15 to +45 degrees for seed 1 (6 to 21), and seed 2 did not keep it (12 at 800k, 5 at 1M).
+About a third of the gap sits on straight pushes (mostly falls), a third to a half on +15 to +45 degrees (falls and
+stalls), about a sixth on big turns, which the policy already fails at 2 ducks (22%), and about a tenth on the 10
+starts below -15 degrees. Training moved two cells and kept neither across seeds: +15 to +45 degrees for seed 1 (6
+to 21; seed 2 has 12 at 800k and 5 at 1M) and below -15 degrees for seed 2 (1 to 9 at 800k, then 4 at 1M).
 
-**4. Push share and stand-still by position.** Before training, on big clockwise turns the outer duck (A, left end)
-does 47% of the pushing and the inner duck (C) 30%, and C is told to stand still more (44% of steps before any
-stall, against 24% and 21% for A and B). So the 2-duck "inner duck waits" pattern carries over. After training the
-split is flatter (seed 1: 33%, 32%, 35%) and C still stands still most (36% to 37%). One duck under its 1/6 share
-costs 6 to 12 successes of 200, a small part. With one duck held still this was not run on this box.
+**4. Push share and stand-still by position** (push share from the pod evaluations, stand-still from the Mac
+replays). Before training, on big clockwise turns the outer duck (A, left end) does 47% of the pushing, the middle
+duck (B) 23% and the inner duck (C) 30%, and C is told to stand still more (44% of steps before any stall, against
+24% and 21% for A and B). So the 2-duck "inner duck waits" pattern partly carries over, with the middle duck doing
+least. After training the split is flatter for seed 1 (33%, 32%, 35%) and less so for seed 2 (39%, 32%, 29%), and C
+still stands still most (36% to 37%). One duck under its 1/6 share costs 6 to 12 successes of 200, a small part.
+With one duck held still this was not run on this box.
 
-**What explains most of the gap, in order:** (1) ducks falling while pushing a box that has stopped, including on
-straight pushes, about 70%; (2) the team standing still short of the target on turns, about 20%; (3) uneven push
-share, about 10%. Limits of this accounting: a fall ends the episode, so some of those episodes would have stalled
+**What goes with most of the gap, in order:** (1) ducks falling while pushing a box that has nearly stopped,
+including on straight pushes, about 70%; (2) the team standing still short of the target on turns, about 20%; (3)
+uneven push share, about 10%. This is a count of how episodes end, not a tested cause. Limits of this accounting: a fall ends the episode, so some of those episodes would have stalled
 instead of succeeding; the 2-duck and 3-duck check sets are not the same starts; the replays are 60 starts on
 another machine; and nothing here was tested by changing something.
 
@@ -178,15 +186,18 @@ another machine; and nothing here was tested by changing something.
    falls on straight pushes (the simplest case: 17 to 21 of 69). If ducks jam each other or the middle duck is squeezed,
    the fix is spacing or the docking distance; if it is the pushing gait against a stopped box, the per-duck speed
    command may need to drop when the box is not moving.
-2. **Do not lengthen the step limit.** It would not convert any timeout. A shorter limit would make evaluation and
-   training cheaper at no cost in success (90% of successes finish by step 118 to 129).
+2. **Do not lengthen the step limit.** No replayed timeout finished with twice the time. A shorter limit would make
+   evaluation and training cheaper at a small cost: 90% of successes finish by about step 120 to 145, 5 or 6 per
+   policy take more than 130 steps and 1 to 3 more than 200.
 3. **Look at the stand-still action.** Once every duck stands still and none touches the box, nothing in what a duck
-   sees changes, so the team never restarts. The same policy times out on 40 of 63 big turns at 2 ducks, so this is
+   sees changes, so the team rarely restarts (in 9 of the 69 replays a duck moves again after step 444; none
+   finishes). The same policy times out on 40 of 63 big turns at 2 ducks, so this is
    probably the known big-turn failure of n1 seed 1 showing up on medium turns with the longer box. That was not
    replayed at 2 ducks, so it is a guess. Options to test: forbid standing still unless the box is mostly in the
    target, or a cost for the whole team standing still away from the target.
-4. **Training budget.** 1M duck steps is 332k simulator steps, roughly 1,500 to 3,000 episodes per seed. Flat
+4. **Training budget.** 1M duck steps is 332k simulator steps, roughly 1,500 to 1,800 episodes per seed (from the
+   evaluations' mean episode length of 190 to 230 steps; training episodes were not counted). Flat
    curves after so few episodes do not show the task cannot be learned; they show this recipe does not learn it
    fast. That is an argument for fixing 1 and 3 first, not for a bigger run.
 5. Migration and f1 would inherit all of this: on the deeper box 2 ducks may also fall more (not measured), and a
-   fine-tune against a specialist that is stuck near 25 to 30% would again be an empty comparison.
+   fine-tune against a specialist that sits at 25% to 33% would again be an empty comparison.

@@ -111,6 +111,13 @@ seeds average 28.5%; the best checkpoints are single readings picked on the set 
 high). Ducks fall in 30% to 47% of episodes and big turns are unsolved (on the 63 starts that need more than +45
 degrees, the two best checkpoints together have 1 success in 126 episodes).
 The 14 cm box exists at N = 3 only and has a check set but no test sets.
+
+**What limits the 3-duck policy (diagnosis from the existing episodes, 2027-01-01, nothing changed):** against the
+same policy with 2 ducks (136 of 200 on its check set), about 70% of the missing successes end with a duck falling
+(63 to 78 falls of 200 against 12, including 17 to 21 of 69 straight pushes against 1 of 72), about 20% are timeouts
+and about 10% are a duck under its share. The timeouts are not a lack of time: in replays at twice the step limit
+none of 69 finished, and in 65 the whole team had stood still short of the target. Details and proposals:
+[decentralized/l1-learnable/SUMMARY.md](decentralized/l1-learnable/SUMMARY.md), section "Diagnosis".
 Nothing from the central track yet.
 
 **The scripted controller** (every duck at full speed with the same simple steering, no learning), check sets, clean
