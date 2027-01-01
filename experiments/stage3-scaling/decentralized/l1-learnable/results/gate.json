@@ -1,0 +1,127 @@
+{
+ "rule": "The N = 3 task with the chosen box is learnable if BOTH specialist seeds reach at least 30% cooperative success (60 of 200; task success under the 80% rule with each duck at least 1/(2N) of the contact impulse) on the N = 3 check set at their best checkpoint within 1M duck steps, AND the tip-over rate at that checkpoint is under 10%.",
+ "tip_over_definition": "Tip-over rate: the share of the check episodes with `tipped_or_propped` true: the episode ended `box_tipped`, or the box tilt was at least 15 degrees for at least 10 consecutive control steps (2 s).",
+ "best_checkpoint": "the most cooperative successes; ties go to the earliest",
+ "cooperative_pct_min": 30,
+ "tip_over_pct_below": 10,
+ "budget_duck_steps": 1000000,
+ "episodes_per_evaluation": 200,
+ "plan_seeds": [
+  1,
+  2
+ ],
+ "seeds": {
+  "1": {
+   "seed": 1,
+   "status": "scored",
+   "checkpoints_planned": 5,
+   "checkpoints_evaluated": 5,
+   "checkpoints_missing": [],
+   "checkpoints_with_missing_episodes": [],
+   "best": {
+    "nominal": 1000000,
+    "duck_steps": 995328,
+    "sim_steps": 331776,
+    "episodes": 200,
+    "cooperative": {
+     "k": 65,
+     "n": 200,
+     "rate": 0.325,
+     "ci": [
+      0.2639146705018621,
+      0.39268143156955027
+     ]
+    },
+    "tipped_or_propped": {
+     "k": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.018846005918320894
+     ]
+    },
+    "tipped": {
+     "k": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.018846005918320894
+     ]
+    },
+    "propped": {
+     "k": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.018846005918320894
+     ]
+    }
+   },
+   "tied_with": [],
+   "success_pass": true,
+   "tip_pass": true,
+   "pass": true,
+   "provisional": false
+  },
+  "2": {
+   "seed": 2,
+   "status": "scored",
+   "checkpoints_planned": 5,
+   "checkpoints_evaluated": 5,
+   "checkpoints_missing": [],
+   "checkpoints_with_missing_episodes": [],
+   "best": {
+    "nominal": 800000,
+    "duck_steps": 798720,
+    "sim_steps": 266240,
+    "episodes": 200,
+    "cooperative": {
+     "k": 63,
+     "n": 200,
+     "rate": 0.315,
+     "ci": [
+      0.25462218077944276,
+      0.38235084141033604
+     ]
+    },
+    "tipped_or_propped": {
+     "k": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.018846005918320894
+     ]
+    },
+    "tipped": {
+     "k": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.018846005918320894
+     ]
+    },
+    "propped": {
+     "k": 0,
+     "n": 200,
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.018846005918320894
+     ]
+    }
+   },
+   "tied_with": [],
+   "success_pass": true,
+   "tip_pass": true,
+   "pass": true,
+   "provisional": false
+  }
+ },
+ "outcome": "pass",
+ "sentence": "PASS: learnable by the rule. seed 1: best checkpoint 1,000,000 duck steps (331,776 simulator steps), cooperative 65/200 (32.5%, at least 30%), tip-over 0/200 (0.0%, under 10%), box_tipped 0/200; seed 2: best checkpoint 800,000 duck steps (266,240 simulator steps), cooperative 63/200 (31.5%, at least 30%), tip-over 0/200 (0.0%, under 10%), box_tipped 0/200."
+}
