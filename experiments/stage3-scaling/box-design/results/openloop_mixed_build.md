@@ -1,4 +1,11 @@
-# Box design comparison: open-loop speeds and step limits
+# Box design comparison: open-loop speeds and step limits (mixed build, superseded)
+
+**Superseded by `openloop.json` and `openloop.md`. Kept for the record.** These numbers were measured with the simulator
+built at the config's mass and the run's mass set at reset, which leaves MuJoCo's compile-time weights (the box's
+`body_invweight0`) at the build mass. Design 1 rows (run at the config mass) are unaffected. Design 2 rows are affected:
+they ran 0.30 kg per duck in a simulator built at the Design 1 mass (at N = 2 both designs are 0.60 kg, so that row is
+unaffected). `openloop_mixed_build.json` is the same measurement, unchanged. The cause is written up in
+`speed_mismatch_cause.md`.
 
 Made 2027-01-01 by `scripts/rl/box_design.py openloop` (tag `pod`), 10 runs per cell, 10 s (50 control steps) per run, 14 workers.
 Machine: Linux-6.8.0-147-generic-x86_64-with-glibc2.39 (x86_64), python 3.12.4, mujoco 3.10.0, numpy 2.4.1, onnxruntime 1.24.4, torch 2.9.1+cu128.
