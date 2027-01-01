@@ -462,3 +462,74 @@ n1 seed 1 is also run on each shape as extra information; it is not part of the 
 
 Known before the runs: the scripted controller rarely tips the current box (the learned policy is what tips it), so
 the scripted tipping rates may all be low and close together. That is why n1 seed 1 on each shape is also reported.
+
+## Part 2 results (2027-01-01, one RunPod `cpu5c` pod; written before the learnability check was launched)
+
+Tables: [results/tip-eval/step1_report.md](results/tip-eval/step1_report.md) (Step 1),
+[results/tip-eval/physics.md](results/tip-eval/physics.md) (statics), [results/variants_sizing.md](results/variants_sizing.md)
+(speed, turn rate, step limit per shape) and [results/shape_choice.md](results/shape_choice.md) (the shapes and the
+choice). Per-episode files: [results/tip-eval/](results/tip-eval/).
+
+### Step 1: tipping is the main failure at N = 3
+
+Check sets, 200 starts, all ducks active:
+
+| run | task success | tipped | propped | tipped or propped | falls | peak tilt, median | push height before tilt |
+|---|---|---|---|---|---|---|---|
+| N = 2, n1 seed 1 (130 steps) | 136 | 1 | 6 | 7 (3.5%) | 12 | 5.4 degrees | 0.090 m |
+| N = 3, n1 seed 1 (365 steps) | 15 | 107 | 102 | 135 (67.5%) | 34 | 30.2 degrees | 0.090 m |
+| N = 2, scripted `toward` (130 steps) | 15 | 2 | 0 | 2 (1.0%) | 34 | 3.5 degrees | 0.090 m |
+| N = 2, scripted `toward` (365 steps) | 51 | 2 | 1 | 3 (1.5%) | 53 | 3.7 degrees | 0.090 m |
+| N = 3, scripted `toward` (365 steps) | 36 | 2 | 14 | 15 (7.5%) | 57 | 4.6 degrees | 0.090 m |
+
+- **The test fixed above holds.** With n1 seed 1 at N = 3, 185 episodes are not task successes; 135 of them are
+  tipped or propped, against 34 falls and 44 timeouts in all (some episodes are in two groups: a propped box can end
+  in a fall or a timeout). Tipped or propped is the largest group.
+- **When:** the median tip is at step 47, and 60 of the 107 tips come before step 50 (10 s).
+- **Where the ducks push:** the typical contact before the box tilts is at 0.090 m, the top rear edge of the 0.090 m
+  tall box, at both team sizes and under both controllers. The hips carry 75% to 85% of the push. So the working
+  guess is right in kind and slightly low in number: the ducks push at the very top of the box, not at 8 cm.
+- **Statics:** with friction 1.0, a box 0.10 m deep rolls about its front edge before it slides for any push above
+  0.050 m (56% of its height). At the top edge it starts to roll at 0.56 of the force that would slide it. This is
+  the same for the N = 2 and N = 3 boxes (mass cancels).
+- **So statics do not explain why N = 3 tips and N = 2 does not.** Both boxes are in the "rolls first" regime and
+  both rock (median rock 2.0 degrees at N = 2 under the policy, 6.3 at N = 3). What differs is the controller: on the
+  same N = 3 starts the learned policy tips or props 60.0 points more often than the scripted one (95% interval 52.5
+  to 67.5). Why the learned policy does this with three ducks is still not established (part 1's guess: the end
+  ducks steer against each other and the box slows under full forward commands).
+- **Clips**, by the rule fixed above, all identical to their evaluation episodes: [gifs/](gifs/). N = 3: starts 1,
+  2, 3 and 4 (tipped at step 170, fall at step 110 after propping, tipped at step 65, tipped at step 35). N = 2:
+  starts 3 and 20 (propped then timeout; tipped at step 103).
+
+### Step 2: the three shapes
+
+Scripted controller, both steering signs pooled, 400 episodes per shape, all at 365 steps:
+
+| shape | tipped or propped | peak tilt, median (90th percentile) | falls | task success | median progress, straight pushes | own step limit |
+|---|---|---|---|---|---|---|
+| current (10 cm deep) | 32 (8.0%, 5.7 to 11.1) | 5.3 (18.7) degrees | 149 (37.2%) | 52 (13.0%) | 35.8% | 365 |
+| A (14 cm deep) | 0 (0.0%, 0.0 to 1.0) | 1.5 (2.2) | 169 (42.2%) | 43 (10.8%) | 47.1% | 444 |
+| B (centre of mass 2.5 cm lower) | 5 (1.2%, 0.5 to 2.9) | 4.4 (9.0) | 149 (37.2%) | 53 (13.2%) | 20.6% | 368 |
+| C (both) | 0 (0.0%, 0.0 to 1.0) | 1.5 (2.1) | 170 (42.5%) | 35 (8.8%) | 39.9% | 605 |
+
+n1 seed 1 on each shape with no training (extra information, 200 starts): tipped or propped 135, 0, 65 and 0 on the
+current box, A, B and C; task success 15, 56, 50 and 52; cooperative success 10, 44, 37 and 39; falls 34, 78, 61
+and 78.
+
+**The choice: shape A (14 cm deep).** By the rule fixed above: B hurts progress (20.6% against 35.8% on straight
+pushes), A and C do not; A and C both have a tipping rate of 0 of 400 and their paired difference is exactly 0, so A
+is taken. A's tipping rate is 8.0 points below the current box's (paired 95% interval -10.7 to -5.3).
+
+Things to know about A before trusting it:
+
+- **More falls.** With the scripted controller 169 falls of 400 against 149; with n1 seed 1, 78 of 200 against 34
+  (on the current box many episodes end tipped before a duck can fall, so part of that gap is only the tipping
+  going away).
+- **It turns more slowly**: 1.13 degrees per second against 1.47 (scripted), so its step limit is 444, not 365.
+- **The target is not resized.** It stays 0.60 by 0.20 m, so a 14 cm deep box has about 5.8 cm of slack across the
+  target under the 80% rule instead of about 7 cm.
+- **The ducks stand 2 cm further from the box centre** than the policy was trained with.
+- **B's progress number looks odd**: median progress on straight pushes is 7.5% under `toward` (78.1% on the
+  current box) and 27.8% under `cart`. B's task success is not lower (53 of 400). Not investigated; B was not chosen.
+- The shape comparison is one pod, one run per cell, the scripted controller only. Whether a policy can be *trained*
+  on A is the learnability check's question.
