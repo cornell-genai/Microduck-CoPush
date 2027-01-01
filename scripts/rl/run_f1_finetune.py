@@ -320,6 +320,14 @@ class Ctx:
     pass
 
 
+def check_ppo_is_n1(cfg: dict, n1_config: str, dry: bool, who: str = "f1") -> None:
+    """Stop unless the config's PPO settings are n1's (the seed aside; a dry run may use fewer training simulators)."""
+    ppo1 = load_stage(n1_config)[1]["ppo"]
+    differs = sorted(k for k in ppo1 if k != "seed" and ppo1[k] != cfg["ppo"][k])
+    if differs != (["n_envs"] if dry and cfg["ppo"]["n_envs"] != ppo1["n_envs"] else []):
+        raise SystemExit(f"PPO settings differ from n1's in {differs}; {who} must train with n1's")
+
+
 def setup(a) -> Ctx:
     c = Ctx()
     c.dry = a.dry_run
@@ -346,10 +354,7 @@ def setup(a) -> Ctx:
     c.f, c.n = f, int(f["n"])
     if c.cfg["env"]["n_ducks"] != c.n:
         raise SystemExit("the config's env.n_ducks is not f1.n")
-    ppo1 = load_stage(f["n1_config"])[1]["ppo"]
-    differs = sorted(k for k in ppo1 if k != "seed" and ppo1[k] != c.cfg["ppo"][k])
-    if differs != (["n_envs"] if c.dry and c.cfg["ppo"]["n_envs"] != ppo1["n_envs"] else []):
-        raise SystemExit(f"PPO settings differ from n1's in {differs}; f1 must train with n1's")
+    check_ppo_is_n1(c.cfg, f["n1_config"], c.dry)
     c.rollout = rollout_duck_steps(c.cfg)
     c.arms = f["arms"]                                          # in the plan's order: finetune, specialist
     c.seed_arm = {s: name for name, arm in c.arms.items() for s in arm["seeds"]}
@@ -387,12 +392,14 @@ def planned_checkpoints(c: Ctx, arm: str) -> list:
     return out[::-1]
 
 
-def check_start(c: Ctx) -> None:
+def check_start(c: Ctx, block: str = "f1") -> None:
+    """Stop unless the starting policy file is n1 seed 1's pick and the config warm-starts from it. `block` is the name of
+    the config block that names it (only used in the message)."""
     got = Z.sha256(c.f["start"])
     if got != c.f["start_sha256"]:
         raise SystemExit(f"{c.f['start']} is not n1 seed 1's pick (sha256 {got}); nothing was trained")
     if c.stage["warm_start"] != c.f["start"]:
-        raise SystemExit("the config's warm_start must be f1.start (n1 seed 1's pick)")
+        raise SystemExit(f"the config's warm_start must be {block}.start (n1 seed 1's pick)")
 
 
 # ── stage: the starting policy ───────────────────────────────────────────────
@@ -509,49 +516,101 @@ def too_slow(c: Ctx, t: dict) -> bool:
     return c.max_hours is not None and tot is not None and tot > c.max_hours
 
 
+# The pieces of one seed's training, shared with scripts/rl/run_l1_learnable.py (which sets c.tag = "l1", its own legs
+# and its own timing): a seed's progress file, one training leg, one checkpoint evaluation, the end of the seed.
+
+def tag_of(c: Ctx) -> str:
+    """The name of a seed's progress, log and lock files (<tag>.json, <tag>.log, <tag>.lock): "f1" unless c.tag says otherwise."""
+    return getattr(c, "tag", "f1")
+
+
+def seed_files(c: Ctx, seed: int) -> tuple:
+    """(the seed's run folder, its log file)."""
+    out = os.path.join(c.run, f"s{seed}")
+    return out, os.path.join(out, f"{tag_of(c)}.log")
+
+
+def save_progress(c: Ctx, seed: int, prog: dict) -> None:
+    write_json(os.path.join(c.run, f"s{seed}", f"{tag_of(c)}.json"), prog)
+
+
+def open_progress(c: Ctx, seed: int, arm: str, plan: list) -> dict:
+    """Take the seed's lock and load its progress (empty on a first run). `plan` is [(nominal, step), ...], one entry per
+    training leg; what is already done must be the start of it."""
+    out, name = os.path.join(c.run, f"s{seed}"), tag_of(c)
+    take_lock(os.path.join(out, f"{name}.lock"), f"seed {seed}")
+    prog = S.read_json(os.path.join(out, f"{name}.json")) or {"seed": seed, "arm": arm, "phases": []}
+    if [(p["nominal"], p["step"]) for p in prog["phases"]] != plan[:len(prog["phases"])]:
+        raise SystemExit(f"{out}/{name}.json has other checkpoints than the config's; move the folder away to retrain seed {seed}")
+    prog.update(machine=S.machine(), training_envs=c.cfg["ppo"]["n_envs"], rollout_duck_steps=c.rollout)
+    return prog
+
+
+def train_leg(c: Ctx, seed: int, arm: str, prog: dict, i: int, nominal: int, step: int) -> dict:
+    """Leg i of a seed: train to `step` duck steps through stage.py (which resumes from the seed's last checkpoint) unless
+    that checkpoint is already there, and record the leg in the progress file. Returns the leg's entry."""
+    if i < len(prog["phases"]):
+        return prog["phases"][i]
+    out, slog = seed_files(c, seed)
+    ck = ckpt_path(c, seed, step)
+    state = S.read_json(os.path.join(out, "state.json")) or {}
+    proc = None
+    if not (os.path.exists(S.rp(ck)) and state.get("step", 0) >= step):
+        log(f"seed {seed} ({arm}): training to {both_units(step, c.n)} (the plan's {nominal:,})", slog)
+        proc = stage_py(c.config, seed, out, step)
+        state = S.read_json(os.path.join(out, "state.json")) or {}
+    if state.get("step", 0) < step or not os.path.exists(S.rp(ck)):
+        raise SystemExit(f"seed {seed}: expected a checkpoint at {step}, state.json says {state.get('step')} (see {out}/train.log)")
+    ph = {"nominal": nominal, "step": step, "sim_steps": sim_steps(step, c.n),
+          "train_wall_s": state.get("wall_s") if state.get("step") == step else None,
+          "process_s": proc, "sha256": Z.sha256(ck)}
+    prog["phases"].append(ph)
+    save_progress(c, seed, prog)
+    return ph
+
+
+def eval_leg(c: Ctx, seed: int, arm: str, prog: dict, ph: dict, row=None) -> None:
+    """The leg's checkpoint on the check set (cached by c.ev), unless it is already in the progress file. `row` turns the
+    episodes into the curve row (default curve_row); it must give coop, task, n and overlap_mean."""
+    if ph.get("eval_s") is not None:
+        return
+    nominal, step = ph["nominal"], ph["step"]
+    label = label_of(seed, nominal)
+    eps = c.ev(label, ckpt_path(c, seed, step), "checks")
+    doc = c.ev.load(label, "checks")
+    ph.update(eval_s=doc["seconds"], eval_episodes=len(eps), eval_workers=doc["workers"])
+    prog.setdefault("curve", []).append((row or curve_row)(c, nominal, step, eps))
+    save_progress(c, seed, prog)
+    r = prog["curve"][-1]
+    log(f"seed {seed} ({arm}) at {both_units(step, c.n)}: check set cooperative {r['coop']}/{r['n']}, task {r['task']}, "
+        f"mean final overlap {r['overlap_mean']:.3f}", seed_files(c, seed)[1])
+
+
+def mark_done(c: Ctx, seed: int, arm: str, prog: dict) -> None:
+    """Every leg of the seed is trained and evaluated: say so once, in the progress file and the log."""
+    if prog.get("done"):
+        return
+    last = prog["phases"][-1]
+    prog["done"] = True
+    save_progress(c, seed, prog)
+    w = last["train_wall_s"]
+    log(f"seed {seed} ({arm}) trained: {both_units(last['step'], c.n)} in {(w or 0) / 60:.1f} min of training"
+        + (f" ({last['step'] / w:.1f} duck steps/s = {last['step'] / w / c.n:.1f} simulator steps/s)" if w else ""), seed_files(c, seed)[1])
+
+
 def train_seed(c: Ctx, seed: int, first: bool) -> dict:
     arm = c.seed_arm[seed]
-    out = os.path.join(c.run, f"s{seed}")
-    slog = os.path.join(out, "f1.log")
-    take_lock(os.path.join(out, "f1.lock"), f"seed {seed}")
+    out, slog = seed_files(c, seed)
     plan = planned_checkpoints(c, arm)
-    prog = S.read_json(os.path.join(out, "f1.json")) or {"seed": seed, "arm": arm, "phases": []}
-    if [(p["nominal"], p["step"]) for p in prog["phases"]] != plan[:len(prog["phases"])]:
-        raise SystemExit(f"{out}/f1.json has other checkpoints than the config's; move the folder away to retrain seed {seed}")
-    prog.update(machine=S.machine(), training_envs=c.cfg["ppo"]["n_envs"], rollout_duck_steps=c.rollout)
+    prog = open_progress(c, seed, arm, plan)
     t_old = S.read_json(os.path.join(out, "timing.json"))
     if first and t_old and too_slow(c, t_old):
         log(timing_line(c, t_old), slog)
         log(f"STOP: the projection is above --max-projected-hours {c.max_hours:g}; nothing more was trained (exit code {EXIT_TOO_SLOW})", slog)
         raise SystemExit(EXIT_TOO_SLOW)
     for i, (nominal, step) in enumerate(plan):
-        ck = ckpt_path(c, seed, step)
-        if i < len(prog["phases"]):
-            ph = prog["phases"][i]
-        else:
-            state = S.read_json(os.path.join(out, "state.json")) or {}
-            proc = None
-            if not (os.path.exists(S.rp(ck)) and state.get("step", 0) >= step):
-                log(f"seed {seed} ({arm}): training to {both_units(step, c.n)} (the plan's {nominal:,})", slog)
-                proc = stage_py(c.config, seed, out, step)
-                state = S.read_json(os.path.join(out, "state.json")) or {}
-            if state.get("step", 0) < step or not os.path.exists(S.rp(ck)):
-                raise SystemExit(f"seed {seed}: expected a checkpoint at {step}, state.json says {state.get('step')} (see {out}/train.log)")
-            ph = {"nominal": nominal, "step": step, "sim_steps": sim_steps(step, c.n),
-                  "train_wall_s": state.get("wall_s") if state.get("step") == step else None,
-                  "process_s": proc, "sha256": Z.sha256(ck)}
-            prog["phases"].append(ph)
-            write_json(os.path.join(out, "f1.json"), prog)
-        if ph.get("eval_s") is None:
-            label = label_of(seed, nominal)
-            eps = c.ev(label, ck, "checks")
-            doc = c.ev.load(label, "checks")
-            ph.update(eval_s=doc["seconds"], eval_episodes=len(eps), eval_workers=doc["workers"])
-            prog.setdefault("curve", []).append(curve_row(c, nominal, step, eps))
-            write_json(os.path.join(out, "f1.json"), prog)
-            r = prog["curve"][-1]
-            log(f"seed {seed} ({arm}) at {both_units(step, c.n)}: check set cooperative {r['coop']}/{r['n']}, task {r['task']}, "
-                f"mean final overlap {r['overlap_mean']:.3f}", slog)
+        ph = train_leg(c, seed, arm, prog, i, nominal, step)
+        eval_leg(c, seed, arm, prog, ph)
         if nominal >= c.f["timing_at"] and not os.path.exists(S.rp(os.path.join(out, "timing.json"))):
             t = write_timing(c, seed, prog, first)
             log(timing_line(c, t), slog)
@@ -559,13 +618,7 @@ def train_seed(c: Ctx, seed: int, first: bool) -> dict:
                 log(f"STOP: the projection is above --max-projected-hours {c.max_hours:g}; training stops here, cleanly "
                     f"(exit code {EXIT_TOO_SLOW}). Rerun without the flag, or with a larger one, to continue from this checkpoint.", slog)
                 raise SystemExit(EXIT_TOO_SLOW)
-    last = prog["phases"][-1]
-    if not prog.get("done"):
-        prog["done"] = True
-        write_json(os.path.join(out, "f1.json"), prog)
-        w = last["train_wall_s"]
-        log(f"seed {seed} ({arm}) trained: {both_units(last['step'], c.n)} in {(w or 0) / 60:.1f} min of training"
-            + (f" ({last['step'] / w:.1f} duck steps/s = {last['step'] / w / c.n:.1f} simulator steps/s)" if w else ""), slog)
+    mark_done(c, seed, arm, prog)
     return prog
 
 
