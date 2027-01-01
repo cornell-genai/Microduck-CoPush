@@ -37,16 +37,26 @@ needed above +45 degrees. Every per-angle breakdown in Stage 3 is by turn needed
   pending; when they exist they will be in
   `experiments/stage2-nopartner/n1-distill/SUMMARY.md` on branch `decentralized-nopartner`.
 - **The Stage 3 environment is built** in pull request #32 (this branch). N = 1 to 5 ducks start docked
-  along a box that grows 20 cm per duck, with the box mass set so that a team with one duck held still
-  moves the box at most half as fast as the full team. The task per N:
+  along a box that grows 20 cm per duck. **Box design changed on 2027-01-01 for N = 3, 4 and 5** (decided by
+  the lead of the per-duck track after [box-design/FINDINGS.md](box-design/FINDINGS.md)): the box weighs 0.30 kg per
+  duck, the load a duck carries at N = 2, and the step limit counts straight travel plus turning time with a 30%
+  margin. Before that the mass was set so that a team with one duck held still moved the box at most half as fast as
+  the full team (1.20, 1.80 and 2.70 kg; limits 117, 135 and 198); on those boxes turning became nearly impossible as
+  the team grew (the scripted controller turned the 5-duck box at 0.10 degrees per second, against 0.76 on the
+  constant-load box). The task per N:
 
   | N | box (length x width x height) | target (length x width) | mass | step limit |
   |---|---|---|---|---|
   | 1 | 0.28 x 0.10 x 0.09 m | 0.40 x 0.20 m | 0.45 kg | 115 (23 s) |
   | 2 | 0.28 x 0.10 x 0.09 m | 0.40 x 0.20 m | 0.60 kg | 130 (26 s) |
-  | 3 | 0.48 x 0.10 x 0.09 m | 0.60 x 0.20 m | 1.20 kg | 117 (23.4 s) |
-  | 4 | 0.68 x 0.10 x 0.09 m | 0.80 x 0.20 m | 1.80 kg | 135 (27 s) |
-  | 5 | 0.88 x 0.10 x 0.09 m | 1.00 x 0.20 m | 2.70 kg | 198 (39.6 s) |
+  | 3 | 0.48 x 0.10 x 0.09 m | 0.60 x 0.20 m | 0.90 kg | 365 (73 s) |
+  | 4 | 0.68 x 0.10 x 0.09 m | 0.80 x 0.20 m | 1.20 kg | 403 (80.6 s) |
+  | 5 | 0.88 x 0.10 x 0.09 m | 1.00 x 0.20 m | 1.50 kg | 617 (123.4 s) |
+
+  On the new boxes a team missing one duck can sometimes finish, so the **one-duck-held-still test is reported as a
+  cost and is not expected to be zero**; cooperation is read from cooperative success. The central track uses the
+  same configs and sets (rule "Same tasks" below), so it moves to the new boxes too; the old configs and sets are
+  kept in `configs/superseded/` and `experiments/test_sets/superseded/design1/`.
 
   Each N has a check set and two test sets (clean and L2 noise), 200 starts each, in
   `experiments/test_sets/stage3_n{N}_*.json`. How every number was measured is in

@@ -35,9 +35,14 @@ the h3 evaluator's own worker code on this branch, match the cached records fiel
 |---|---|---|---|---|---|---|
 | 1 | - | 0.28 x 0.10 x 0.09 m | 0.40 x 0.20 m | 0.45 kg | 115 (23 s) | one duck moves it at today's two-duck speed; no N - 1 case |
 | 2 | 0.20 m | 0.28 x 0.10 x 0.09 m | 0.40 x 0.20 m | 0.60 kg | 130 (26 s) | today's task (h0, h1, h3), unchanged |
-| 3 | 0.20 m | 0.48 x 0.10 x 0.09 m | 0.60 x 0.20 m | 1.20 kg | 117 (23.4 s) | lightest mass where 2 of 3 ducks reach at most half the 3-duck speed |
-| 4 | 0.20 m | 0.68 x 0.10 x 0.09 m | 0.80 x 0.20 m | 1.80 kg | 135 (27 s) | lightest mass where 3 of 4 ducks reach at most half the 4-duck speed |
-| 5 | 0.20 m | 0.88 x 0.10 x 0.09 m | 1.00 x 0.20 m | 2.70 kg | 198 (39.6 s) | lightest mass where 4 of 5 ducks reach at most half the 5-duck speed |
+| 3 | 0.20 m | 0.48 x 0.10 x 0.09 m | 0.60 x 0.20 m | 0.90 kg | 365 (73 s) | constant load: 0.30 kg per duck; limit from straight travel plus turning time |
+| 4 | 0.20 m | 0.68 x 0.10 x 0.09 m | 0.80 x 0.20 m | 1.20 kg | 403 (80.6 s) | constant load |
+| 5 | 0.20 m | 0.88 x 0.10 x 0.09 m | 1.00 x 0.20 m | 1.50 kg | 617 (123.4 s) | constant load |
+
+**N = 3, 4 and 5 changed on 2027-01-01** (section "Constant load" at the end of this file). Until then they were
+1.20 kg / 117 steps, 1.80 kg / 135 and 2.70 kg / 198, the lightest masses where a team missing one duck reached at
+most half the full team's speed. The sections below on open-loop speeds, the window rule and the set filter describe
+how those earlier boxes were chosen and are kept for the record; for N = 1 and 2 they still apply.
 
 Box length is 0.28 + 0.20 (N - 2) m for N of 2 or more: each extra duck adds one spacing. The target
 is 0.12 m longer than the box, as today's 0.40 m target is for the 0.28 m box, and 0.20 m wide. Depth
@@ -265,3 +270,47 @@ and what was ruled out are in [box-design/FINDINGS.md](box-design/FINDINGS.md) a
 [box-design/results/speed_mismatch_cause.md](box-design/results/speed_mismatch_cause.md). `scaling_setup.py speed`
 still measures this way for any mass other than the config's; use `scripts/rl/box_design.py openloop`, which builds
 the simulator at each mass. Training and evaluation runs build at the config mass and are not affected.
+
+## Constant load, 2027-01-01: the N = 3, 4 and 5 tasks now in use
+
+**Why.** On the earlier boxes each duck carried more as the team grew (0.30 kg per duck at N = 2, 0.54 at N = 5), and
+the longer, heavier box became nearly impossible to turn: the scripted controller turned the 5-duck box at 0.10
+degrees per second, against 0.76 on a box of 0.30 kg per duck and 2.16 at N = 2. A policy failing there could be
+failing to coordinate or simply be overloaded, and the two could not be told apart. Measurements and the trade-off:
+[box-design/FINDINGS.md](box-design/FINDINGS.md). The project lead of the per-duck track decided on 2027-01-01:
+
+- **Mass:** 0.30 kg of box per duck for N = 3, 4 and 5 (0.90, 1.20, 1.50 kg). N = 1 and 2 are unchanged.
+- **Step limit:** straight travel plus turning time with the 30% margin,
+  `ceil(1.3 x (p90 entry distance / N-duck speed + p90 turn needed / turn rate))`. p90 is the 90th percentile over the
+  200 starts of the N clean test set. The speed is the all-duck open-loop speed and the turn rate is the scripted push
+  controller's (the `toward` steering sign) on 10 big-turn starts, both measured with the simulator **built at the
+  mass** (never a mass set at reset; see the correction above). `scripts/rl/scaling_setup.py turnlimit` writes
+  [results/limits_constant_load.json](results/limits_constant_load.json) and a test checks the configs hold it.
+- **No "a team missing one duck cannot finish" condition** and no start filter for it. Cooperation is read from
+  cooperative success (80% rule, each duck at least 1/(2N) of the contact impulse). The one-duck-held-still test is
+  still run and is **reported as a cost, not expected to be zero**.
+
+| N | mass | all-duck speed | turn rate | p90 entry | p90 turn needed | straight steps | turning steps | step limit | straight travel only would give |
+|---|---|---|---|---|---|---|---|---|---|
+| 3 | 0.90 kg | 10.45 mm per step | 1.47 degrees per second | 0.672 m | 63.4 degrees | 64.3 | 216.2 | **365** (73 s) | 84 |
+| 4 | 1.20 kg | 11.75 mm per step | 1.26 degrees per second | 0.672 m | 63.4 degrees | 57.2 | 252.5 | **403** (80.6 s) | 75 |
+| 5 | 1.50 kg | 11.77 mm per step | 0.76 degrees per second | 0.672 m | 63.4 degrees | 57.1 | 416.8 | **617** (123.4 s) | 75 |
+
+Things to know about these limits. The turn rates come from a weak scripted controller on 10 starts each (95%
+intervals 0.89 to 2.04, 0.97 to 1.54 and 0.57 to 0.95 degrees per second), so the limits are generous for a policy
+that turns well and are known only loosely. Most of each limit is turning time. Longer episodes give more time to
+fall, so fall rates are not comparable with the earlier boxes without cutting to equal time. The time penalty still
+costs 3 over a full episode (`reward.time_penalty_total`).
+
+**Sets.** New files under the same names, built by `scripts/rl/scaling_setup.py sets --n N` from the same shared pose
+pool: the first 200 poses in pool order that pass the touch check (every duck touches the box within 1 s of walking
+forward), with clean duck starts for the check and clean sets and L2 noise for the L2 set. The touch check removed one
+pose (id 106, N = 5, L2 set); every other set is pool ids 0 to 199. `scripts/rl/check_stage3_touch.py` was run again
+with clean starts on every check and clean set: no kept start fails
+([results/touch_check_clean.json](results/touch_check_clean.json)). Because nothing is removed by reach, the N = 3, 4
+and 5 sets hold a few starts the earlier sets had dropped (1 to 21 per set) and lack the later poses that replaced
+them. Built on the Mac, as the earlier sets.
+
+**Where the earlier files are.** Configs: `configs/superseded/n3.yaml`, `n4.yaml`, `n5.yaml` (they point at their own
+sets). Sets: `experiments/test_sets/superseded/design1/`. The first zero-shot run, the scripted baseline and the
+box-design comparison ran on them.

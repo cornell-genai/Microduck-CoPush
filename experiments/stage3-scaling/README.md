@@ -1,6 +1,6 @@
 # Stage 3: more ducks on the box
 
-*Front page for the scaling work. Last updated 2026-12-31. Status: the zero-shot run (z1) is done; the fine-tune run (f1) is planned and not started.*
+*Front page for the scaling work. Last updated 2027-01-01. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run is being repeated on the new boxes and the fine-tune run (f1) at 3 ducks is running. Nothing is trained at 4 or 5 ducks until the 3-duck result is in.*
 
 ## What this stage asks
 
@@ -39,12 +39,21 @@ picks each duck's forward speed and turn rate every 0.2 s; frozen walking and pu
 |---|---|---|---|
 | 1 | 0.28 m | 0.45 kg | 115 (23 s) |
 | 2 | 0.28 m | 0.60 kg | 130 (26 s) |
-| 3 | 0.48 m | 1.20 kg | 117 (23.4 s) |
-| 4 | 0.68 m | 1.80 kg | 135 (27 s) |
-| 5 | 0.88 m | 2.70 kg | 198 (39.6 s) |
+| 3 | 0.48 m | 0.90 kg | 365 (73 s) |
+| 4 | 0.68 m | 1.20 kg | 403 (80.6 s) |
+| 5 | 0.88 m | 1.50 kg | 617 (123.4 s) |
 
-The mass is set so that a team with one duck held still moves the box at most half as fast as the full team. How each
-number was measured: [SETUP.md](SETUP.md).
+**Changed on 2027-01-01 for N = 3, 4 and 5.** The box now weighs 0.30 kg per duck, the load a duck carries at N = 2,
+and the step limit counts straight travel plus the time to turn the box, with a 30% margin. Before, the mass was set
+so that a team with one duck held still moved the box at most half as fast as the full team (1.20, 1.80 and 2.70 kg,
+with limits of 117, 135 and 198 steps). That made every duck necessary but overloaded each duck more as the team
+grew, and the long heavy box became nearly impossible to turn: a simple scripted controller turned the 5-duck box at
+0.10 degrees per second, against 0.76 on the new box and 2.16 at N = 2
+([box-design/FINDINGS.md](box-design/FINDINGS.md)). The price of the new design: a team missing one duck can sometimes
+finish, so cooperation is read from cooperative success, and the one-duck-held-still test is reported as a cost, not
+expected to be zero. The limits are long because the turn rates behind them come from a weak scripted controller.
+How each number was measured: [SETUP.md](SETUP.md), section "Constant load". Results made before 2027-01-01 (the
+first zero-shot run, the scripted baseline, the box-design comparison) are on the old boxes and say so.
 
 ## Where things are
 
@@ -52,14 +61,16 @@ number was measured: [SETUP.md](SETUP.md).
 |---|---|---|
 | Stage 3 plan and rules for both tracks | written 2026-12-30 | [PLAN.md](PLAN.md) |
 | The N-duck environment, box sizes, sets | built (pull request #32) | [SETUP.md](SETUP.md) |
-| Per-duck, zero-shot at N = 1 to 5 (z1) | **done 2026-12-31: works only at N = 2** | [decentralized/z1-zeroshot/README.md](decentralized/z1-zeroshot/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot/SUMMARY.md) |
-| Scripted (non-learned) controller at N = 2 and 3, the gate for f1 | **done 2026-12-31: gate failed** (straight-push progress 50.7% at N = 3, needed 80%; the controller is weak at N = 2 too) | [scripted-baseline/SUMMARY.md](scripted-baseline/SUMMARY.md) |
-| Per-duck, fine-tune and specialist at N = 3 (f1) | **not launched** (the gate failed); config, run script and tests are ready | [decentralized/f1-finetune/PLAN.md](decentralized/f1-finetune/PLAN.md) |
-| Box design at N = 4 and 5: current masses against 0.30 kg per duck | **measured 2026-12-31; recommendation written, nothing switched** | [box-design/FINDINGS.md](box-design/FINDINGS.md) |
+| Per-duck, zero-shot at N = 1 to 5 on the new boxes (z1 rerun) | **running 2027-01-01** | [decentralized/z1-zeroshot-constant-load/PLAN.md](decentralized/z1-zeroshot-constant-load/PLAN.md) |
+| Per-duck, zero-shot at N = 1 to 5 on the old boxes (first z1) | done 2026-12-31: works only at N = 2 | [decentralized/z1-zeroshot/README.md](decentralized/z1-zeroshot/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot/SUMMARY.md) |
+| Scripted (non-learned) controller at N = 2 and 3 (old boxes) | done 2026-12-31. It was a gate for f1 and failed (straight-push progress 50.7% at N = 3, needed 80%); **the gate was retired on 2027-01-01** because the controller is weak at N = 2 too (54.1%) | [scripted-baseline/SUMMARY.md](scripted-baseline/SUMMARY.md) |
+| Per-duck, fine-tune and specialist at N = 3 (f1), new 0.90 kg box | **launched 2027-01-01** | [decentralized/f1-finetune/PLAN.md](decentralized/f1-finetune/PLAN.md) |
+| Box design: the old masses against 0.30 kg per duck | measured 2026-12-31; **0.30 kg per duck adopted for N = 3, 4, 5 on 2027-01-01** | [box-design/FINDINGS.md](box-design/FINDINGS.md) |
 | Central track | on branch `centralized-scale` (Anmol) | not started here |
 
 ## Key numbers
 
+**These are on the old boxes for N = 3, 4 and 5** (1.20, 1.80, 2.70 kg); the rerun on the new boxes is in progress.
 Per-duck policy n1 seed 1 with no training at the new team size (zero-shot), clean and L2 test sets pooled, 400 starts
 per N, one policy and one seed, run on one RunPod `cpu5c` machine:
 
@@ -77,7 +88,7 @@ per N, one policy and one seed, run on one RunPod `cpu5c` machine:
 intervals.*
 
 So the 2-duck policy cannot simply be copied onto more ducks. Whether a little training at N = 3 fixes that is the f1
-run's question. f1 has not run: the project lead set a gate on a scripted controller first, and the gate failed.
+run's question. f1 was launched on 2027-01-01 on the new 0.90 kg box.
 Nothing from the central track yet.
 
 **The scripted controller** (every duck at full speed with the same simple steering, no learning), check sets, clean
@@ -85,10 +96,10 @@ and L2 starts pooled, 400 episodes per cell:
 
 | ducks (N) | box | task success | falls | median progress on straight pushes |
 |---|---|---|---|---|
-| 2 | current, 0.60 kg | 16/400 (4.0%) | 13.0% | 54.1% |
-| 3 | current, 1.20 kg | 14/400 (3.5%) | 19.5% | 50.7% |
-| 4 | current, 1.80 kg | 2/400 (0.5%) | 29.5% | 46.8% |
-| 5 | current, 2.70 kg | 0/400 (0.0%) | 50.0% | 32.0% |
+| 2 | 0.60 kg (unchanged) | 16/400 (4.0%) | 13.0% | 54.1% |
+| 3 | old, 1.20 kg | 14/400 (3.5%) | 19.5% | 50.7% |
+| 4 | old, 1.80 kg | 2/400 (0.5%) | 29.5% | 46.8% |
+| 5 | old, 2.70 kg | 0/400 (0.0%) | 50.0% | 32.0% |
 | 4 | 0.30 kg per duck, 1.20 kg | 31/400 (7.8%) | 4.8% | 72.1% |
 | 5 | 0.30 kg per duck, 1.50 kg | 36/400 (9.0%) | 7.2% | 72.9% |
 
@@ -96,21 +107,21 @@ These rows are the `cart` steering sign, the one fixed before the runs; it later
 over a whole push, and the other sign (`toward`) is reported next to it in the two write-ups. The controller is weak
 everywhere (the learned policy gets 68% at N = 2), so read the rows against each other, not as what is achievable.
 The 0.30 kg per duck rows ran with a 75-step limit against 135 and 198, so their fall rates are over a shorter episode:
-in the first 75 steps the current boxes have 8.5% and 11.0% falls at N = 4 and 5 (a paired gap of 3.8 points at each,
+in the first 75 steps the old boxes have 8.5% and 11.0% falls at N = 4 and 5 (a paired gap of 3.8 points at each,
 95% intervals -7.0 to -0.2 and -7.5 to 0.0).
 
-**Three problems with the current box sizing, found 2026-12-31** (details in [box-design/FINDINGS.md](box-design/FINDINGS.md)):
+**Three problems with the old box sizing, found 2026-12-31, and why the design changed** (details in [box-design/FINDINGS.md](box-design/FINDINGS.md)):
 
 1. The open-loop speeds that sized the masses and step limits were measured on a simulator built at an earlier mass,
    which leaves some of MuJoCo's internal weights wrong. N = 2 is unaffected. With consistent speeds the step-limit
    rule gives 128, 115, 113, 142 and 236 steps at N = 1 to 5, against 115, 130, 117, 135 and 198 in the configs.
    Training and evaluation runs were not affected, only the sizing.
-2. The current design loads each duck more as the team grows (0.30 kg per duck at N = 2, 0.54 at N = 5). At N = 5 the
+2. The old design loads each duck more as the team grows (0.30 kg per duck at N = 2, 0.54 at N = 5). At N = 5 the
    full team moves the box at half the 2-duck speed and the scripted controller falls in half the episodes.
 3. The longer, heavier box turns far more slowly: 2.16 degrees per second at N = 2 with the scripted controller, 0.72
    at N = 3, 0.35 at N = 4 and 0.10 at N = 5. The step limits count straight travel only.
 
-No config or set was changed for any of this; the project lead decides.
+On 2027-01-01 the project lead moved N = 3, 4 and 5 to 0.30 kg per duck with step limits that count turning time (the task table above).
 
 **Fixed on 2026-12-31, now on `main` (pull request #37):** six of the Stage 3 set files (check and clean at N = 2, 4
 and 5) were rebuilt because the check used to build them ran with the wrong start noise and dropped one or two starts
