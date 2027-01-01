@@ -162,10 +162,12 @@ def test_a_worker_simulator_is_built_at_the_runs_mass():
     env = T._W["env"]
     assert r["built_at_mass"] == 1.20 and r["env_box_mass"] == pytest.approx(1.20)
     ref = CoPushEnv(S.n_cfg(4, mass=1.20, noise=S.CLEAN_NOISE, max_steps=2), split="eval")
-    cfg = CoPushEnv(S.n_cfg(4, noise=S.CLEAN_NOISE, max_steps=2), split="eval")       # the config's 1.80 kg box
+    cfg = CoPushEnv(S.n_cfg(4, mass=1.80, noise=S.CLEAN_NOISE, max_steps=2), split="eval")   # another mass (Design 1's)
     b = env.sim.box_body
     assert np.allclose(env.sim.m.body_invweight0[b], ref.sim.m.body_invweight0[b])
     assert not np.allclose(env.sim.m.body_invweight0[b], cfg.sim.m.body_invweight0[b])
     with pytest.raises(RuntimeError):
         T._job((1.80, "toward", start))
+    for e in (env, ref, cfg):                                                 # a simulator is about 1 GB: give it back
+        e.close()
     T._W.clear()

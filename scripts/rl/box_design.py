@@ -51,13 +51,21 @@ PROTECTED = (S.RES, f"{S.E}/configs", "experiments/test_sets")
 
 # ── the two designs and the step-limit rule ──────────────────────────────────
 
+# Design 1 is the Stage 3 box as it was when this comparison ran (2026-12-31). Since 2027-01-01 the N = 3 to 5 configs
+# hold Design 2 (constant load), so Design 1's masses and step limits are written out here; its configs are in
+# experiments/stage3-scaling/configs/superseded/.
+DESIGN1_MASS_KG = {1: 0.45, 2: 0.60, 3: 1.20, 4: 1.80, 5: 2.70}
+DESIGN1_STEP_LIMIT = {1: 115, 2: 130, 3: 117, 4: 135, 5: 198}
+
+
 def design_masses(n: int) -> dict:
-    """Box mass (kg) per design at N ducks: Design 1 from the N config, Design 2 0.30 kg per duck."""
-    return {"design1": round(float(S.n_cfg(n)["box"]["mass"]), 4), "design2": round(LOAD_PER_DUCK_KG * n, 4)}
+    """Box mass (kg) per design at N ducks: Design 1 as it was on 2026-12-31, Design 2 0.30 kg per duck."""
+    return {"design1": DESIGN1_MASS_KG[n], "design2": round(LOAD_PER_DUCK_KG * n, 4)}
 
 
 def config_step_limit(n: int) -> int:
-    return int(S.n_cfg(n)["env"]["max_steps"])
+    """Design 1's step limit (the config's on 2026-12-31)."""
+    return DESIGN1_STEP_LIMIT[n]
 
 
 def step_limit(speed_m_step: float, p90_entry_m: float):

@@ -20,16 +20,19 @@ def _args(*argv):
 
 
 def _config_scaling(n):
-    return yaml.safe_load(open(os.path.join(ROOT, S.CFG[n])))["scaling"]
+    """Design 1's config, superseded on 2027-01-01 (the N = 3 to 5 configs hold the constant load now)."""
+    return yaml.safe_load(open(os.path.join(ROOT, os.path.dirname(S.CFG[n]), "superseded", f"n{n}.yaml")))["scaling"]
 
 
 @pytest.mark.parametrize("n, design1, design2", [(4, 1.80, 1.20), (5, 2.70, 1.50)])
 def test_design_masses(n, design1, design2):
     m = B.design_masses(n)
     assert m["design1"] == pytest.approx(design1) and m["design2"] == pytest.approx(design2)
-    assert m["design1"] == pytest.approx(_config_scaling(n)["mass_kg"])        # Design 1 is read from the N config
+    assert m["design1"] == pytest.approx(_config_scaling(n)["mass_kg"])        # Design 1 is the superseded N config
     assert m["design2"] == pytest.approx(B.LOAD_PER_DUCK_KG * n) and B.LOAD_PER_DUCK_KG == 0.30
     assert B.config_step_limit(n) == _config_scaling(n)["step_limit"] == {4: 135, 5: 198}[n]
+    now = yaml.safe_load(open(os.path.join(ROOT, S.CFG[n])))["scaling"]       # the config in use is Design 2 since 2027-01-01
+    assert now["design"] == "constant_load" and now["mass_kg"] == pytest.approx(m["design2"])
 
 
 def test_step_limit_formula_on_made_up_speeds():
