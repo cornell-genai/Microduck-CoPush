@@ -5,9 +5,12 @@ step, the heading error, distance and overlap from the pose after it. The target
 heading 90 degrees, so a box at (0.35, 0.0) sees the target centre 26.6 degrees to the right of straight ahead.
 """
 import ast
+import json
 import math
 import os
 import random
+import subprocess
+import sys
 
 import pytest
 
@@ -30,7 +33,8 @@ def make_log(poses, overlaps=None):
                     "yaw_error_deg": math.degrees(fold(wrap(yaw1 - math.radians(TARGET["yaw"])))),
                     "aim_deg": math.degrees(aim_rad((x0, y0), yaw0, g)),
                     "dist": math.hypot(g[0] - x1, g[1] - y1),
-                    "overlap": 0.0 if overlaps is None else overlaps[i]})
+                    "overlap": 0.0 if overlaps is None else overlaps[i],
+                    "box_x": x1, "box_y": y1, "box_yaw_deg": e1 + TARGET["yaw"], "turn": None})
     return out
 
 
@@ -252,3 +256,53 @@ def test_describe_has_every_measure_and_no_lists():
     for k in ("steps", "side", "reach_step", "overshoot_step", "arc_overshoot_step", "peak_past_deg", "end_past_deg",
               "end_in_target", "end_past_in_target", "entry_step", "in_target_past_steps", "end_dist", "end_overlap"):
         assert k in d
+
+
+# ── the recount script ────────────────────────────────────────────────────────
+
+def with_ducks(pl, still_from):
+    """Two ducks added to every record; duck_b stands still from step `still_from` on."""
+    for r in pl:
+        b_still = r["step"] >= still_from
+        r["ducks"] = {"duck_a": {"force": 1.0, "torque": -0.1, "pos": 0.1, "pos_outer": None, "vx": 0.3, "vyaw": -1.0},
+                      "duck_b": {"force": 1.0, "torque": 0.1, "pos": -0.1, "pos_outer": None,
+                                 "vx": 0.0 if b_still else 0.3, "vyaw": 0.0 if b_still else 1.0}}
+    return pl
+
+
+def test_recount_script_on_a_hand_made_folder(tmp_path):
+    """scripts/rl/overshoot_recount.py on a folder with one N = 2 file per set: a correct aim that succeeds, a real aim
+    overshoot, and a box that stops square to the target, short of the target centre."""
+    def ep(i, pl, ok):
+        return {"k": i, "id": i, "success": ok, "cooperative": ok, "reason": "success" if ok else "timeout",
+                "fell": [False, False], "n_ducks": 2, "push_log": pl}
+    good, far, short = approach(BEARING), approach(BEARING - 20.0), approach(0.0)
+    logs = tmp_path / "pushlog"
+    logs.mkdir()
+    (logs / "n2__clean__all.json").write_text(json.dumps({"n": 2, "set": "no/such/set.json", "policy": "hand-made", "episodes": [
+        ep(0, with_ducks(good, 50), True), ep(1, with_ducks(far, 40), False)]}))
+    (logs / "n2__L2__all.json").write_text(json.dumps({"n": 2, "set": "no/such/set.json", "policy": "hand-made", "episodes": [
+        ep(0, with_ducks(short, 61), False)]}))
+    out = tmp_path / "recount.json"
+    run = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "rl", "overshoot_recount.py"), "--pushlog-dir", str(logs),
+                          "--ns", "2", "3", "--label", "hand-made", "--out", str(out)], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    d = json.loads(out.read_text())
+    assert d["label"] == "hand-made" and d["missing"] == ["N = 3 clean", "N = 3 L2"] and list(d["n"]) == ["2"]
+    c = d["n"]["2"]["all"]
+    assert (c["replays"], c["task_success"], c["old_label"], c["aim_overshoot"], c["aim_overshoot_far"], c["arc_overshoot"]) == (3, 1, 2, 1, 1, 0)
+    assert c["aim_category"] == {"short": 1, "reached": 1, "overshoot": 1}
+    assert d["n"]["2"]["by_set_and_outcome"]["clean, success"]["old_label"] == 1
+    assert d["n"]["2"]["by_set_and_outcome"]["L2, failure"]["aim_category"]["short"] == 1
+    assert d["n"]["2"]["old_label_by_aim_category"]["reached"] == {"old_label": 1, "no_old_label": 0}
+    at = d["n"]["2"]["at_old_label_step"]
+    assert at["episodes"] == 2 and at["face_more_than_15_past"] == 0     # both cross 15 past the heading before the face is past
+    st = d["n"]["2"]["stand_still"]
+    assert st["aim_overshoot"]["fires"]["whole_episode"]["episodes"] == 1
+    assert st["aim_overshoot"]["fires"]["whole_episode"]["any_still_steps"] == 21            # duck_b still from step 40 of 60
+    k = O.aim_overshoot_step(far)
+    assert st["aim_overshoot"]["fires"]["from_the_step_on"]["steps"] == 60 - k + 1
+    assert st["old_label"]["fires"]["whole_episode"]["episodes"] == 2 and st["old_label"]["does_not_fire"]["whole_episode"]["episodes"] == 1
+    assert len(d["episodes"]) == 3 and {e["category"] for e in d["episodes"]} == {"short", "reached", "overshoot"}
+    md = (tmp_path / "recount.md").read_text()
+    assert "hand-made" in md and "| 2 | 3 | 1 | 2 | 1 | 1 | 0 |" in md and "N = 3 clean" in md
