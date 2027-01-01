@@ -31,7 +31,7 @@ POLICY_NAMES = ("velstand", "shoepush")
 DEFAULTS = {
     "duck_a": {"x": 0.0, "y": 0.10, "yaw": 0.0, "policy": "velstand"},
     "duck_b": {"x": 0.0, "y": -0.10, "yaw": 0.0, "policy": "velstand"},
-    "box": {"x": 0.35, "y": 0.0, "yaw": 90.0, "mass": 0.60, "mass_range": None, "size": None},
+    "box": {"x": 0.35, "y": 0.0, "yaw": 90.0, "mass": 0.60, "mass_range": None, "size": None, "com_offset_z_m": 0.0},
     "target": {"x": 1.20, "y": 0.0, "yaw": 90.0, "size": [0.40, 0.20]},
     "policies": {"velstand": "data/policies/velstand_v8/velstand.onnx",
                  "shoepush": "data/policies/robert/shoe_push/forward/policy.onnx"},
@@ -125,6 +125,9 @@ def load_config(path: Optional[str] = DEFAULT_PATH, overrides: Optional[dict] = 
     size = cfg["box"].get("size")
     if size is not None and (len(size) != 3 or min(float(v) for v in size) <= 0):
         raise ValueError(f"box.size must be [length, width, height] in m or null, got {size!r}")
+    dz = cfg["box"].get("com_offset_z_m") or 0.0
+    if not isinstance(dz, (int, float)) or isinstance(dz, bool) or dz > 0:
+        raise ValueError(f"box.com_offset_z_m must be 0 or negative (m, negative = a lower centre of mass), got {dz!r}")
     if cfg["reward"]["version"] not in cfg["reward_versions"]:
         raise ValueError(f"reward.version {cfg['reward']['version']!r} not in reward_versions {sorted(cfg['reward_versions'])}")
     if cfg["env"]["layout"] not in cfg["layouts"]:
