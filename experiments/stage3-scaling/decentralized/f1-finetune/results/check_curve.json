@@ -1,0 +1,678 @@
+{
+ "run": "runs/stage3-scaling/f1",
+ "set": "experiments/test_sets/stage3_n3_checks.json",
+ "rows": [
+  {
+   "seed": 0,
+   "kind": "start policy (n1 seed 1, no training at N = 3)",
+   "plan_steps": 0,
+   "episodes": 200,
+   "cooperative": 10,
+   "task": 15,
+   "box_tipped": 107,
+   "fall": 34,
+   "timeout": 44,
+   "box_lost": 0,
+   "final_overlap_mean": 0.1159275,
+   "cooperative_ci": [
+    0.02738264560076393,
+    0.08957814813877599
+   ],
+   "box_tipped_ci": [
+    0.4658664687236316,
+    0.6028143584299599
+   ]
+  },
+  {
+   "seed": 1,
+   "kind": "fine-tune",
+   "plan_steps": 50000,
+   "episodes": 200,
+   "cooperative": 10,
+   "task": 17,
+   "box_tipped": 107,
+   "fall": 31,
+   "timeout": 45,
+   "box_lost": 0,
+   "final_overlap_mean": 0.15327899999999997,
+   "cooperative_ci": [
+    0.02738264560076393,
+    0.08957814813877599
+   ],
+   "box_tipped_ci": [
+    0.4658664687236316,
+    0.6028143584299599
+   ]
+  },
+  {
+   "seed": 1,
+   "kind": "fine-tune",
+   "plan_steps": 100000,
+   "episodes": 200,
+   "cooperative": 11,
+   "task": 14,
+   "box_tipped": 108,
+   "fall": 42,
+   "timeout": 36,
+   "box_lost": 0,
+   "final_overlap_mean": 0.13497299999999998,
+   "cooperative_ci": [
+    0.03098534170345884,
+    0.0957869987723084
+   ],
+   "box_tipped_ci": [
+    0.4708228918895333,
+    0.6076694820002854
+   ]
+  },
+  {
+   "seed": 1,
+   "kind": "fine-tune",
+   "plan_steps": 200000,
+   "episodes": 200,
+   "cooperative": 11,
+   "task": 15,
+   "box_tipped": 94,
+   "fall": 36,
+   "timeout": 55,
+   "box_lost": 0,
+   "final_overlap_mean": 0.17508800000000002,
+   "cooperative_ci": [
+    0.03098534170345884,
+    0.0957869987723084
+   ],
+   "box_tipped_ci": [
+    0.40204754873265425,
+    0.5390831708499817
+   ]
+  },
+  {
+   "seed": 1,
+   "kind": "fine-tune",
+   "plan_steps": 400000,
+   "episodes": 200,
+   "cooperative": 10,
+   "task": 13,
+   "box_tipped": 108,
+   "fall": 36,
+   "timeout": 43,
+   "box_lost": 0,
+   "final_overlap_mean": 0.12181949999999998,
+   "cooperative_ci": [
+    0.02738264560076393,
+    0.08957814813877599
+   ],
+   "box_tipped_ci": [
+    0.4708228918895333,
+    0.6076694820002854
+   ]
+  },
+  {
+   "seed": 1,
+   "kind": "fine-tune",
+   "plan_steps": 600000,
+   "episodes": 200,
+   "cooperative": 10,
+   "task": 15,
+   "box_tipped": 104,
+   "fall": 34,
+   "timeout": 47,
+   "box_lost": 0,
+   "final_overlap_mean": 0.118253,
+   "cooperative_ci": [
+    0.02738264560076393,
+    0.08957814813877599
+   ],
+   "box_tipped_ci": [
+    0.4510378507281424,
+    0.588208336216767
+   ]
+  },
+  {
+   "seed": 1,
+   "kind": "fine-tune",
+   "plan_steps": 800000,
+   "episodes": 200,
+   "cooperative": 15,
+   "task": 15,
+   "box_tipped": 107,
+   "fall": 32,
+   "timeout": 46,
+   "box_lost": 0,
+   "final_overlap_mean": 0.10951949999999998,
+   "cooperative_ci": [
+    0.04597491718438201,
+    0.12004361023629456
+   ],
+   "box_tipped_ci": [
+    0.4658664687236316,
+    0.6028143584299599
+   ]
+  },
+  {
+   "seed": 1,
+   "kind": "fine-tune",
+   "plan_steps": 1000000,
+   "episodes": 200,
+   "cooperative": 9,
+   "task": 17,
+   "box_tipped": 110,
+   "fall": 33,
+   "timeout": 40,
+   "box_lost": 0,
+   "final_overlap_mean": 0.17123750000000004,
+   "cooperative_ci": [
+    0.023852543001492997,
+    0.0832967040018196
+   ],
+   "box_tipped_ci": [
+    0.48075615138475697,
+    0.6173593159775166
+   ]
+  },
+  {
+   "seed": 2,
+   "kind": "fine-tune",
+   "plan_steps": 50000,
+   "episodes": 200,
+   "cooperative": 16,
+   "task": 20,
+   "box_tipped": 114,
+   "fall": 26,
+   "timeout": 40,
+   "box_lost": 0,
+   "final_overlap_mean": 0.15243299999999999,
+   "cooperative_ci": [
+    0.049840585889759974,
+    0.12598948826714396
+   ],
+   "box_tipped_ci": [
+    0.5007048776415268,
+    0.6366567766656557
+   ]
+  },
+  {
+   "seed": 2,
+   "kind": "fine-tune",
+   "plan_steps": 100000,
+   "episodes": 200,
+   "cooperative": 11,
+   "task": 18,
+   "box_tipped": 110,
+   "fall": 29,
+   "timeout": 42,
+   "box_lost": 1,
+   "final_overlap_mean": 0.15421600000000002,
+   "cooperative_ci": [
+    0.03098534170345884,
+    0.0957869987723084
+   ],
+   "box_tipped_ci": [
+    0.48075615138475697,
+    0.6173593159775166
+   ]
+  },
+  {
+   "seed": 2,
+   "kind": "fine-tune",
+   "plan_steps": 200000,
+   "episodes": 200,
+   "cooperative": 8,
+   "task": 18,
+   "box_tipped": 120,
+   "fall": 26,
+   "timeout": 36,
+   "box_lost": 0,
+   "final_overlap_mean": 0.1773855,
+   "cooperative_ci": [
+    0.020405632066152306,
+    0.07693206820093293
+   ],
+   "box_tipped_ci": [
+    0.53083672039262,
+    0.6653942143319266
+   ]
+  },
+  {
+   "seed": 2,
+   "kind": "fine-tune",
+   "plan_steps": 400000,
+   "episodes": 200,
+   "cooperative": 11,
+   "task": 19,
+   "box_tipped": 99,
+   "fall": 22,
+   "timeout": 60,
+   "box_lost": 0,
+   "final_overlap_mean": 0.17414399999999994,
+   "cooperative_ci": [
+    0.03098534170345884,
+    0.0957869987723084
+   ],
+   "box_tipped_ci": [
+    0.4264584535990475,
+    0.5637299996647251
+   ]
+  },
+  {
+   "seed": 2,
+   "kind": "fine-tune",
+   "plan_steps": 600000,
+   "episodes": 200,
+   "cooperative": 8,
+   "task": 13,
+   "box_tipped": 85,
+   "fall": 18,
+   "timeout": 84,
+   "box_lost": 0,
+   "final_overlap_mean": 0.189723,
+   "cooperative_ci": [
+    0.020405632066152306,
+    0.07693206820093293
+   ],
+   "box_tipped_ci": [
+    0.3585361254351385,
+    0.49429067352145145
+   ]
+  },
+  {
+   "seed": 2,
+   "kind": "fine-tune",
+   "plan_steps": 800000,
+   "episodes": 200,
+   "cooperative": 11,
+   "task": 14,
+   "box_tipped": 77,
+   "fall": 16,
+   "timeout": 93,
+   "box_lost": 0,
+   "final_overlap_mean": 0.2045295,
+   "cooperative_ci": [
+    0.03098534170345884,
+    0.0957869987723084
+   ],
+   "box_tipped_ci": [
+    0.32033309726923215,
+    0.45400132779753916
+   ]
+  },
+  {
+   "seed": 2,
+   "kind": "fine-tune",
+   "plan_steps": 1000000,
+   "episodes": 200,
+   "cooperative": 21,
+   "task": 27,
+   "box_tipped": 74,
+   "fall": 22,
+   "timeout": 76,
+   "box_lost": 1,
+   "final_overlap_mean": 0.24798449999999994,
+   "cooperative_ci": [
+    0.06970748792681017,
+    0.1551803199112304
+   ],
+   "box_tipped_ci": [
+    0.30612608409859116,
+    0.4387737007594981
+   ]
+  },
+  {
+   "seed": 3,
+   "kind": "fine-tune",
+   "plan_steps": 50000,
+   "episodes": 200,
+   "cooperative": 7,
+   "task": 13,
+   "box_tipped": 115,
+   "fall": 17,
+   "timeout": 55,
+   "box_lost": 0,
+   "final_overlap_mean": 0.131379,
+   "cooperative_ci": [
+    0.017055542008567192,
+    0.07047061152229073
+   ],
+   "box_tipped_ci": [
+    0.5057093264785485,
+    0.6414638745648614
+   ]
+  },
+  {
+   "seed": 3,
+   "kind": "fine-tune",
+   "plan_steps": 100000,
+   "episodes": 200,
+   "cooperative": 12,
+   "task": 17,
+   "box_tipped": 109,
+   "fall": 36,
+   "timeout": 38,
+   "box_lost": 0,
+   "final_overlap_mean": 0.158515,
+   "cooperative_ci": [
+    0.03465219425433187,
+    0.1019316929576627
+   ],
+   "box_tipped_ci": [
+    0.47578611372488105,
+    0.6125178069011651
+   ]
+  },
+  {
+   "seed": 3,
+   "kind": "fine-tune",
+   "plan_steps": 200000,
+   "episodes": 200,
+   "cooperative": 7,
+   "task": 13,
+   "box_tipped": 117,
+   "fall": 29,
+   "timeout": 41,
+   "box_lost": 0,
+   "final_overlap_mean": 0.1554875,
+   "cooperative_ci": [
+    0.017055542008567192,
+    0.07047061152229073
+   ],
+   "box_tipped_ci": [
+    0.5157391490134403,
+    0.6510571455024242
+   ]
+  },
+  {
+   "seed": 3,
+   "kind": "fine-tune",
+   "plan_steps": 400000,
+   "episodes": 200,
+   "cooperative": 6,
+   "task": 13,
+   "box_tipped": 113,
+   "fall": 24,
+   "timeout": 50,
+   "box_lost": 0,
+   "final_overlap_mean": 0.13421699999999998,
+   "cooperative_ci": [
+    0.013820314340111346,
+    0.06389429245451925
+   ],
+   "box_tipped_ci": [
+    0.49570736259794607,
+    0.6318427449730093
+   ]
+  },
+  {
+   "seed": 3,
+   "kind": "fine-tune",
+   "plan_steps": 600000,
+   "episodes": 200,
+   "cooperative": 5,
+   "task": 12,
+   "box_tipped": 112,
+   "fall": 23,
+   "timeout": 52,
+   "box_lost": 1,
+   "final_overlap_mean": 0.16792499999999994,
+   "cooperative_ci": [
+    0.010724719651761264,
+    0.05717834040664198
+   ],
+   "box_tipped_ci": [
+    0.4907167533465867,
+    0.6270218074881414
+   ]
+  },
+  {
+   "seed": 3,
+   "kind": "fine-tune",
+   "plan_steps": 800000,
+   "episodes": 200,
+   "cooperative": 12,
+   "task": 21,
+   "box_tipped": 100,
+   "fall": 18,
+   "timeout": 61,
+   "box_lost": 0,
+   "final_overlap_mean": 0.201342,
+   "cooperative_ci": [
+    0.03465219425433187,
+    0.1019316929576627
+   ],
+   "box_tipped_ci": [
+    0.43136085960389187,
+    0.5686391403961082
+   ]
+  },
+  {
+   "seed": 3,
+   "kind": "fine-tune",
+   "plan_steps": 1000000,
+   "episodes": 200,
+   "cooperative": 8,
+   "task": 10,
+   "box_tipped": 75,
+   "fall": 27,
+   "timeout": 88,
+   "box_lost": 0,
+   "final_overlap_mean": 0.15409599999999996,
+   "cooperative_ci": [
+    0.020405632066152306,
+    0.07693206820093293
+   ],
+   "box_tipped_ci": [
+    0.31085436858409826,
+    0.44385696301021843
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 200000,
+   "episodes": 200,
+   "cooperative": 8,
+   "task": 12,
+   "box_tipped": 102,
+   "fall": 30,
+   "timeout": 56,
+   "box_lost": 0,
+   "final_overlap_mean": 0.13039,
+   "cooperative_ci": [
+    0.020405632066152306,
+    0.07693206820093293
+   ],
+   "box_tipped_ci": [
+    0.44118587678458643,
+    0.5784372166878682
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 400000,
+   "episodes": 200,
+   "cooperative": 12,
+   "task": 15,
+   "box_tipped": 114,
+   "fall": 25,
+   "timeout": 46,
+   "box_lost": 0,
+   "final_overlap_mean": 0.11742999999999996,
+   "cooperative_ci": [
+    0.03465219425433187,
+    0.1019316929576627
+   ],
+   "box_tipped_ci": [
+    0.5007048776415268,
+    0.6366567766656557
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 600000,
+   "episodes": 200,
+   "cooperative": 13,
+   "task": 15,
+   "box_tipped": 101,
+   "fall": 31,
+   "timeout": 52,
+   "box_lost": 1,
+   "final_overlap_mean": 0.11953099999999996,
+   "cooperative_ci": [
+    0.03837635464915299,
+    0.10801907929906895
+   ],
+   "box_tipped_ci": [
+    0.43627000033527485,
+    0.5735415464009526
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 800000,
+   "episodes": 200,
+   "cooperative": 8,
+   "task": 11,
+   "box_tipped": 116,
+   "fall": 24,
+   "timeout": 49,
+   "box_lost": 0,
+   "final_overlap_mean": 0.12332600000000003,
+   "cooperative_ci": [
+    0.020405632066152306,
+    0.07693206820093293
+   ],
+   "box_tipped_ci": [
+    0.5107207393958046,
+    0.6462640083838327
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 1000000,
+   "episodes": 200,
+   "cooperative": 7,
+   "task": 11,
+   "box_tipped": 102,
+   "fall": 21,
+   "timeout": 66,
+   "box_lost": 0,
+   "final_overlap_mean": 0.12750949999999997,
+   "cooperative_ci": [
+    0.017055542008567192,
+    0.07047061152229073
+   ],
+   "box_tipped_ci": [
+    0.44118587678458643,
+    0.5784372166878682
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 1200000,
+   "episodes": 200,
+   "cooperative": 9,
+   "task": 13,
+   "box_tipped": 97,
+   "fall": 26,
+   "timeout": 63,
+   "box_lost": 1,
+   "final_overlap_mean": 0.13365200000000005,
+   "cooperative_ci": [
+    0.023852543001492997,
+    0.0832967040018196
+   ],
+   "box_tipped_ci": [
+    0.41667385171877513,
+    0.5538915080725428
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 1400000,
+   "episodes": 200,
+   "cooperative": 8,
+   "task": 10,
+   "box_tipped": 104,
+   "fall": 19,
+   "timeout": 67,
+   "box_lost": 0,
+   "final_overlap_mean": 0.1302035,
+   "cooperative_ci": [
+    0.020405632066152306,
+    0.07693206820093293
+   ],
+   "box_tipped_ci": [
+    0.4510378507281424,
+    0.588208336216767
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 1600000,
+   "episodes": 200,
+   "cooperative": 5,
+   "task": 8,
+   "box_tipped": 107,
+   "fall": 22,
+   "timeout": 63,
+   "box_lost": 0,
+   "final_overlap_mean": 0.11051199999999994,
+   "cooperative_ci": [
+    0.010724719651761264,
+    0.05717834040664198
+   ],
+   "box_tipped_ci": [
+    0.4658664687236316,
+    0.6028143584299599
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 1800000,
+   "episodes": 200,
+   "cooperative": 4,
+   "task": 4,
+   "box_tipped": 92,
+   "fall": 34,
+   "timeout": 70,
+   "box_lost": 0,
+   "final_overlap_mean": 0.12194450000000001,
+   "cooperative_ci": [
+    0.0078044264163494685,
+    0.050287086905826436
+   ],
+   "box_tipped_ci": [
+    0.39233051799971463,
+    0.5291771081104667
+   ]
+  },
+  {
+   "seed": 4,
+   "kind": "specialist",
+   "plan_steps": 2000000,
+   "episodes": 200,
+   "cooperative": 20,
+   "task": 24,
+   "box_tipped": 87,
+   "fall": 22,
+   "timeout": 67,
+   "box_lost": 0,
+   "final_overlap_mean": 0.2384165,
+   "cooperative_ci": [
+    0.06567044866909588,
+    0.1494058124327174
+   ],
+   "box_tipped_ci": [
+    0.36815725502699076,
+    0.504292637402054
+   ]
+  }
+ ]
+}
