@@ -203,3 +203,13 @@ def test_pushlog_signature_reads_the_slowdown():
     assert tipped["vx"] == pytest.approx([0.3, 0.0]) and tipped["still"] == pytest.approx([0.0, 1.0])
     assert tipped["speed_first"] == pytest.approx(0.008) and tipped["speed_last"] == pytest.approx(0.002)
     assert tipped["span_first"] == pytest.approx(0.40) and tipped["span_last"] == pytest.approx(0.21)
+
+
+def test_camera_views_follow_the_box():
+    # push direction +y, left -x: the side camera looks along the box from its right end, the rear one from behind the ducks
+    v = P.camera_views((0.0, 1.0), (-1.0, 0.0))
+    assert set(v) == {"side", "rear", "front"}
+    assert v["side"] == pytest.approx((180.0, -8.0, 0.75))
+    assert v["rear"] == pytest.approx((90.0 + 35.0, -25.0, 0.95))
+    assert v["front"] == pytest.approx((90.0 + 180.0 - 25.0, -12.0, 0.85))
+
