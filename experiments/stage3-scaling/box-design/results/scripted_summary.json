@@ -2280,6 +2280,75 @@
    "starts_where_a_team_missing_one_duck_succeeds": 0
   },
   {
+   "design": "1",
+   "steer": "toward",
+   "n": 4,
+   "mass_kg": 1.8,
+   "step_limit": 135,
+   "starts": 200,
+   "all_ducks_task": 2,
+   "per_held_duck": {
+    "A": {
+     "task": 0,
+     "falls": 28,
+     "progress_median": 0.18109999999999998
+    },
+    "B": {
+     "task": 0,
+     "falls": 32,
+     "progress_median": 0.09555
+    },
+    "C": {
+     "task": 0,
+     "falls": 60,
+     "progress_median": 0.06434999999999999
+    },
+    "D": {
+     "task": 0,
+     "falls": 51,
+     "progress_median": 0.10435
+    }
+   },
+   "starts_where_a_team_missing_one_duck_succeeds": 0
+  },
+  {
+   "design": "1",
+   "steer": "toward",
+   "n": 5,
+   "mass_kg": 2.7,
+   "step_limit": 198,
+   "starts": 200,
+   "all_ducks_task": 0,
+   "per_held_duck": {
+    "A": {
+     "task": 0,
+     "falls": 59,
+     "progress_median": 0.1522
+    },
+    "B": {
+     "task": 0,
+     "falls": 49,
+     "progress_median": 0.08075
+    },
+    "C": {
+     "task": 0,
+     "falls": 79,
+     "progress_median": 0.0771
+    },
+    "D": {
+     "task": 0,
+     "falls": 84,
+     "progress_median": 0.05735
+    },
+    "E": {
+     "task": 0,
+     "falls": 59,
+     "progress_median": 0.08195
+    }
+   },
+   "starts_where_a_team_missing_one_duck_succeeds": 0
+  },
+  {
    "design": "2",
    "steer": "cart",
    "n": 4,
@@ -2347,6 +2416,75 @@
     }
    },
    "starts_where_a_team_missing_one_duck_succeeds": 28
+  },
+  {
+   "design": "2",
+   "steer": "toward",
+   "n": 4,
+   "mass_kg": 1.2,
+   "step_limit": 75,
+   "starts": 200,
+   "all_ducks_task": 8,
+   "per_held_duck": {
+    "A": {
+     "task": 0,
+     "falls": 0,
+     "progress_median": 0.3812
+    },
+    "B": {
+     "task": 0,
+     "falls": 12,
+     "progress_median": 0.2781
+    },
+    "C": {
+     "task": 0,
+     "falls": 23,
+     "progress_median": 0.2158
+    },
+    "D": {
+     "task": 0,
+     "falls": 34,
+     "progress_median": 0.2827
+    }
+   },
+   "starts_where_a_team_missing_one_duck_succeeds": 0
+  },
+  {
+   "design": "2",
+   "steer": "toward",
+   "n": 5,
+   "mass_kg": 1.5,
+   "step_limit": 75,
+   "starts": 200,
+   "all_ducks_task": 7,
+   "per_held_duck": {
+    "A": {
+     "task": 8,
+     "falls": 0,
+     "progress_median": 0.4104
+    },
+    "B": {
+     "task": 1,
+     "falls": 8,
+     "progress_median": 0.3349
+    },
+    "C": {
+     "task": 0,
+     "falls": 32,
+     "progress_median": 0.28395000000000004
+    },
+    "D": {
+     "task": 0,
+     "falls": 28,
+     "progress_median": 0.3295
+    },
+    "E": {
+     "task": 0,
+     "falls": 16,
+     "progress_median": 0.3345
+    }
+   },
+   "starts_where_a_team_missing_one_duck_succeeds": 8
   }
  ]
 }

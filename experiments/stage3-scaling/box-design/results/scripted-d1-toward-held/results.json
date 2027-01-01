@@ -1,0 +1,1295 @@
+{
+ "tag": "c-d1-toward-held",
+ "dry_run": false,
+ "created": "2027-01-01 04:43:04",
+ "steer": "toward",
+ "controller": {
+  "steer": "toward",
+  "forward_action": 1.0,
+  "gain_deg": 30.0,
+  "turn_action": "-clip(turn_needed_deg / gain_deg, -1, 1)",
+  "error": "copush.angles.turn_needed_deg(box pose now, target), positive = clockwise",
+  "turn_action_sign_for_a_clockwise_turn_needed": -1,
+  "ducks_turn": "the same way the box has to turn",
+  "action_convention": "a negative turn action is a clockwise yaw rate"
+ },
+ "set": "checks",
+ "noises": [
+  "clean"
+ ],
+ "modes": [
+  "all",
+  "held"
+ ],
+ "workers_requested": 14,
+ "machine": {
+  "machine": "x86_64",
+  "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1+cu128"
+ },
+ "git": {
+  "commit": null,
+  "tracked_files_changed": false
+ },
+ "command": "scripts/rl/run_scripted_baseline.py --tag c-d1-toward-held --ns 4 5 --noises clean --modes all held --workers 14 --steer toward --results-dir experiments/stage3-scaling/box-design/results/scripted-d1-toward-held",
+ "definitions": {
+  "task": "task success under the 80% rule (the rule that ends the episode in the N-duck configs)",
+  "cooperative": "task success and every duck at least 1/(2N) of the contact impulse",
+  "centre": "the centre rule: only the box centre inside the target",
+  "falls": "episodes in which any duck fell",
+  "tipped": "episodes that ended with the box tipped",
+  "progress": "share of the start distance covered, (d0 - final_dist) / d0, d0 from the set's start pose to the target centre (the definition of scripts/rl/z1_progress.py)",
+  "progress_median": "median over episodes; 95% interval by a percentile bootstrap over episodes, 2000 resamples, seed 0",
+  "rates": "k of n with a 95% Wilson interval",
+  "turn_needed": "copush.angles.turn_needed_deg of the start, clockwise positive, bins below -15, -15 to +15, +15 to +45, above +45",
+  "pooled": "the clean and the L2 start-noise episodes of one N together",
+  "turn_needed_now_deg": "per episode: the turn needed of the box's pose before env steps 0, 5, 10, 25 and at the end"
+ },
+ "set_files": {
+  "4": {
+   "file": "experiments/test_sets/stage3_n4_checks.json",
+   "sha256": "4da1c6780ba8cda976e79292435fe6af1596015e7f9e37e9c3bb0a0f19d2cbf7",
+   "starts": 200,
+   "episode_seed0": 20000
+  },
+  "5": {
+   "file": "experiments/test_sets/stage3_n5_checks.json",
+   "sha256": "dcbd517e24dbac367b9c9a50d18440b9d4ab64f5a04bdc1fc7ae507fc4f6489a",
+   "starts": 200,
+   "episode_seed0": 20000
+  }
+ },
+ "n": {
+  "4": {
+   "starts_per_batch": 200,
+   "mass_override": null,
+   "max_steps_override": null,
+   "set_file_mass": 1.8,
+   "set_file_max_steps": 135,
+   "env_box_mass": [
+    1.8
+   ],
+   "env_max_steps": [
+    135
+   ],
+   "cooperative_threshold": 0.125,
+   "all": {
+    "clean": {
+     "all": {
+      "n": 200,
+      "task": {
+       "k": 2,
+       "n": 200,
+       "rate": 0.01,
+       "ci": [
+        0.0027466006037749346,
+        0.03572248519617954
+       ]
+      },
+      "cooperative": {
+       "k": 2,
+       "n": 200,
+       "rate": 0.01,
+       "ci": [
+        0.0027466006037749346,
+        0.03572248519617954
+       ]
+      },
+      "centre": {
+       "k": 5,
+       "n": 200,
+       "rate": 0.025,
+       "ci": [
+        0.010724561470787711,
+        0.05717914415161715
+       ]
+      },
+      "falls": {
+       "k": 51,
+       "n": 200,
+       "rate": 0.255,
+       "ci": [
+        0.19960402982802747,
+        0.3196305130719498
+       ]
+      },
+      "tipped": {
+       "k": 0,
+       "n": 200,
+       "rate": 0.0,
+       "ci": [
+        0.0,
+        0.018846005918320894
+       ]
+      },
+      "box_lost": {
+       "k": 2,
+       "n": 200,
+       "rate": 0.01,
+       "ci": [
+        0.0027466006037749346,
+        0.03572248519617954
+       ]
+      },
+      "timeouts": {
+       "k": 145,
+       "n": 200,
+       "rate": 0.725,
+       "ci": [
+        0.6593153404748534,
+        0.7822039568619022
+       ]
+      },
+      "progress_median": {
+       "n": 200,
+       "median": 0.22949999999999998,
+       "lo": 0.17099999999999999,
+       "hi": 0.3377
+      },
+      "endings": {
+       "box_lost": 2,
+       "fall": 51,
+       "success": 2,
+       "timeout, angle fine": 61,
+       "timeout, angle off": 84
+      },
+      "reasons": {
+       "box_lost": 2,
+       "fall": 51,
+       "success": 2,
+       "timeout": 145
+      }
+     },
+     "by_turn_needed": {
+      "below -15": {
+       "n": 11,
+       "task": {
+        "k": 0,
+        "n": 11,
+        "rate": 0.0,
+        "ci": [
+         2.7755575615628914e-17,
+         0.2588400172488141
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 11,
+        "rate": 0.0,
+        "ci": [
+         2.7755575615628914e-17,
+         0.2588400172488141
+        ]
+       },
+       "centre": {
+        "k": 0,
+        "n": 11,
+        "rate": 0.0,
+        "ci": [
+         2.7755575615628914e-17,
+         0.2588400172488141
+        ]
+       },
+       "falls": {
+        "k": 0,
+        "n": 11,
+        "rate": 0.0,
+        "ci": [
+         2.7755575615628914e-17,
+         0.2588400172488141
+        ]
+       },
+       "tipped": {
+        "k": 0,
+        "n": 11,
+        "rate": 0.0,
+        "ci": [
+         2.7755575615628914e-17,
+         0.2588400172488141
+        ]
+       },
+       "box_lost": {
+        "k": 0,
+        "n": 11,
+        "rate": 0.0,
+        "ci": [
+         2.7755575615628914e-17,
+         0.2588400172488141
+        ]
+       },
+       "timeouts": {
+        "k": 11,
+        "n": 11,
+        "rate": 1.0,
+        "ci": [
+         0.7411599827511859,
+         1.0
+        ]
+       },
+       "progress_median": {
+        "n": 11,
+        "median": 0.5003,
+        "lo": 0.4533,
+        "hi": 0.5107
+       },
+       "endings": {
+        "timeout, angle fine": 9,
+        "timeout, angle off": 2
+       },
+       "reasons": {
+        "timeout": 11
+       }
+      },
+      "-15 to +15": {
+       "n": 70,
+       "task": {
+        "k": 2,
+        "n": 70,
+        "rate": 0.02857142857142857,
+        "ci": [
+         0.007870446893806289,
+         0.09832443512391814
+        ]
+       },
+       "cooperative": {
+        "k": 2,
+        "n": 70,
+        "rate": 0.02857142857142857,
+        "ci": [
+         0.007870446893806289,
+         0.09832443512391814
+        ]
+       },
+       "centre": {
+        "k": 5,
+        "n": 70,
+        "rate": 0.07142857142857142,
+        "ci": [
+         0.030893761510293508,
+         0.1565561312330923
+        ]
+       },
+       "falls": {
+        "k": 3,
+        "n": 70,
+        "rate": 0.04285714285714286,
+        "ci": [
+         0.014681274851143573,
+         0.11859861074180134
+        ]
+       },
+       "tipped": {
+        "k": 0,
+        "n": 70,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.05202487486728348
+        ]
+       },
+       "box_lost": {
+        "k": 0,
+        "n": 70,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.05202487486728348
+        ]
+       },
+       "timeouts": {
+        "k": 65,
+        "n": 70,
+        "rate": 0.9285714285714286,
+        "ci": [
+         0.8434438687669077,
+         0.9691062384897065
+        ]
+       },
+       "progress_median": {
+        "n": 70,
+        "median": 0.6505000000000001,
+        "lo": 0.6042,
+        "hi": 0.69655
+       },
+       "endings": {
+        "fall": 3,
+        "success": 2,
+        "timeout, angle fine": 16,
+        "timeout, angle off": 49
+       },
+       "reasons": {
+        "fall": 3,
+        "success": 2,
+        "timeout": 65
+       }
+      },
+      "+15 to +45": {
+       "n": 59,
+       "task": {
+        "k": 0,
+        "n": 59,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.061131479784092065
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 59,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.061131479784092065
+        ]
+       },
+       "centre": {
+        "k": 0,
+        "n": 59,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.061131479784092065
+        ]
+       },
+       "falls": {
+        "k": 22,
+        "n": 59,
+        "rate": 0.3728813559322034,
+        "ci": [
+         0.26083818032585154,
+         0.5004664331785788
+        ]
+       },
+       "tipped": {
+        "k": 0,
+        "n": 59,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.061131479784092065
+        ]
+       },
+       "box_lost": {
+        "k": 0,
+        "n": 59,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.061131479784092065
+        ]
+       },
+       "timeouts": {
+        "k": 37,
+        "n": 59,
+        "rate": 0.6271186440677966,
+        "ci": [
+         0.49953356682142136,
+         0.7391618196741485
+        ]
+       },
+       "progress_median": {
+        "n": 59,
+        "median": 0.184,
+        "lo": 0.1558,
+        "hi": 0.212
+       },
+       "endings": {
+        "fall": 22,
+        "timeout, angle fine": 24,
+        "timeout, angle off": 13
+       },
+       "reasons": {
+        "fall": 22,
+        "timeout": 37
+       }
+      },
+      "above +45": {
+       "n": 60,
+       "task": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci": [
+         -6.938893903907228e-18,
+         0.06017393047793289
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci": [
+         -6.938893903907228e-18,
+         0.06017393047793289
+        ]
+       },
+       "centre": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci": [
+         -6.938893903907228e-18,
+         0.06017393047793289
+        ]
+       },
+       "falls": {
+        "k": 26,
+        "n": 60,
+        "rate": 0.43333333333333335,
+        "ci": [
+         0.31572200394400635,
+         0.5589678534530513
+        ]
+       },
+       "tipped": {
+        "k": 0,
+        "n": 60,
+        "rate": 0.0,
+        "ci": [
+         -6.938893903907228e-18,
+         0.06017393047793289
+        ]
+       },
+       "box_lost": {
+        "k": 2,
+        "n": 60,
+        "rate": 0.03333333333333333,
+        "ci": [
+         0.009189126490150246,
+         0.11363987528925378
+        ]
+       },
+       "timeouts": {
+        "k": 32,
+        "n": 60,
+        "rate": 0.5333333333333333,
+        "ci": [
+         0.40893208671135106,
+         0.65372298459012
+        ]
+       },
+       "progress_median": {
+        "n": 60,
+        "median": 0.09895000000000001,
+        "lo": 0.0917,
+        "hi": 0.1101
+       },
+       "endings": {
+        "box_lost": 2,
+        "fall": 26,
+        "timeout, angle fine": 12,
+        "timeout, angle off": 20
+       },
+       "reasons": {
+        "box_lost": 2,
+        "fall": 26,
+        "timeout": 32
+       }
+      }
+     }
+    }
+   },
+   "held": {
+    "clean": {
+     "per_held_duck": {
+      "a": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 28,
+        "n": 200,
+        "rate": 0.14,
+        "ci": [
+         0.09866918625271481,
+         0.19489993800847627
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.18109999999999998,
+        "lo": 0.14295,
+        "hi": 0.2208
+       }
+      },
+      "b": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 32,
+        "n": 200,
+        "rate": 0.16,
+        "ci": [
+         0.11567342208544587,
+         0.2171418619390124
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.09555,
+        "lo": 0.07780000000000001,
+        "hi": 0.12085
+       }
+      },
+      "c": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 60,
+        "n": 200,
+        "rate": 0.3,
+        "ci": [
+         0.24074644243406385,
+         0.3667919599332645
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.06434999999999999,
+        "lo": 0.0555,
+        "hi": 0.0837
+       }
+      },
+      "d": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 51,
+        "n": 200,
+        "rate": 0.255,
+        "ci": [
+         0.19960402982802747,
+         0.3196305130719498
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.10435,
+        "lo": 0.0728,
+        "hi": 0.16083374999999955
+       }
+      }
+     },
+     "starts": 200,
+     "starts_where_a_team_missing_one_duck_succeeds": 0,
+     "those_start_ids": [],
+     "all_ducks_task": {
+      "k": 2,
+      "n": 200,
+      "rate": 0.01,
+      "ci": [
+       0.0027466006037749346,
+       0.03572248519617954
+      ]
+     }
+    }
+   }
+  },
+  "5": {
+   "starts_per_batch": 200,
+   "mass_override": null,
+   "max_steps_override": null,
+   "set_file_mass": 2.7,
+   "set_file_max_steps": 198,
+   "env_box_mass": [
+    2.7
+   ],
+   "env_max_steps": [
+    198
+   ],
+   "cooperative_threshold": 0.1,
+   "all": {
+    "clean": {
+     "all": {
+      "n": 200,
+      "task": {
+       "k": 0,
+       "n": 200,
+       "rate": 0.0,
+       "ci": [
+        0.0,
+        0.018846005918320894
+       ]
+      },
+      "cooperative": {
+       "k": 0,
+       "n": 200,
+       "rate": 0.0,
+       "ci": [
+        0.0,
+        0.018846005918320894
+       ]
+      },
+      "centre": {
+       "k": 0,
+       "n": 200,
+       "rate": 0.0,
+       "ci": [
+        0.0,
+        0.018846005918320894
+       ]
+      },
+      "falls": {
+       "k": 79,
+       "n": 200,
+       "rate": 0.395,
+       "ci": [
+        0.3298398699878317,
+        0.4641177912550158
+       ]
+      },
+      "tipped": {
+       "k": 0,
+       "n": 200,
+       "rate": 0.0,
+       "ci": [
+        0.0,
+        0.018846005918320894
+       ]
+      },
+      "box_lost": {
+       "k": 7,
+       "n": 200,
+       "rate": 0.035,
+       "ci": [
+        0.017055324637357105,
+        0.07047146086668134
+       ]
+      },
+      "timeouts": {
+       "k": 114,
+       "n": 200,
+       "rate": 0.57,
+       "ci": [
+        0.500703604055383,
+        0.636657955116052
+       ]
+      },
+      "progress_median": {
+       "n": 200,
+       "median": 0.15305000000000002,
+       "lo": 0.11664875000000001,
+       "hi": 0.2161
+      },
+      "endings": {
+       "box_lost": 7,
+       "fall": 79,
+       "timeout, angle fine": 31,
+       "timeout, angle off": 83
+      },
+      "reasons": {
+       "box_lost": 7,
+       "fall": 79,
+       "timeout": 114
+      }
+     },
+     "by_turn_needed": {
+      "below -15": {
+       "n": 10,
+       "task": {
+        "k": 0,
+        "n": 10,
+        "rate": 0.0,
+        "ci": [
+         -2.7755575615628914e-17,
+         0.2775401687666166
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 10,
+        "rate": 0.0,
+        "ci": [
+         -2.7755575615628914e-17,
+         0.2775401687666166
+        ]
+       },
+       "centre": {
+        "k": 0,
+        "n": 10,
+        "rate": 0.0,
+        "ci": [
+         -2.7755575615628914e-17,
+         0.2775401687666166
+        ]
+       },
+       "falls": {
+        "k": 4,
+        "n": 10,
+        "rate": 0.4,
+        "ci": [
+         0.16817758120350967,
+         0.6873304525498135
+        ]
+       },
+       "tipped": {
+        "k": 0,
+        "n": 10,
+        "rate": 0.0,
+        "ci": [
+         -2.7755575615628914e-17,
+         0.2775401687666166
+        ]
+       },
+       "box_lost": {
+        "k": 0,
+        "n": 10,
+        "rate": 0.0,
+        "ci": [
+         -2.7755575615628914e-17,
+         0.2775401687666166
+        ]
+       },
+       "timeouts": {
+        "k": 6,
+        "n": 10,
+        "rate": 0.6,
+        "ci": [
+         0.3126695474501864,
+         0.8318224187964902
+        ]
+       },
+       "progress_median": {
+        "n": 10,
+        "median": 0.35035,
+        "lo": 0.2806,
+        "hi": 0.444
+       },
+       "endings": {
+        "fall": 4,
+        "timeout, angle fine": 2,
+        "timeout, angle off": 4
+       },
+       "reasons": {
+        "fall": 4,
+        "timeout": 6
+       }
+      },
+      "-15 to +15": {
+       "n": 69,
+       "task": {
+        "k": 0,
+        "n": 69,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.05273909414400562
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 69,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.05273909414400562
+        ]
+       },
+       "centre": {
+        "k": 0,
+        "n": 69,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.05273909414400562
+        ]
+       },
+       "falls": {
+        "k": 4,
+        "n": 69,
+        "rate": 0.057971014492753624,
+        "ci": [
+         0.022772020303367495,
+         0.13979442524423166
+        ]
+       },
+       "tipped": {
+        "k": 0,
+        "n": 69,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.05273909414400562
+        ]
+       },
+       "box_lost": {
+        "k": 0,
+        "n": 69,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.05273909414400562
+        ]
+       },
+       "timeouts": {
+        "k": 65,
+        "n": 69,
+        "rate": 0.9420289855072463,
+        "ci": [
+         0.8602055747557683,
+         0.9772279796966324
+        ]
+       },
+       "progress_median": {
+        "n": 69,
+        "median": 0.5259,
+        "lo": 0.4666,
+        "hi": 0.5851
+       },
+       "endings": {
+        "fall": 4,
+        "timeout, angle fine": 11,
+        "timeout, angle off": 54
+       },
+       "reasons": {
+        "fall": 4,
+        "timeout": 65
+       }
+      },
+      "+15 to +45": {
+       "n": 58,
+       "task": {
+        "k": 0,
+        "n": 58,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.062119996895293766
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 58,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.062119996895293766
+        ]
+       },
+       "centre": {
+        "k": 0,
+        "n": 58,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.062119996895293766
+        ]
+       },
+       "falls": {
+        "k": 31,
+        "n": 58,
+        "rate": 0.5344827586206896,
+        "ci": [
+         0.40799953310272974,
+         0.6566818464217328
+        ]
+       },
+       "tipped": {
+        "k": 0,
+        "n": 58,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.062119996895293766
+        ]
+       },
+       "box_lost": {
+        "k": 5,
+        "n": 58,
+        "rate": 0.08620689655172414,
+        "ci": [
+         0.03738483193379338,
+         0.18643861377265664
+        ]
+       },
+       "timeouts": {
+        "k": 22,
+        "n": 58,
+        "rate": 0.3793103448275862,
+        "ci": [
+         0.2656408890260369,
+         0.5079742826383442
+        ]
+       },
+       "progress_median": {
+        "n": 58,
+        "median": 0.12384999999999999,
+        "lo": 0.1029,
+        "hi": 0.1554
+       },
+       "endings": {
+        "box_lost": 5,
+        "fall": 31,
+        "timeout, angle fine": 15,
+        "timeout, angle off": 7
+       },
+       "reasons": {
+        "box_lost": 5,
+        "fall": 31,
+        "timeout": 22
+       }
+      },
+      "above +45": {
+       "n": 63,
+       "task": {
+        "k": 0,
+        "n": 63,
+        "rate": 0.0,
+        "ci": [
+         -3.469446951953614e-18,
+         0.057473190348525466
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 63,
+        "rate": 0.0,
+        "ci": [
+         -3.469446951953614e-18,
+         0.057473190348525466
+        ]
+       },
+       "centre": {
+        "k": 0,
+        "n": 63,
+        "rate": 0.0,
+        "ci": [
+         -3.469446951953614e-18,
+         0.057473190348525466
+        ]
+       },
+       "falls": {
+        "k": 40,
+        "n": 63,
+        "rate": 0.6349206349206349,
+        "ci": [
+         0.5114848159101394,
+         0.7428478152656554
+        ]
+       },
+       "tipped": {
+        "k": 0,
+        "n": 63,
+        "rate": 0.0,
+        "ci": [
+         -3.469446951953614e-18,
+         0.057473190348525466
+        ]
+       },
+       "box_lost": {
+        "k": 2,
+        "n": 63,
+        "rate": 0.031746031746031744,
+        "ci": [
+         0.00874934404029698,
+         0.10856681834959193
+        ]
+       },
+       "timeouts": {
+        "k": 21,
+        "n": 63,
+        "rate": 0.3333333333333333,
+        "ci": [
+         0.22949449812708317,
+         0.4563298986557586
+        ]
+       },
+       "progress_median": {
+        "n": 63,
+        "median": 0.073,
+        "lo": 0.0683,
+        "hi": 0.0859
+       },
+       "endings": {
+        "box_lost": 2,
+        "fall": 40,
+        "timeout, angle fine": 3,
+        "timeout, angle off": 18
+       },
+       "reasons": {
+        "box_lost": 2,
+        "fall": 40,
+        "timeout": 21
+       }
+      }
+     }
+    }
+   },
+   "held": {
+    "clean": {
+     "per_held_duck": {
+      "a": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 59,
+        "n": 200,
+        "rate": 0.295,
+        "ci": [
+         0.23613844271901735,
+         0.3615884197074943
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.1522,
+        "lo": 0.1235,
+        "hi": 0.1866
+       }
+      },
+      "b": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 49,
+        "n": 200,
+        "rate": 0.245,
+        "ci": [
+         0.19056777914685893,
+         0.3090436838714848
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.08075,
+        "lo": 0.06964999999999999,
+        "hi": 0.1037
+       }
+      },
+      "c": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 79,
+        "n": 200,
+        "rate": 0.395,
+        "ci": [
+         0.3298398699878317,
+         0.4641177912550158
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.0771,
+        "lo": 0.055643750000000006,
+        "hi": 0.09075
+       }
+      },
+      "d": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 84,
+        "n": 200,
+        "rate": 0.42,
+        "ci": [
+         0.3537348235017175,
+         0.48928053744521394
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.05735,
+        "lo": 0.049,
+        "hi": 0.07835
+       }
+      },
+      "e": {
+       "n": 200,
+       "task": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "cooperative": {
+        "k": 0,
+        "n": 200,
+        "rate": 0.0,
+        "ci": [
+         0.0,
+         0.018846005918320894
+        ]
+       },
+       "falls": {
+        "k": 59,
+        "n": 200,
+        "rate": 0.295,
+        "ci": [
+         0.23613844271901735,
+         0.3615884197074943
+        ]
+       },
+       "progress_median": {
+        "n": 200,
+        "median": 0.08195,
+        "lo": 0.056400000000000006,
+        "hi": 0.1132
+       }
+      }
+     },
+     "starts": 200,
+     "starts_where_a_team_missing_one_duck_succeeds": 0,
+     "those_start_ids": [],
+     "all_ducks_task": {
+      "k": 0,
+      "n": 200,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.018846005918320894
+      ]
+     }
+    }
+   }
+  }
+ },
+ "launch_gate_numbers": {
+  "note": "printed for the coordinator; nothing is decided here. Mode all. (a) fall rate at N = 3 minus at N = 2, in points; (b) median progress at N = 3 on starts with turn needed from -15 to +15 degrees",
+  "scopes": []
+ }
+}
