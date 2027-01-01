@@ -185,24 +185,28 @@ def run_file(cache_dir: str, n: int, mass: float, steer: str, start_id: int, ste
 
 # ── the runs ─────────────────────────────────────────────────────────────────
 
-def _init(n, steps):
+def _init(n, steps, mass):
     import torch
     torch.set_num_threads(1)
     _W.clear()
-    _W.update(n=n, steps=steps, env=None, doc=S.read_json(S.SETS["checks"].format(n=n)))
+    _W.update(n=n, steps=steps, mass=mass, env=None, doc=S.read_json(S.SETS["checks"].format(n=n)))
 
 
 def _job(job):
     """One run in a worker: (mass, steer, start) -> the per-step rotation and what the tables need. One simulator per
-    worker, built at its first run and reused (the mass is set per episode through the reset options)."""
+    worker, BUILT AT THE RUN'S MASS at its first run and reused: setting a mass at reset on a simulator built at another
+    mass changes body_mass but not MuJoCo's compile-time weights (the mixed setup of speed_mismatch_cause.md), so a pool
+    holds one (N, mass) only."""
     from copush.scripted_push import turn_needed_now
     mass, steer, start = job
     n, steps = _W["n"], _W["steps"]
+    if abs(mass - _W["mass"]) > 1e-9:
+        raise RuntimeError(f"this worker's simulator is built at {_W['mass']} kg, the run asks for {mass} kg")
     first = _W["env"] is None
     t0 = time.time()
     if first:
         from copush.env import CoPushEnv
-        _W["env"] = CoPushEnv(S.n_cfg(n, noise=S.CLEAN_NOISE, max_steps=steps), split="eval")
+        _W["env"] = CoPushEnv(S.n_cfg(n, mass=mass, noise=S.CLEAN_NOISE, max_steps=steps), split="eval")
     env, act = _W["env"], act_of(steer, n)
     seed = _W["doc"]["episode_seed0"] + start["id"]
     env.reset(seed=seed, options={"box": start, "mass": mass, "max_steps": steps})
@@ -222,7 +226,8 @@ def _job(job):
          **rates(rot), "below_15_deg_step": first_below(tn), "ended": reason if cut else "ran_all_steps",
          "ended_step": k if cut else None, "fell_ducks": [d for d, v in env.fell.items() if v],
          "env_box_mass": round(float(env.sim.m.body_mass[env.sim.box_body]), 6), "env_max_steps": int(env.max_steps),
-         "rotation_toward_by_step": rot, "turn_needed_by_step": tn, "wall_s": round(time.time() - t0, 2), "built_env": first}
+         "rotation_toward_by_step": rot, "turn_needed_by_step": tn, "wall_s": round(time.time() - t0, 2), "built_env": first,
+         "built_at_mass": _W["mass"]}
     return r
 
 
@@ -241,10 +246,13 @@ def measure(pl: dict, n: int, masses: list, starts: list, steps: int, workers: i
     B.log(pl, f"n={n}: {len(todo)} runs to do, {len(done)} cached (masses {masses}, steers {pl['steers']}, start ids "
               f"{[s['id'] for s in starts]}, {steps} steps)")
     t0 = time.time()
-    if todo:
-        w = max(1, min(cap_workers(workers), len(todo)))
-        with Pool(w, initializer=_init, initargs=(n, steps)) as p:               # one pool per N: a worker holds one N
-            for i, r in enumerate(p.imap_unordered(_job, todo, chunksize=1), 1):
+    i = 0
+    for m in sorted({j[0] for j in todo}):                                       # one pool per (N, mass): built at that mass
+        part = [j for j in todo if j[0] == m]
+        w = max(1, min(cap_workers(workers), len(part)))
+        with Pool(w, initializer=_init, initargs=(n, steps, m)) as p:
+            for r in p.imap_unordered(_job, part, chunksize=1):
+                i += 1
                 S.write_json(run_file(pl["cache_dir"], n, r["mass"], r["steer"], r["id"], steps), r, indent=None)
                 done.append(r)
                 if i % 10 == 0 or i == len(todo):

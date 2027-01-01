@@ -1,6 +1,6 @@
 """Box turn rate (scripts/rl/box_turn_rate.py): the start picker, the rate and peak-rate calculation, the step-limit
 formula with its zero-rate case, the inertia formula, and that nothing is written into the shared Stage 3 files.
-No simulation."""
+No simulation, except one test that the worker simulator is built at the run's mass."""
 from __future__ import annotations
 
 import math
@@ -148,3 +148,24 @@ def test_plan_paths_and_the_guard():
     assert a == "c/n4_m1.200_cart_id11_t50.json"
     assert len({a, T.run_file("c", 4, 1.8, "cart", 11, 50), T.run_file("c", 4, 1.2, "toward", 11, 50), T.run_file("c", 4, 1.2, "cart", 19, 50),
                 T.run_file("c", 4, 1.2, "cart", 11, 25)}) == 5
+
+
+def test_a_worker_simulator_is_built_at_the_runs_mass():
+    """Design 2's mass must be the mass the simulator is built at, not a mass set at reset on the config's simulator:
+    MuJoCo's compile-time weights (body_invweight0) follow the build mass only (speed_mismatch_cause.md)."""
+    import numpy as np
+    from copush.env import CoPushEnv
+    import scaling_setup as S
+    T._init(4, 2, 1.20)
+    start = S.read_json(S.SETS["checks"].format(n=4))["starts"][0]
+    r = T._job((1.20, "toward", start))
+    env = T._W["env"]
+    assert r["built_at_mass"] == 1.20 and r["env_box_mass"] == pytest.approx(1.20)
+    ref = CoPushEnv(S.n_cfg(4, mass=1.20, noise=S.CLEAN_NOISE, max_steps=2), split="eval")
+    cfg = CoPushEnv(S.n_cfg(4, noise=S.CLEAN_NOISE, max_steps=2), split="eval")       # the config's 1.80 kg box
+    b = env.sim.box_body
+    assert np.allclose(env.sim.m.body_invweight0[b], ref.sim.m.body_invweight0[b])
+    assert not np.allclose(env.sim.m.body_invweight0[b], cfg.sim.m.body_invweight0[b])
+    with pytest.raises(RuntimeError):
+        T._job((1.80, "toward", start))
+    T._W.clear()
