@@ -1,0 +1,147 @@
+{
+ "what": "touch check rerun with clean duck starts (no start noise)",
+ "sets": {
+  "n1_checks": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [],
+   "removed_touch_s_clean": {}
+  },
+  "n1_clean": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [],
+   "removed_touch_s_clean": {}
+  },
+  "n2_checks": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [
+    98
+   ],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [
+    98
+   ],
+   "removed_touch_s_clean": {
+    "98": {
+     "duck_a": 0.78,
+     "duck_b": 0.82
+    }
+   }
+  },
+  "n2_clean": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [
+    102
+   ],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [
+    102
+   ],
+   "removed_touch_s_clean": {
+    "102": {
+     "duck_a": 0.7799999999999999,
+     "duck_b": 0.7999999999999999
+    }
+   }
+  },
+  "n3_checks": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [],
+   "removed_touch_s_clean": {}
+  },
+  "n3_clean": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [],
+   "removed_touch_s_clean": {}
+  },
+  "n4_checks": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [
+    61,
+    177
+   ],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [
+    61,
+    177
+   ],
+   "removed_touch_s_clean": {
+    "61": {
+     "duck_a": 0.82,
+     "duck_b": 0.82,
+     "duck_c": 0.7999999999999999,
+     "duck_d": 0.82
+    },
+    "177": {
+     "duck_a": 0.7999999999999999,
+     "duck_b": 0.7799999999999999,
+     "duck_c": 0.7999999999999999,
+     "duck_d": 0.7999999999999999
+    }
+   }
+  },
+  "n4_clean": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [
+    213
+   ],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [
+    213
+   ],
+   "removed_touch_s_clean": {
+    "213": {
+     "duck_a": 0.8399999999999999,
+     "duck_b": 0.7999999999999998,
+     "duck_c": 0.8,
+     "duck_d": 0.82
+    }
+   }
+  },
+  "n5_checks": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [
+    89
+   ],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [
+    89
+   ],
+   "removed_touch_s_clean": {
+    "89": {
+     "duck_a": 0.7999999999999999,
+     "duck_b": 0.82,
+     "duck_c": 0.7799999999999999,
+     "duck_d": 0.7999999999999999,
+     "duck_e": 0.7799999999999999
+    }
+   }
+  },
+  "n5_clean": {
+   "kept": 200,
+   "removed_by_touch_check_when_built": [
+    106
+   ],
+   "kept_starts_that_fail_clean": [],
+   "removed_starts_that_pass_clean": [
+    106
+   ],
+   "removed_touch_s_clean": {
+    "106": {
+     "duck_a": 0.7799999999999999,
+     "duck_b": 0.8199999999999998,
+     "duck_c": 0.8,
+     "duck_d": 0.76,
+     "duck_e": 0.8
+    }
+   }
+  }
+ }
+}
