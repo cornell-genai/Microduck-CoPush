@@ -248,6 +248,15 @@ def summarize(rec: dict) -> dict:
             "commands": command_stats(rec["env_steps"], ducks), "at_first_5_deg": at5}
 
 
+def camera_views(face, left) -> dict:
+    """{name: (azimuth, elevation, distance)} of the three close cameras, from the push direction and the box's left.
+    side: from the right end looking along the box, ducks on the left of the picture pushing to the right (the view
+    that shows the box rolling forward); rear: from behind and to the right of the ducks; front: from ahead of the box,
+    low, looking back at the ducks. Degrees and metres, for a free camera looking at the box."""
+    az_face, az_left = math.degrees(math.atan2(face[1], face[0])), math.degrees(math.atan2(left[1], left[0]))
+    return {"side": (az_left, -8.0, 0.75), "rear": (az_face + 35.0, -25.0, 0.95), "front": (az_face + 180.0 - 25.0, -12.0, 0.85)}
+
+
 def batch_name(n: int, key: str, controller: str, mass, hold: str, vx: float) -> str:
     c = controller + (f"{vx:.2f}" if controller == "openloop" else "")
     return f"n{n}__{key}__{c}__{'all' if not hold else 'hold_' + hold}__{'config' if mass is None else format(mass, '.2f') + 'kg'}"
@@ -441,7 +450,8 @@ def _env():
 
 
 def _box_contacts(sim, face, left) -> dict:
-    """The box's contacts right now (the end of a control step), summed per duck and for the floor."""
+    """The box's contacts right now (the end of a control step), summed per duck and for the floor. Per duck also
+    `points`: one (height above the floor in m, normal force in N, body part) per contact, for scripts/rl/tip_eval.py."""
     import mujoco
     import numpy as np
     m, d = sim.m, sim.d
@@ -467,8 +477,10 @@ def _box_contacts(sim, face, left) -> dict:
         duck, part = owner
         p = d.contact.pos[ci]
         r = p - pos
-        c = out.setdefault(duck, {"n": 0, "lift": 0.0, "fwd": 0.0, "roll": 0.0, "zmin": None, "best": -1.0, "face": None, "part": None})
+        c = out.setdefault(duck, {"n": 0, "lift": 0.0, "fwd": 0.0, "roll": 0.0, "zmin": None, "best": -1.0, "face": None, "part": None,
+                                  "points": []})
         c["n"] += 1
+        c["points"].append((float(p[2]), float(f6[0]), part))
         c["lift"] += float(f[2])
         c["fwd"] += float(f @ face3)
         c["roll"] += float(np.cross(r, f) @ left3)                       # + = rolls the top away from the ducks
@@ -535,10 +547,7 @@ def _stills(env, qpos: list, times: list, base: str, dt: float) -> list:
             yaw = math.atan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] ** 2 + q[3] ** 2))
             ducks = [(float(d2.qpos[env.sim._free[k][0]]), float(d2.qpos[env.sim._free[k][0] + 1])) for k in env.ducks]
             face, left = push_axes((bx, by), yaw, ducks)
-            az_face, az_left = math.degrees(math.atan2(face[1], face[0])), math.degrees(math.atan2(left[1], left[0]))
-            # side: from the right end looking along the box, ducks on the left of the picture pushing to the right;
-            # rear: from behind and to the right of the ducks; front: from ahead of the box, low, looking back at the ducks
-            for name, az, el, dist in (("side", az_left, -8.0, 0.75), ("rear", az_face + 35.0, -25.0, 0.95), ("front", az_face + 180.0 - 25.0, -12.0, 0.85)):
+            for name, (az, el, dist) in camera_views(face, left).items():
                 cam.lookat[:] = [bx, by, 0.05]
                 cam.azimuth, cam.elevation, cam.distance = az, el, dist
                 ren.update_scene(d2, cam)
