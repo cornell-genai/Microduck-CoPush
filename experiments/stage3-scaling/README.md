@@ -95,6 +95,9 @@ and L2 starts pooled, 400 episodes per cell:
 These rows are the `cart` steering sign, the one fixed before the runs; it later proved to turn the box the wrong way
 over a whole push, and the other sign (`toward`) is reported next to it in the two write-ups. The controller is weak
 everywhere (the learned policy gets 68% at N = 2), so read the rows against each other, not as what is achievable.
+The 0.30 kg per duck rows ran with a 75-step limit against 135 and 198, so their fall rates are over a shorter episode:
+in the first 75 steps the current boxes have 8.5% and 11.0% falls at N = 4 and 5 (a paired gap of 3.8 points at each,
+95% intervals -7.0 to -0.2 and -7.5 to 0.0).
 
 **Three problems with the current box sizing, found 2026-12-31** (details in [box-design/FINDINGS.md](box-design/FINDINGS.md)):
 
