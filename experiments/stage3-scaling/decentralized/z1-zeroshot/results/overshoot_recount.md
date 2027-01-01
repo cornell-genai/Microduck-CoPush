@@ -1,0 +1,204 @@
+# Overshoot recount: old box design
+
+Made by `scripts/rl/overshoot_recount.py` on 2027-01-01 from `runs/stage3-scaling/z1/pushlog` (old box design). Read-only on the push logs; no simulation. Definitions: `copush/overshoot.py`, fixed before the first count. Tolerance 15 degrees; the approach ends when the box centre is first within 0.10 m of the target centre (second column: 0.27 m); "in the target" is at least 80% of the box inside.
+
+No push log in the folder for: N = 1 clean, N = 1 L2.
+
+## Counts per N
+
+| N | replays | task successes | old label | aim overshoot (0.10 m) | aim overshoot (0.27 m) | arc overshoot | ends in the target, heading past | enters the target, heading past | aim category: short / reached / overshoot |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | 60 | 8 | 56 | 6 | 2 | 0 | 10 | 27 | 32 / 22 / 6 |
+| 3 | 60 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 60 / 0 / 0 |
+| 4 | 60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 60 / 0 / 0 |
+| 5 | 60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 60 / 0 / 0 |
+
+## Split by set and by task success or failure
+
+| N | set | outcome | replays | old label | aim overshoot (0.10 m) | aim overshoot (0.27 m) | arc overshoot | ends in the target, heading past | enters the target, heading past | short / reached / overshoot |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | clean | success | 3 | 3 | 0 | 0 | 0 | 0 | 3 | 1 / 2 / 0 |
+| 2 | clean | failure | 27 | 26 | 2 | 0 | 0 | 5 | 12 | 15 / 10 / 2 |
+| 2 | L2 | success | 5 | 5 | 0 | 0 | 0 | 0 | 4 | 1 / 4 / 0 |
+| 2 | L2 | failure | 25 | 22 | 4 | 2 | 0 | 5 | 8 | 15 / 6 / 4 |
+| 2 | both | success | 8 | 8 | 0 | 0 | 0 | 0 | 7 | 2 / 6 / 0 |
+| 2 | both | failure | 52 | 48 | 6 | 2 | 0 | 10 | 20 | 30 / 16 / 6 |
+| 3 | clean | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 3 | clean | failure | 30 | 1 | 0 | 0 | 0 | 0 | 0 | 30 / 0 / 0 |
+| 3 | L2 | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 3 | L2 | failure | 30 | 1 | 0 | 0 | 0 | 0 | 0 | 30 / 0 / 0 |
+| 3 | both | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 3 | both | failure | 60 | 2 | 0 | 0 | 0 | 0 | 0 | 60 / 0 / 0 |
+| 4 | clean | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 4 | clean | failure | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 30 / 0 / 0 |
+| 4 | L2 | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 4 | L2 | failure | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 30 / 0 / 0 |
+| 4 | both | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 4 | both | failure | 60 | 0 | 0 | 0 | 0 | 0 | 0 | 60 / 0 / 0 |
+| 5 | clean | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 5 | clean | failure | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 30 / 0 / 0 |
+| 5 | L2 | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 5 | L2 | failure | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 30 / 0 / 0 |
+| 5 | both | success | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 5 | both | failure | 60 | 0 | 0 | 0 | 0 | 0 | 0 | 60 / 0 / 0 |
+
+## The old label against the aim category
+
+Short: the pushing face never came within 15 degrees of the target centre on the approach. Reached: it did and was never more than 15 degrees past. Overshoot: it was more than 15 degrees past.
+
+| N | old label fires: short / reached / overshoot | old label does not fire: short / reached / overshoot |
+|---|---|---|
+| 2 | 28 / 22 / 6 | 4 / 0 / 0 |
+| 3 | 2 / 0 / 0 | 58 / 0 / 0 |
+| 4 | 0 / 0 / 0 | 60 / 0 / 0 |
+| 5 | 0 / 0 / 0 | 60 / 0 / 0 |
+
+## Where the box is at the old label's step
+
+Median (25th to 75th percentile; range). Aim past: negative = the face still points short of the target centre by that much.
+
+| N | episodes | time (s) | distance to the target centre (m) | any of the box inside the target | aim past (deg) | face short by more than 15 / within 15 / more than 15 past |
+|---|---|---|---|---|---|---|
+| 2 | 56 | 10.2 (8.6 to 11.2; range 4.8 to 19.6) | 0.52 (0.46 to 0.59; range 0.26 to 0.73) | 0 of 56 | -41.3 (-45.3 to -35.2; range -64.0 to -18.3) | 56 / 0 / 0 |
+| 3 | 2 | 20.0 (18.4 to 21.6; range 16.8 to 23.2) | 0.46 (0.46 to 0.47; range 0.45 to 0.48) | 0 of 2 | -47.6 (-51.3 to -43.9; range -55.0 to -40.2) | 2 / 0 / 0 |
+| 4 | 0 | | | | | |
+| 5 | 0 | | | | | |
+
+## Where the box is at an aim overshoot
+
+At the first step with the face more than 15 degrees past the target centre. Median (25th to 75th percentile; range).
+
+| N | episodes | which (set and start id; * = also with the approach ending at 0.27 m) | time (s) | distance to the target centre (m) | share of the box inside | heading past the target's heading (deg) | most the face got past the target centre (deg) |
+|---|---|---|---|---|---|---|---|
+| 2 | 6 | clean 72, clean 122, L2 9*, L2 69*, L2 116, L2 117 | 17.6 (16.4 to 19.8; range 15.2 to 23.4) | 0.23 (0.19 to 0.38; range 0.14 to 0.43) | 0.14 (0.00 to 0.35; range 0.00 to 0.41) | 64.3 (52.1 to 70.0; range 46.3 to 78.9) | 21.6 (17.6 to 25.5; range 16.3 to 38.4) |
+| 3 | 0 | | | | | | |
+| 4 | 0 | | | | | | |
+| 5 | 0 | | | | | | |
+
+## The aim over the approach, and how episodes end
+
+Peak aim past: the furthest the face got toward (negative) or past (positive) the target centre on the approach. Most heading past and end heading past are against the target's heading. Median (25th to 75th percentile; range).
+
+| N | group | episodes | peak aim past (deg) | times the aim crosses the target centre | most heading past (deg) | end heading past (deg) | end distance (m) | end share inside |
+|---|---|---|---|---|---|---|---|---|
+| 2 | all | 60 | -21.8 (-33.8 to -1.2; range -65.4 to 38.4) | 0 (0 to 0; range 0 to 4) | 51.2 (36.0 to 62.0; range -33.7 to 79.8) | 16.9 (9.4 to 25.5; range -33.8 to 58.1) | 0.12 (0.07 to 0.18; range 0.03 to 0.84) | 0.57 (0.28 to 0.85; range 0.00 to 1.00) |
+| 2 | success | 8 | -9.7 (-18.5 to -1.3; range -31.7 to 1.6) | 0 (0 to 0; range 0 to 4) | 40.3 (32.2 to 45.6; range 21.6 to 62.0) | 7.6 (6.9 to 9.2; range 5.8 to 13.1) | 0.06 (0.05 to 0.07; range 0.03 to 0.10) | 0.95 (0.93 to 0.98; range 0.88 to 1.00) |
+| 2 | failure | 52 | -24.9 (-36.4 to -1.0; range -65.4 to 38.4) | 0 (0 to 0; range 0 to 4) | 52.1 (37.1 to 63.2; range -33.7 to 79.8) | 18.8 (11.5 to 26.7; range -33.8 to 58.1) | 0.13 (0.09 to 0.18; range 0.03 to 0.84) | 0.43 (0.26 to 0.76; range 0.00 to 1.00) |
+| 2 | aim short | 32 | -32.6 (-41.1 to -28.4; range -65.4 to -19.2) | 0 (0 to 0; range 0 to 0) | 39.5 (28.6 to 52.3; range -33.7 to 66.9) | 12.4 (8.2 to 22.3; range -33.8 to 58.1) | 0.17 (0.12 to 0.22; range 0.05 to 0.84) | 0.33 (0.18 to 0.66; range 0.00 to 0.96) |
+| 2 | aim reached | 22 | -2.2 (-12.1 to 1.5; range -14.7 to 13.0) | 0 (0 to 2; range 0 to 4) | 61.3 (50.3 to 67.0; range 21.6 to 78.8) | 18.5 (12.1 to 23.5; range 5.8 to 55.3) | 0.08 (0.05 to 0.10; range 0.03 to 0.19) | 0.85 (0.58 to 0.96; range 0.30 to 1.00) |
+| 2 | aim overshoot | 6 | 21.6 (17.6 to 25.5; range 16.3 to 38.4) | 1 (1 to 1; range 1 to 2) | 65.5 (54.3 to 73.6; range 50.0 to 79.8) | 31.6 (23.2 to 42.8; range 10.1 to 49.4) | 0.10 (0.07 to 0.19; range 0.07 to 0.37) | 0.55 (0.11 to 0.74; range 0.00 to 0.79) |
+| 2 | ends in the target, heading past | 10 | 1.4 (-18.4 to 4.8; range -38.1 to 13.0) | 2 (0 to 2; range 0 to 4) | 64.7 (58.6 to 69.5; range 36.1 to 78.8) | 24.0 (19.6 to 27.2; range 17.3 to 55.3) | 0.05 (0.04 to 0.07; range 0.03 to 0.09) | 0.88 (0.85 to 0.95; range 0.81 to 1.00) |
+| 3 | all | 60 | -53.4 (-60.2 to -48.5; range -78.1 to -27.5) | 0 (0 to 0; range 0 to 0) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | 0.58 (0.53 to 0.64; range 0.33 to 0.80) | 0.00 (0.00 to 0.00; range 0.00 to 0.07) |
+| 3 | failure | 60 | -53.4 (-60.2 to -48.5; range -78.1 to -27.5) | 0 (0 to 0; range 0 to 0) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | 0.58 (0.53 to 0.64; range 0.33 to 0.80) | 0.00 (0.00 to 0.00; range 0.00 to 0.07) |
+| 3 | aim short | 60 | -53.4 (-60.2 to -48.5; range -78.1 to -27.5) | 0 (0 to 0; range 0 to 0) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | 0.58 (0.53 to 0.64; range 0.33 to 0.80) | 0.00 (0.00 to 0.00; range 0.00 to 0.07) |
+| 4 | all | 60 | -56.9 (-64.5 to -52.8; range -78.7 to -45.0) | 0 (0 to 0; range 0 to 0) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | 0.60 (0.55 to 0.67; range 0.42 to 0.75) | 0.00 (0.00 to 0.00; range 0.00 to 0.01) |
+| 4 | failure | 60 | -56.9 (-64.5 to -52.8; range -78.7 to -45.0) | 0 (0 to 0; range 0 to 0) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | 0.60 (0.55 to 0.67; range 0.42 to 0.75) | 0.00 (0.00 to 0.00; range 0.00 to 0.01) |
+| 4 | aim short | 60 | -56.9 (-64.5 to -52.8; range -78.7 to -45.0) | 0 (0 to 0; range 0 to 0) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | 0.60 (0.55 to 0.67; range 0.42 to 0.75) | 0.00 (0.00 to 0.00; range 0.00 to 0.01) |
+| 5 | all | 60 | -57.1 (-65.1 to -52.9; range -78.7 to -45.4) | 0 (0 to 0; range 0 to 0) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | 0.64 (0.56 to 0.70; range 0.47 to 0.81) | 0.00 (0.00 to 0.00; range 0.00 to 0.10) |
+| 5 | failure | 60 | -57.1 (-65.1 to -52.9; range -78.7 to -45.4) | 0 (0 to 0; range 0 to 0) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | 0.64 (0.56 to 0.70; range 0.47 to 0.81) | 0.00 (0.00 to 0.00; range 0.00 to 0.10) |
+| 5 | aim short | 60 | -57.1 (-65.1 to -52.9; range -78.7 to -45.4) | 0 (0 to 0; range 0 to 0) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | 0.64 (0.56 to 0.70; range 0.47 to 0.81) | 0.00 (0.00 to 0.00; range 0.00 to 0.10) |
+
+Aim heading at the start: how far past the target's heading the box must be for its face to point at the target centre from where it starts. Turned back: from the most heading past to the end. Turn-back rate: the box's mean turning rate over the last 2 s, + = back toward the target's heading.
+
+| N | group | episodes | aim heading at the start, past the target's heading (deg) | most heading past (deg) | at time (s) | at distance (m) | turned back (deg) | end heading past (deg) | turn-back rate in the last 2 s (deg per s) |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | all | 60 | 29.6 (24.2 to 33.8; range 14.6 to 42.2) | 51.2 (36.0 to 62.0; range -33.7 to 79.8) | 16.2 (13.5 to 18.2; range 0.2 to 25.6) | 0.26 (0.18 to 0.33; range 0.06 to 0.84) | 31.7 (20.6 to 39.4; range 0.0 to 54.4) | 16.9 (9.4 to 25.5; range -33.8 to 58.1) | 1.6 (0.0 to 3.9; range -6.2 to 12.9) |
+| 2 | success | 8 | 27.6 (23.4 to 29.6; range 16.5 to 29.7) | 40.3 (32.2 to 45.6; range 21.6 to 62.0) | 13.4 (12.8 to 14.8; range 11.6 to 17.0) | 0.20 (0.11 to 0.40; range 0.06 to 0.40) | 28.2 (23.6 to 39.3; range 14.6 to 54.4) | 7.6 (6.9 to 9.2; range 5.8 to 13.1) | 6.3 (4.1 to 7.6; range 2.1 to 8.8) |
+| 2 | failure | 52 | 31.2 (24.2 to 34.5; range 14.6 to 42.2) | 52.1 (37.1 to 63.2; range -33.7 to 79.8) | 16.5 (13.9 to 18.2; range 0.2 to 25.6) | 0.27 (0.19 to 0.33; range 0.10 to 0.84) | 32.0 (19.1 to 39.4; range 0.0 to 50.9) | 18.8 (11.5 to 26.7; range -33.8 to 58.1) | 1.2 (0.0 to 2.5; range -6.2 to 12.9) |
+| 2 | aim short | 32 | 32.0 (24.0 to 35.5; range 14.6 to 42.2) | 39.5 (28.6 to 52.3; range -33.7 to 66.9) | 15.6 (12.3 to 17.1; range 0.2 to 25.6) | 0.26 (0.15 to 0.35; range 0.06 to 0.84) | 25.0 (17.0 to 31.8; range 0.0 to 42.9) | 12.4 (8.2 to 22.3; range -33.8 to 58.1) | 0.1 (0.0 to 2.3; range -6.2 to 7.3) |
+| 2 | aim reached | 22 | 28.7 (25.4 to 31.2; range 16.5 to 36.7) | 61.3 (50.3 to 67.0; range 21.6 to 78.8) | 16.8 (13.9 to 18.3; range 11.6 to 22.0) | 0.27 (0.22 to 0.32; range 0.11 to 0.44) | 40.1 (33.9 to 42.7; range 14.6 to 54.4) | 18.5 (12.1 to 23.5; range 5.8 to 55.3) | 2.6 (1.7 to 5.9; range -0.1 to 12.9) |
+| 2 | aim overshoot | 6 | 31.2 (28.7 to 35.4; range 22.4 to 37.9) | 65.5 (54.3 to 73.6; range 50.0 to 79.8) | 17.2 (16.2 to 20.0; range 16.2 to 24.2) | 0.20 (0.18 to 0.36; range 0.17 to 0.41) | 36.9 (29.9 to 41.5; range 2.7 to 50.9) | 31.6 (23.2 to 42.8; range 10.1 to 49.4) | 0.8 (0.4 to 3.7; range 0.0 to 8.1) |
+| 2 | ends in the target, heading past | 10 | 31.9 (27.0 to 33.0; range 22.4 to 36.7) | 64.7 (58.6 to 69.5; range 36.1 to 78.8) | 18.3 (17.8 to 19.7; range 16.4 to 22.0) | 0.15 (0.14 to 0.22; range 0.10 to 0.33) | 36.6 (33.7 to 42.6; range 18.8 to 45.4) | 24.0 (19.6 to 27.2; range 17.3 to 55.3) | 1.7 (1.2 to 3.0; range 0.0 to 12.9) |
+| 3 | all | 60 | 29.6 (24.2 to 33.8; range 14.6 to 42.2) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | 23.4 (23.1 to 23.4; range 1.2 to 23.4) | 0.58 (0.52 to 0.65; range 0.33 to 0.80) | 0.0 (0.0 to 0.0; range 0.0 to 1.0) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | -0.7 (-1.0 to -0.4; range -3.1 to 0.4) |
+| 3 | failure | 60 | 29.6 (24.2 to 33.8; range 14.6 to 42.2) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | 23.4 (23.1 to 23.4; range 1.2 to 23.4) | 0.58 (0.52 to 0.65; range 0.33 to 0.80) | 0.0 (0.0 to 0.0; range 0.0 to 1.0) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | -0.7 (-1.0 to -0.4; range -3.1 to 0.4) |
+| 3 | aim short | 60 | 29.6 (24.2 to 33.8; range 14.6 to 42.2) | -3.4 (-8.2 to 1.9; range -36.8 to 37.1) | 23.4 (23.1 to 23.4; range 1.2 to 23.4) | 0.58 (0.52 to 0.65; range 0.33 to 0.80) | 0.0 (0.0 to 0.0; range 0.0 to 1.0) | -3.5 (-8.2 to 1.9; range -36.8 to 37.1) | -0.7 (-1.0 to -0.4; range -3.1 to 0.4) |
+| 4 | all | 60 | 29.6 (24.2 to 34.5; range 14.6 to 42.2) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | 27.0 (18.8 to 27.0; range 0.6 to 27.0) | 0.61 (0.55 to 0.68; range 0.42 to 0.77) | 0.0 (0.0 to 0.0; range 0.0 to 12.3) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | -0.3 (-0.4 to -0.1; range -1.2 to 0.5) |
+| 4 | failure | 60 | 29.6 (24.2 to 34.5; range 14.6 to 42.2) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | 27.0 (18.8 to 27.0; range 0.6 to 27.0) | 0.61 (0.55 to 0.68; range 0.42 to 0.77) | 0.0 (0.0 to 0.0; range 0.0 to 12.3) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | -0.3 (-0.4 to -0.1; range -1.2 to 0.5) |
+| 4 | aim short | 60 | 29.6 (24.2 to 34.5; range 14.6 to 42.2) | -17.0 (-23.0 to -10.5; range -35.5 to 8.6) | 27.0 (18.8 to 27.0; range 0.6 to 27.0) | 0.61 (0.55 to 0.68; range 0.42 to 0.77) | 0.0 (0.0 to 0.0; range 0.0 to 12.3) | -17.0 (-23.3 to -10.5; range -47.8 to 8.6) | -0.3 (-0.4 to -0.1; range -1.2 to 0.5) |
+| 5 | all | 60 | 29.7 (24.2 to 33.8; range 14.6 to 42.2) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | 27.2 (19.1 to 39.6; range 0.6 to 39.6) | 0.64 (0.56 to 0.70; range 0.47 to 0.84) | 0.0 (0.0 to 0.0; range 0.0 to 0.7) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | -0.1 (-0.1 to -0.0; range -0.8 to 0.2) |
+| 5 | failure | 60 | 29.7 (24.2 to 33.8; range 14.6 to 42.2) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | 27.2 (19.1 to 39.6; range 0.6 to 39.6) | 0.64 (0.56 to 0.70; range 0.47 to 0.84) | 0.0 (0.0 to 0.0; range 0.0 to 0.7) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | -0.1 (-0.1 to -0.0; range -0.8 to 0.2) |
+| 5 | aim short | 60 | 29.7 (24.2 to 33.8; range 14.6 to 42.2) | -27.1 (-33.8 to -17.0; range -40.2 to -1.0) | 27.2 (19.1 to 39.6; range 0.6 to 39.6) | 0.64 (0.56 to 0.70; range 0.47 to 0.84) | 0.0 (0.0 to 0.0; range 0.0 to 0.7) | -27.2 (-33.9 to -17.0; range -40.2 to -1.0) | -0.1 (-0.1 to -0.0; range -0.8 to 0.2) |
+
+| N | group | ended how | in the target at the end: heading short / within / past | not in the target at the end: heading short / within / past | never within 0.10 m: episodes | their face at the end: short by more than 15 / within 15 / more than 15 past | entered the target (80% inside at some step) | heading at entry: short / within / past |
+|---|---|---|---|---|---|---|---|---|
+| 2 | all | timeout 48, success 8, fall 4 (falls 4) | 0 / 8 / 10 | 1 / 20 / 21 | 33 | 31 / 0 / 2 | 28 | 0 / 1 / 27 |
+| 2 | success | success 8 (falls 0) | 0 / 8 / 0 | 0 / 0 / 0 | 1 | 1 / 0 / 0 | 8 | 0 / 1 / 7 |
+| 2 | failure | timeout 48, fall 4 (falls 4) | 0 / 0 / 10 | 1 / 20 / 21 | 32 | 30 / 0 / 2 | 20 | 0 / 0 / 20 |
+| 2 | aim short | timeout 26, fall 4, success 2 (falls 4) | 0 / 2 / 3 | 1 / 17 / 9 | 25 | 25 / 0 / 0 | 8 | 0 / 0 / 8 |
+| 2 | aim reached | timeout 16, success 6 (falls 0) | 0 / 6 / 7 | 0 / 2 / 7 | 5 | 5 / 0 / 0 | 20 | 0 / 1 / 19 |
+| 2 | aim overshoot | timeout 6 (falls 0) | 0 / 0 / 0 | 0 / 1 / 5 | 3 | 1 / 0 / 2 | 0 | 0 / 0 / 0 |
+| 2 | ends in the target, heading past | timeout 10 (falls 0) | 0 / 0 / 10 | 0 / 0 / 0 | 0 | 0 / 0 / 0 | 10 | 0 / 0 / 10 |
+| 3 | all | timeout 46, fall 13, box_tipped 1 (falls 13) | 0 / 0 / 0 | 9 / 49 / 2 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 3 | failure | timeout 46, fall 13, box_tipped 1 (falls 13) | 0 / 0 / 0 | 9 / 49 / 2 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 3 | aim short | timeout 46, fall 13, box_tipped 1 (falls 13) | 0 / 0 / 0 | 9 / 49 / 2 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 4 | all | timeout 37, fall 23 (falls 23) | 0 / 0 / 0 | 38 / 22 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 4 | failure | timeout 37, fall 23 (falls 23) | 0 / 0 / 0 | 38 / 22 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 4 | aim short | timeout 37, fall 23 (falls 23) | 0 / 0 / 0 | 38 / 22 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 5 | all | fall 39, timeout 21 (falls 39) | 0 / 0 / 0 | 50 / 10 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 5 | failure | fall 39, timeout 21 (falls 39) | 0 / 0 / 0 | 50 / 10 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+| 5 | aim short | fall 39, timeout 21 (falls 39) | 0 / 0 / 0 | 50 / 10 / 0 | 60 | 60 / 0 / 0 | 0 | 0 / 0 / 0 |
+
+## Stand-still use in each measure's groups
+
+Counts are steps in which a duck's command is the stand-still action (forward command under 0.02 and no turn command); positions are outer end of the turn first, as in the z1 tables. The old-label rows repeat z1's table.
+
+| N | group | episodes (task successes) | steps | steps with any duck standing still | stand-still steps by position | episodes with any |
+|---|---|---|---|---|---|---|
+| 2 | old label fires, whole episode | 56 (8) | 6963 | 1849 (26.6%) | 1337 (19.2%), 800 (11.5%) | 51 |
+| 2 | old label fires, from its step on | 56 (8) | 4172 | 1668 (40.0%) | 1337 (32.0%), 619 (14.8%) | 51 |
+| 2 | old label does not fire, whole episode | 4 (0) | 380 | 260 (68.4%) | 130 (34.2%), 260 (68.4%) | 2 |
+| 2 | aim overshoot, whole episode | 6 (0) | 780 | 411 (52.7%) | 161 (20.6%), 250 (32.1%) | 6 |
+| 2 | aim overshoot, from its step on | 6 (0) | 235 | 225 (95.7%) | 160 (68.1%), 65 (27.7%) | 6 |
+| 2 | no aim overshoot, whole episode | 54 (8) | 6563 | 1698 (25.9%) | 1306 (19.9%), 810 (12.3%) | 47 |
+| 2 | aim category short, whole episode | 32 (2) | 3880 | 1294 (33.4%) | 1002 (25.8%), 710 (18.3%) | 28 |
+| 2 | aim category reached, whole episode | 22 (6) | 2683 | 404 (15.1%) | 304 (11.3%), 100 (3.7%) | 19 |
+| 2 | aim category overshoot, whole episode | 6 (0) | 780 | 411 (52.7%) | 161 (20.6%), 250 (32.1%) | 6 |
+| 3 | old label fires, whole episode | 2 (0) | 234 | 0 (0.0%) | 0 (0.0%), 0 (0.0%), 0 (0.0%) | 0 |
+| 3 | old label fires, from its step on | 2 (0) | 36 | 0 (0.0%) | 0 (0.0%), 0 (0.0%), 0 (0.0%) | 0 |
+| 3 | old label does not fire, whole episode | 58 (0) | 6184 | 1751 (28.3%) | 40 (0.6%), 932 (15.1%), 1545 (25.0%) | 27 |
+| 3 | aim overshoot, whole episode | 0 | | | | |
+| 3 | aim overshoot, from its step on | 0 | | | | |
+| 3 | no aim overshoot, whole episode | 60 (0) | 6418 | 1751 (27.3%) | 40 (0.6%), 932 (14.5%), 1545 (24.1%) | 27 |
+| 3 | aim category short, whole episode | 60 (0) | 6418 | 1751 (27.3%) | 40 (0.6%), 932 (14.5%), 1545 (24.1%) | 27 |
+| 3 | aim category reached, whole episode | 0 | | | | |
+| 3 | aim category overshoot, whole episode | 0 | | | | |
+| 4 | old label fires, whole episode | 0 | | | | |
+| 4 | old label fires, from its step on | 0 | | | | |
+| 4 | old label does not fire, whole episode | 60 (0) | 7075 | 2342 (33.1%) | 175 (2.5%), 1289 (18.2%), 806 (11.4%), 1193 (16.9%) | 46 |
+| 4 | aim overshoot, whole episode | 0 | | | | |
+| 4 | aim overshoot, from its step on | 0 | | | | |
+| 4 | no aim overshoot, whole episode | 60 (0) | 7075 | 2342 (33.1%) | 175 (2.5%), 1289 (18.2%), 806 (11.4%), 1193 (16.9%) | 46 |
+| 4 | aim category short, whole episode | 60 (0) | 7075 | 2342 (33.1%) | 175 (2.5%), 1289 (18.2%), 806 (11.4%), 1193 (16.9%) | 46 |
+| 4 | aim category reached, whole episode | 0 | | | | |
+| 4 | aim category overshoot, whole episode | 0 | | | | |
+| 5 | old label fires, whole episode | 0 | | | | |
+| 5 | old label fires, from its step on | 0 | | | | |
+| 5 | old label does not fire, whole episode | 60 (0) | 8866 | 3854 (43.5%) | 520 (5.9%), 1692 (19.1%), 980 (11.1%), 707 (8.0%), 1937 (21.8%) | 54 |
+| 5 | aim overshoot, whole episode | 0 | | | | |
+| 5 | aim overshoot, from its step on | 0 | | | | |
+| 5 | no aim overshoot, whole episode | 60 (0) | 8866 | 3854 (43.5%) | 520 (5.9%), 1692 (19.1%), 980 (11.1%), 707 (8.0%), 1937 (21.8%) | 54 |
+| 5 | aim category short, whole episode | 60 (0) | 8866 | 3854 (43.5%) | 520 (5.9%), 1692 (19.1%), 980 (11.1%), 707 (8.0%), 1937 (21.8%) | 54 |
+| 5 | aim category reached, whole episode | 0 | | | | |
+| 5 | aim category overshoot, whole episode | 0 | | | | |
+
+## Geometry of the replayed starts
+
+Aim heading: the heading error at which the pushing face points at the target centre from the start (negative = clockwise of the target's heading). Least heading: the same for the most favourable end point the 80% rule accepts for a square box. Median (25th to 75th percentile; range).
+
+| N | replays | turn needed (deg) | heading error at the start (deg) | aim heading (deg) | more than 15 past the target's heading | least heading, any accepted end point (deg) | more than 15 past |
+|---|---|---|---|---|---|---|---|
+| 2 | 60 | 57.9 (53.4 to 64.4; range 45.4 to 78.7) | 30.8 (24.2 to 38.2; range 5.8 to 44.2) | -29.6 (-33.8 to -24.2; range -42.2 to -14.6) | 58 of 60 | clean: -19.4 (-22.9 to -14.2; range -30.2 to -4.1); L2: -19.4 (-22.9 to -14.2; range -30.2 to -4.1) | clean: 21 of 30; L2: 21 of 30 |
+| 3 | 60 | 57.0 (53.0 to 65.9; range 45.4 to 78.8) | 31.1 (24.2 to 39.7; range 5.8 to 44.3) | -29.6 (-33.8 to -24.2; range -42.2 to -14.6) | 58 of 60 | clean: -15.5 (-19.0 to -11.4; range -27.1 to -0.9); L2: -15.5 (-19.0 to -11.4; range -27.1 to -0.9) | clean: 15 of 30; L2: 15 of 30 |
+| 4 | 60 | 57.0 (52.9 to 64.8; range 45.4 to 78.7) | 30.4 (24.2 to 38.1; range 5.8 to 44.2) | -29.6 (-34.5 to -24.2; range -42.2 to -14.6) | 58 of 60 | clean: -12.4 (-16.1 to -8.5; range -23.7 to 0.0); L2: -12.4 (-16.1 to -8.5; range -23.7 to 0.0) | clean: 11 of 30; L2: 11 of 30 |
+| 5 | 60 | 57.1 (52.9 to 65.1; range 45.4 to 78.7) | 31.1 (24.3 to 39.7; range 5.8 to 44.2) | -29.7 (-33.8 to -24.2; range -42.2 to -14.6) | 58 of 60 | clean: -8.5 (-12.7 to -4.9; range -20.1 to 0.0); L2: -8.5 (-12.7 to -4.9; range -20.1 to 0.0) | clean: 2 of 30; L2: 2 of 30 |
+
+## Does the box travel the way its face points?
+
+The least-heading column above assumes it does. The angle between the direction the box centre moved and its face normal: over every step (0.2 s) in which it moved at least 2 mm, unsigned, and over back-to-back 1 s windows in which it moved at least 1 cm, signed (+ = it moved to the left, counter-clockwise, of where the face pointed).
+
+| N | steps | median (deg) | 75th percentile | 90th percentile | within 15 degrees | 1 s windows | signed median (25th to 75th) | unsigned median | 90th percentile | within 15 degrees |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2 | 5893 | 14.5 | 23.0 | 32.0 | 3033 (51%) | 1188 | 1.1 (-11.6 to 10.1) | 10.8 | 21.7 | 819 (69%) |
+| 3 | 3452 | 12.7 | 19.8 | 25.8 | 2030 (59%) | 754 | 10.2 (6.4 to 13.7) | 10.4 | 16.2 | 627 (83%) |
+| 4 | 2660 | 9.7 | 14.9 | 19.7 | 2006 (75%) | 544 | 7.2 (4.4 to 10.4) | 7.2 | 12.7 | 528 (97%) |
+| 5 | 863 | 10.1 | 15.6 | 20.4 | 628 (73%) | 129 | 4.7 (2.1 to 6.8) | 4.7 | 9.8 | 128 (99%) |
