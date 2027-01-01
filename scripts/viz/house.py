@@ -6,6 +6,9 @@ Colours were checked for colour-blind readers (deutan, protan, tritan) with a pa
   - purple, green, orange (the aim categories): passes, every pair.
   - amber against orange (two kinds of timeout, as in z1's figure) is too close on its own, so the amber one is also
     hatched wherever the two touch.
+  - blue, orange, green (one colour per seed, SEEDS): passes, every pair; at most three seeds get their own colour.
+    Orange and green are light against white (contrast under 3:1), so a seed is always also told apart by its marker
+    and named in the legend.
 Grey is kept for context (the starting policy, "no approach", "other").
 """
 import math
@@ -28,6 +31,7 @@ AIM = {"short": "#6a4ce2", "reached": "#00b894", "overshoot": "#f47230", "no app
 HEAD = "#257de0"                                                # box heading against the target's heading (as overshoot_label.py)
 DRY = "#b3261e"
 SEED_MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*", "h"]    # one marker per seed, in the plan's seed order
+SEEDS = ["#257de0", "#f47230", "#00b894"]                       # one colour per seed when the seeds are the series, in the plan's seed order
 
 
 def setup() -> None:

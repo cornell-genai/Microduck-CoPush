@@ -27,6 +27,7 @@ HEAVY_CONFIGS = {H1, H2, H3, N1, N2}    # the configs that are meant to be the h
 OVERLAP_CONFIGS = {H3, N1, N2}          # ... and the ones on the overlap rule with the overlap reward
 SCALING_PREFIX = "experiments/stage3-scaling/configs/"   # Stage 3's N-duck boxes: each config's `scaling` block says its mass and limit
 F1 = "experiments/stage3-scaling/decentralized/f1-finetune/config.yaml"   # Stage 3 f1: n1 trained on at N = 3, on the N = 3 task
+L1_PREFIX = "experiments/stage3-scaling/decentralized/l1-learnable/config-"   # Stage 3 l1: f1's task on one of the four candidate N = 3 boxes
 LIGHT_TIME_PENALTY = {"experiments/stage1b-turn-direction-fix/b-lower-time-penalty/config.yaml": 0.01}   # its ONE change (reward v1.3)
 LIGHT_BOX = {"box.mass": 0.15, "env.max_steps": 100, "reward.time_penalty": 0.03, "env.random.box_mass": [0.10, 0.25]}
 
@@ -106,6 +107,13 @@ def test_config_chooses_its_box_task(label):
         assert got["box.mass"] == pytest.approx(0.90) and got["env.max_steps"] == 365, label
         total = s["reward"].get("time_penalty_total") or got["reward.time_penalty"] * 365
         assert total == pytest.approx(3.0, abs=1e-3), label                      # a full episode costs 3 in time penalty, as n3.yaml
+        assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("overlap", 8.0), label
+        assert s["env.randomize"] is False
+        return
+    if label.startswith(L1_PREFIX):                                         # an N = 3 box of the box-design variants: 0.90 kg, and the
+        assert got["box.mass"] == pytest.approx(0.90), label                # variant's own size and step limit (tests/test_l1_learnable.py)
+        total = s["reward"].get("time_penalty_total") or got["reward.time_penalty"] * got["env.max_steps"]
+        assert total == pytest.approx(3.0, abs=1e-3), label                      # a full episode costs 3 in time penalty, as f1
         assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("overlap", 8.0), label
         assert s["env.randomize"] is False
         return
