@@ -1,0 +1,701 @@
+{
+ "created": "2026-12-31 22:13:11",
+ "what": "What this measures: the box's rotation in the first 5 s of a push under the scripted push baseline with each turn sign, counted positive when the box rotates in the direction of the turn needed at the start. It covers the first 6 starts of the check set at N = 2 and N = 3, with the ducks exactly on their spots (clean start noise), for 25 env steps. It is a mechanics check of the sign only: 6 starts per team size say nothing about performance, and no success rate was looked at to choose the sign. \"cart\" (the ducks turn opposite to the rotation the box needs) is the primary variant of the baseline; \"toward\" (the ducks turn the way the box has to turn) is the other variant; \"no turn\" is full forward speed with no turn command, for reference.",
+ "set": "checks",
+ "noise": "clean",
+ "starts": 6,
+ "steps": 25,
+ "measured_at_steps": [
+  10,
+  25
+ ],
+ "variants": [
+  "cart",
+  "toward",
+  "no turn"
+ ],
+ "controller": {
+  "cart": {
+   "steer": "cart",
+   "forward_action": 1.0,
+   "gain_deg": 30.0,
+   "turn_action": "+clip(turn_needed_deg / gain_deg, -1, 1)",
+   "error": "copush.angles.turn_needed_deg(box pose now, target), positive = clockwise",
+   "turn_action_sign_for_a_clockwise_turn_needed": 1,
+   "ducks_turn": "opposite to the rotation the box needs",
+   "action_convention": "a negative turn action is a clockwise yaw rate"
+  },
+  "toward": {
+   "steer": "toward",
+   "forward_action": 1.0,
+   "gain_deg": 30.0,
+   "turn_action": "-clip(turn_needed_deg / gain_deg, -1, 1)",
+   "error": "copush.angles.turn_needed_deg(box pose now, target), positive = clockwise",
+   "turn_action_sign_for_a_clockwise_turn_needed": -1,
+   "ducks_turn": "the same way the box has to turn",
+   "action_convention": "a negative turn action is a clockwise yaw rate"
+  }
+ },
+ "machine": {
+  "machine": "arm64",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1"
+ },
+ "set_files": {
+  "2": {
+   "file": "experiments/test_sets/stage3_n2_checks.json",
+   "sha256": "822210e2ed636a6aebae776722dd37babfc7eca57d307340702724107b0809b2"
+  },
+  "3": {
+   "file": "experiments/test_sets/stage3_n3_checks.json",
+   "sha256": "9f7c4b7abe970c4ee975aad768cf38e8f9cb0b813fe8aadcfe572612740c3199"
+  }
+ },
+ "n": {
+  "2": {
+   "cart": {
+    "summary": {
+     "10": {
+      "starts": 6,
+      "mean_rotation_toward_deg": 2.31,
+      "starts_rotating_toward": 6
+     },
+     "25": {
+      "starts": 6,
+      "mean_rotation_toward_deg": 3.13,
+      "starts_rotating_toward": 4
+     }
+    },
+    "starts": [
+     {
+      "id": 0,
+      "turn_needed_start_deg": -28.04,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 3.69,
+        "change_in_size_of_turn_needed_deg": -2.13
+       },
+       "25": {
+        "rotation_toward_deg": 14.05,
+        "change_in_size_of_turn_needed_deg": -9.63
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 1,
+      "turn_needed_start_deg": 21.74,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 3.75,
+        "change_in_size_of_turn_needed_deg": -2.73
+       },
+       "25": {
+        "rotation_toward_deg": -7.16,
+        "change_in_size_of_turn_needed_deg": 11.55
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 2,
+      "turn_needed_start_deg": 30.12,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.37,
+        "change_in_size_of_turn_needed_deg": 1.12
+       },
+       "25": {
+        "rotation_toward_deg": 2.73,
+        "change_in_size_of_turn_needed_deg": 2.84
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 3,
+      "turn_needed_start_deg": 35.2,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.38,
+        "change_in_size_of_turn_needed_deg": 2.26
+       },
+       "25": {
+        "rotation_toward_deg": -1.99,
+        "change_in_size_of_turn_needed_deg": 9.81
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 4,
+      "turn_needed_start_deg": 18.23,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 4.26,
+        "change_in_size_of_turn_needed_deg": -3.41
+       },
+       "25": {
+        "rotation_toward_deg": 4.48,
+        "change_in_size_of_turn_needed_deg": 0.7
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 5,
+      "turn_needed_start_deg": -20.66,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 1.41,
+        "change_in_size_of_turn_needed_deg": 0.24
+       },
+       "25": {
+        "rotation_toward_deg": 6.67,
+        "change_in_size_of_turn_needed_deg": -1.33
+       }
+      },
+      "ended_at_step": null
+     }
+    ]
+   },
+   "toward": {
+    "summary": {
+     "10": {
+      "starts": 6,
+      "mean_rotation_toward_deg": -2.34,
+      "starts_rotating_toward": 2
+     },
+     "25": {
+      "starts": 6,
+      "mean_rotation_toward_deg": -2.89,
+      "starts_rotating_toward": 1
+     }
+    },
+    "starts": [
+     {
+      "id": 0,
+      "turn_needed_start_deg": -28.04,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -5.9,
+        "change_in_size_of_turn_needed_deg": 7.85
+       },
+       "25": {
+        "rotation_toward_deg": -7.59,
+        "change_in_size_of_turn_needed_deg": 13.17
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 1,
+      "turn_needed_start_deg": 21.74,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -0.63,
+        "change_in_size_of_turn_needed_deg": 2.02
+       },
+       "25": {
+        "rotation_toward_deg": -1.66,
+        "change_in_size_of_turn_needed_deg": 4.37
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 2,
+      "turn_needed_start_deg": 30.12,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.22,
+        "change_in_size_of_turn_needed_deg": 1.38
+       },
+       "25": {
+        "rotation_toward_deg": 3.52,
+        "change_in_size_of_turn_needed_deg": -0.33
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 3,
+      "turn_needed_start_deg": 35.2,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 1.55,
+        "change_in_size_of_turn_needed_deg": 0.6
+       },
+       "25": {
+        "rotation_toward_deg": -2.22,
+        "change_in_size_of_turn_needed_deg": 5.83
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 4,
+      "turn_needed_start_deg": 18.23,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -1.66,
+        "change_in_size_of_turn_needed_deg": 2.79
+       },
+       "25": {
+        "rotation_toward_deg": -1.6,
+        "change_in_size_of_turn_needed_deg": 3.41
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 5,
+      "turn_needed_start_deg": -20.66,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -7.62,
+        "change_in_size_of_turn_needed_deg": 8.87
+       },
+       "25": {
+        "rotation_toward_deg": -7.78,
+        "change_in_size_of_turn_needed_deg": 13.0
+       }
+      },
+      "ended_at_step": null
+     }
+    ]
+   },
+   "no turn": {
+    "summary": {
+     "10": {
+      "starts": 6,
+      "mean_rotation_toward_deg": -1.35,
+      "starts_rotating_toward": 4
+     },
+     "25": {
+      "starts": 6,
+      "mean_rotation_toward_deg": -0.71,
+      "starts_rotating_toward": 3
+     }
+    },
+    "starts": [
+     {
+      "id": 0,
+      "turn_needed_start_deg": -28.04,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -8.76,
+        "change_in_size_of_turn_needed_deg": 11.18
+       },
+       "25": {
+        "rotation_toward_deg": -21.99,
+        "change_in_size_of_turn_needed_deg": 29.97
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 1,
+      "turn_needed_start_deg": 21.74,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.52,
+        "change_in_size_of_turn_needed_deg": 1.96
+       },
+       "25": {
+        "rotation_toward_deg": 12.62,
+        "change_in_size_of_turn_needed_deg": -6.94
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 2,
+      "turn_needed_start_deg": 30.12,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 2.72,
+        "change_in_size_of_turn_needed_deg": 0.27
+       },
+       "25": {
+        "rotation_toward_deg": 11.95,
+        "change_in_size_of_turn_needed_deg": -4.95
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 3,
+      "turn_needed_start_deg": 35.2,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 1.81,
+        "change_in_size_of_turn_needed_deg": 2.68
+       },
+       "25": {
+        "rotation_toward_deg": 14.25,
+        "change_in_size_of_turn_needed_deg": -4.39
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 4,
+      "turn_needed_start_deg": 18.23,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 2.0,
+        "change_in_size_of_turn_needed_deg": 0.3
+       },
+       "25": {
+        "rotation_toward_deg": -0.13,
+        "change_in_size_of_turn_needed_deg": 9.72
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 5,
+      "turn_needed_start_deg": -20.66,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -6.39,
+        "change_in_size_of_turn_needed_deg": 8.03
+       },
+       "25": {
+        "rotation_toward_deg": -20.98,
+        "change_in_size_of_turn_needed_deg": 27.12
+       }
+      },
+      "ended_at_step": null
+     }
+    ]
+   }
+  },
+  "3": {
+   "cart": {
+    "summary": {
+     "10": {
+      "starts": 6,
+      "mean_rotation_toward_deg": 1.46,
+      "starts_rotating_toward": 6
+     },
+     "25": {
+      "starts": 6,
+      "mean_rotation_toward_deg": 2.23,
+      "starts_rotating_toward": 5
+     }
+    },
+    "starts": [
+     {
+      "id": 0,
+      "turn_needed_start_deg": -28.04,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 1.5,
+        "change_in_size_of_turn_needed_deg": -0.48
+       },
+       "25": {
+        "rotation_toward_deg": 1.84,
+        "change_in_size_of_turn_needed_deg": 1.7
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 1,
+      "turn_needed_start_deg": 21.74,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 1.86,
+        "change_in_size_of_turn_needed_deg": -1.07
+       },
+       "25": {
+        "rotation_toward_deg": 1.87,
+        "change_in_size_of_turn_needed_deg": 0.98
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 2,
+      "turn_needed_start_deg": 30.12,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 1.52,
+        "change_in_size_of_turn_needed_deg": -0.07
+       },
+       "25": {
+        "rotation_toward_deg": 0.46,
+        "change_in_size_of_turn_needed_deg": 4.32
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 3,
+      "turn_needed_start_deg": 35.2,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 1.23,
+        "change_in_size_of_turn_needed_deg": 0.34
+       },
+       "25": {
+        "rotation_toward_deg": -0.35,
+        "change_in_size_of_turn_needed_deg": 5.74
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 4,
+      "turn_needed_start_deg": 18.23,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.2,
+        "change_in_size_of_turn_needed_deg": 0.74
+       },
+       "25": {
+        "rotation_toward_deg": 2.02,
+        "change_in_size_of_turn_needed_deg": 2.31
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 5,
+      "turn_needed_start_deg": -20.66,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 2.42,
+        "change_in_size_of_turn_needed_deg": -1.44
+       },
+       "25": {
+        "rotation_toward_deg": 7.51,
+        "change_in_size_of_turn_needed_deg": -3.97
+       }
+      },
+      "ended_at_step": null
+     }
+    ]
+   },
+   "toward": {
+    "summary": {
+     "10": {
+      "starts": 6,
+      "mean_rotation_toward_deg": -0.56,
+      "starts_rotating_toward": 2
+     },
+     "25": {
+      "starts": 6,
+      "mean_rotation_toward_deg": 0.05,
+      "starts_rotating_toward": 3
+     }
+    },
+    "starts": [
+     {
+      "id": 0,
+      "turn_needed_start_deg": -28.04,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.01,
+        "change_in_size_of_turn_needed_deg": 1.53
+       },
+       "25": {
+        "rotation_toward_deg": -2.62,
+        "change_in_size_of_turn_needed_deg": 7.01
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 1,
+      "turn_needed_start_deg": 21.74,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -1.28,
+        "change_in_size_of_turn_needed_deg": 1.68
+       },
+       "25": {
+        "rotation_toward_deg": -2.8,
+        "change_in_size_of_turn_needed_deg": 4.08
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 2,
+      "turn_needed_start_deg": 30.12,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -0.27,
+        "change_in_size_of_turn_needed_deg": 0.9
+       },
+       "25": {
+        "rotation_toward_deg": 0.86,
+        "change_in_size_of_turn_needed_deg": 1.3
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 3,
+      "turn_needed_start_deg": 35.2,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.87,
+        "change_in_size_of_turn_needed_deg": 0.53
+       },
+       "25": {
+        "rotation_toward_deg": 1.62,
+        "change_in_size_of_turn_needed_deg": 1.46
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 4,
+      "turn_needed_start_deg": 18.23,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -0.6,
+        "change_in_size_of_turn_needed_deg": 1.21
+       },
+       "25": {
+        "rotation_toward_deg": -1.0,
+        "change_in_size_of_turn_needed_deg": 2.4
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 5,
+      "turn_needed_start_deg": -20.66,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -2.11,
+        "change_in_size_of_turn_needed_deg": 3.07
+       },
+       "25": {
+        "rotation_toward_deg": 4.27,
+        "change_in_size_of_turn_needed_deg": 0.6
+       }
+      },
+      "ended_at_step": null
+     }
+    ]
+   },
+   "no turn": {
+    "summary": {
+     "10": {
+      "starts": 6,
+      "mean_rotation_toward_deg": 0.04,
+      "starts_rotating_toward": 3
+     },
+     "25": {
+      "starts": 6,
+      "mean_rotation_toward_deg": -0.5,
+      "starts_rotating_toward": 2
+     }
+    },
+    "starts": [
+     {
+      "id": 0,
+      "turn_needed_start_deg": -28.04,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -0.52,
+        "change_in_size_of_turn_needed_deg": 3.1
+       },
+       "25": {
+        "rotation_toward_deg": 0.31,
+        "change_in_size_of_turn_needed_deg": 8.0
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 1,
+      "turn_needed_start_deg": 21.74,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -0.81,
+        "change_in_size_of_turn_needed_deg": 2.85
+       },
+       "25": {
+        "rotation_toward_deg": -1.4,
+        "change_in_size_of_turn_needed_deg": 9.17
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 2,
+      "turn_needed_start_deg": 30.12,
+      "at": {
+       "10": {
+        "rotation_toward_deg": -0.6,
+        "change_in_size_of_turn_needed_deg": 3.07
+       },
+       "25": {
+        "rotation_toward_deg": -1.7,
+        "change_in_size_of_turn_needed_deg": 10.94
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 3,
+      "turn_needed_start_deg": 35.2,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.5,
+        "change_in_size_of_turn_needed_deg": 2.55
+       },
+       "25": {
+        "rotation_toward_deg": -0.42,
+        "change_in_size_of_turn_needed_deg": 11.79
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 4,
+      "turn_needed_start_deg": 18.23,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 0.55,
+        "change_in_size_of_turn_needed_deg": 1.1
+       },
+       "25": {
+        "rotation_toward_deg": -0.12,
+        "change_in_size_of_turn_needed_deg": 7.95
+       }
+      },
+      "ended_at_step": null
+     },
+     {
+      "id": 5,
+      "turn_needed_start_deg": -20.66,
+      "at": {
+       "10": {
+        "rotation_toward_deg": 1.09,
+        "change_in_size_of_turn_needed_deg": 0.7
+       },
+       "25": {
+        "rotation_toward_deg": 0.31,
+        "change_in_size_of_turn_needed_deg": 6.05
+       }
+      },
+      "ended_at_step": null
+     }
+    ]
+   }
+  }
+ }
+}
