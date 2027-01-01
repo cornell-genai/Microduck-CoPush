@@ -1,6 +1,6 @@
 # Stage 3: more ducks on the box
 
-*Front page for the scaling work. Last updated 2027-01-01. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run was repeated on the new boxes (the 2-duck policy still does not transfer, and now tips the box over in more than half of the episodes) and the fine-tune run (f1) at 3 ducks is running. Nothing is trained at 4 or 5 ducks until the 3-duck result is in.*
+*Front page for the scaling work. Last updated 2027-01-01. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run was repeated on the new boxes (the 2-duck policy still does not transfer, and now tips the box over in more than half of the episodes) and the fine-tune run (f1) at 3 ducks was stopped early with no measurable gain. The cause was the box tipping; a 14 cm deep box (tried at 3 ducks only) stops it, and a short training check on that box (l1) passed its rule narrowly. **Waiting on the project lead's choice: migrate 1 and 2 ducks to the deeper box and rerun f1, or pause scaling.** The tasks for 1, 2, 4 and 5 ducks are unchanged, and nothing is trained at 4 or 5 ducks.*
 
 ## What this stage asks
 
@@ -62,10 +62,11 @@ first zero-shot run, the scripted baseline, the box-design comparison) are on th
 | Stage 3 plan and rules for both tracks | written 2026-12-30 | [PLAN.md](PLAN.md) |
 | The N-duck environment, box sizes, sets | built (pull request #32) | [SETUP.md](SETUP.md) |
 | Per-duck, zero-shot at N = 1 to 5 on the new boxes (z1 rerun) | done 2027-01-01: 5.0%, 2.0% and 0.0% at N = 3, 4, 5; the box tips over in 54% to 59% of episodes | [decentralized/z1-zeroshot-constant-load/README.md](decentralized/z1-zeroshot-constant-load/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot-constant-load/SUMMARY.md) |
-| Why the box tips on the new boxes | examined 2027-01-01 | [box-design/TIPPING.md](box-design/TIPPING.md) |
+| Why the box tips on the new boxes, and three box shapes tried at N = 3 | done 2027-01-01: the ducks push at the top rear edge and the learned policy rolls the box over (tipped or propped in 135 of 200 check episodes at N = 3, 7 of 200 at N = 2); **a 14 cm deep box (shape A) was chosen**: 0 of 400 tipped or propped with the scripted controller | [box-design/TIPPING.md](box-design/TIPPING.md) (part 2), clips in [box-design/gifs/](box-design/gifs/) |
+| Learnability check at N = 3 on the 14 cm deep box (l1) | done 2027-01-01: **passes its rule narrowly** (best checkpoints 65 and 63 cooperative successes of 200, line 60; start policy 44; tipped or propped 0); check set only, 2 seeds | [decentralized/l1-learnable/README.md](decentralized/l1-learnable/README.md), then its [SUMMARY.md](decentralized/l1-learnable/SUMMARY.md) |
 | Per-duck, zero-shot at N = 1 to 5 on the old boxes (first z1) | done 2026-12-31: works only at N = 2 | [decentralized/z1-zeroshot/README.md](decentralized/z1-zeroshot/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot/SUMMARY.md) |
 | Scripted (non-learned) controller at N = 2 and 3 (old boxes) | done 2026-12-31. It was a gate for f1 and failed (straight-push progress 50.7% at N = 3, needed 80%); **the gate was retired on 2027-01-01** because the controller is weak at N = 2 too (54.1%) | [scripted-baseline/SUMMARY.md](scripted-baseline/SUMMARY.md) |
-| Per-duck, fine-tune and specialist at N = 3 (f1), new 0.90 kg box | **launched 2027-01-01** | [decentralized/f1-finetune/PLAN.md](decentralized/f1-finetune/PLAN.md) |
+| Per-duck, fine-tune and specialist at N = 3 (f1), 0.90 kg box, 10 cm deep | **stopped early on 2027-01-01, rule not scored**: three fine-tune seeds and one specialist seed show no measurable gain in cooperative success over the untrained 5% on the check set; the box tips in 37% to 60% of episodes | [decentralized/f1-finetune/SUMMARY.md](decentralized/f1-finetune/SUMMARY.md) |
 | Box design: the old masses against 0.30 kg per duck | measured 2026-12-31; **0.30 kg per duck adopted for N = 3, 4, 5 on 2027-01-01** | [box-design/FINDINGS.md](box-design/FINDINGS.md) |
 | Central track | on branch `centralized-scale` (Anmol) | not started here |
 
@@ -93,8 +94,22 @@ So the 2-duck policy cannot simply be copied onto more ducks, on either box desi
 boxes. **The box tips over** (tilts more than 30 degrees, which ends the episode) in 214, 236 and 225 of 400 episodes
 at N = 3, 4 and 5, against 53, 13 and 0 on the old boxes ([box-design/TIPPING.md](box-design/TIPPING.md)). And **with
 one duck held still the 3-duck team does better**: 38, 97 and 106 task successes of 200 on the check set, against 15
-with all three pushing. Whether training at N = 3 fixes this is the f1 run's question. f1 was launched on 2027-01-01
-on the new 0.90 kg box.
+with all three pushing. Training at N = 3 on this box (f1) did not fix it and was stopped early.
+
+**What happened next at N = 3 (2027-01-01, check set, 200 starts):**
+
+| box at N = 3 (0.90 kg, 0.48 m long) | policy | cooperative success | tipped or propped | falls |
+|---|---|---|---|---|
+| 10 cm deep | n1 seed 1, no training at N = 3 | 10/200 (5.0%) | 135/200 | 34 |
+| 10 cm deep | f1, best single reading of 4 runs | 21/200 (10.5%) | not measured (box tipped 74/200) | not listed |
+| 14 cm deep (shape A) | n1 seed 1, no training at N = 3 | 44/200 (22.0%) | 0/200 | 78 |
+| 14 cm deep (shape A) | l1 seed 1, best checkpoint (1M duck steps) | 65/200 (32.5%) | 0/200 | 63 |
+| 14 cm deep (shape A) | l1 seed 2, best checkpoint (800k duck steps) | 63/200 (31.5%) | 0/200 | 64 |
+
+The deeper box removes the tipping. Training on it adds a few points (the last checkpoints of the two l1 seeds
+average 28.5%; the best checkpoints are picked on the set they are scored on, so they read high). Ducks still fall
+in about a third of episodes and big turns are unsolved (1 success in 126 starts that need more than +45 degrees).
+The 14 cm box exists at N = 3 only and has a check set but no test sets.
 Nothing from the central track yet.
 
 **The scripted controller** (every duck at full speed with the same simple steering, no learning), check sets, clean
