@@ -1,0 +1,74 @@
+# Stage 3, l1 (is the N = 3 task learnable on this box?): box `c` = 14 cm deep and centre of mass 2.5 cm lower.
+# GENERATED, do not edit by hand:
+#   scripts/rl.sh scripts/rl/run_l1_learnable.py --variant c --stage config
+# from the f1 training config (experiments/stage3-scaling/decentralized/f1-finetune/config.yaml)
+# and the variant's task config (experiments/stage3-scaling/configs/variants/n3-c.yaml).
+# Against f1's config: overrides.box.size, box.com_offset_z_m, env.contact_setback and env.max_steps are the variant's;
+# nothing else of the task, the reward or PPO (proximal policy optimization) differs.
+# Not training settings: name, change, out, results, check_set (this box's), no test_sets, and the l1 block
+# (2 seeds, 1,000,000 duck steps each, checkpoints every 200,000, the rule's two numbers) in place of f1's.
+# tests/test_l1_learnable.py checks that this file is what the generator gives and where it differs from f1's.
+name: stage3-l1-c
+change: 'l1 learnability check on N = 3 box `c` (14 cm deep and centre of mass 2.5 cm lower): the f1 training config with box.size,
+  box.com_offset_z_m, env.contact_setback and env.max_steps of experiments/stage3-scaling/configs/variants/n3-c.yaml'
+base: configs/copush.yaml
+reference: configs/overnight.yaml
+warm_start: runs/stage2-nopartner-n1/s1/best.zip
+out: runs/stage3-scaling/l1-c/s1
+results: experiments/stage3-scaling/decentralized/l1-learnable/results
+check_set: experiments/test_sets/variants/stage3_n3c_checks.json
+overrides:
+  env:
+    n_ducks: 3
+    max_steps: 365
+    contact_spacing: 0.2
+    random:
+      box_mass: [0.4, 1.0]
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}
+    stand_still: {enabled: true, vx_threshold: 0.02}
+    contact_setback: 0.115
+  box:
+    mass: 0.9
+    size: [0.48, 0.14, 0.09]
+    com_offset_z_m: -0.025
+  target:
+    size: [0.6, 0.2]
+  reward: {version: v1.1-t130, time_penalty_total: 3.0, w_overlap: 8.0, success_rule: overlap, success_overlap: 0.8}
+  controller: {mode: decentral, include_partner: false}
+  obs: {history_steps: 4}
+  rl: {eval_every: 20000}
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30, duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08, duck_setback_std_m: 0.02,
+    duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}
+steps: 1000000
+checkpoint_every: 1000000000
+keep_checkpoints: true
+max_videos: 0
+widen:
+  levels: [1.0]
+  threshold: 0.7
+  eval_every: 1000000000
+  episodes: 50
+  seed0: 10050
+early_stop: {success: 0.8, evals: 0}
+l1:
+  n: 3
+  variant: c
+  task_config: experiments/stage3-scaling/configs/variants/n3-c.yaml
+  start: runs/stage2-nopartner-n1/s1/best.zip
+  start_sha256: dbf709acd617fdbae1762046365fbd8ba7f4612b546c22600154b8252a7cbf3e
+  start_steps: 1201408
+  n1_config: experiments/stage2-nopartner/n1-distill/config.yaml
+  seeds: [1, 2]
+  checkpoints: [200000, 400000, 600000, 800000, 1000000]
+  budget: 1000000
+  timing_at: 100000
+  dedup_steps: 3000
+  history_steps: 4
+  rule: {cooperative_pct_min: 30, tip_over_pct_below: 10}
+  dry_run:
+    n_envs: 1
+    starts: 2
+    seeds: [1]
+    checkpoints: [1600, 2400]
+    timing_at: 800
+    dedup_steps: 100
