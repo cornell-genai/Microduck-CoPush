@@ -34,6 +34,18 @@ changed; the other mass and step limit are passed to the runs as overrides.
    the 200 clean test-set starts whose entry distance is within what the fastest team missing one duck covers in the
    step limit at its open-loop speed.
 
+5. **How fast the box turns** (added 2026-12-31 at the project lead's request, before any scripted result at N = 4 or 5
+   was seen; `scripts/rl/box_turn_rate.py`). A longer box is much harder to rotate: rotational inertia grows with mass
+   times length squared, while the ducks' turning leverage grows much less. For both designs at N = 2 to 5: the
+   scripted controller on the first 10 check-set starts by id that need a big turn (above +45 degrees), clean starts,
+   10 s each, measuring the box's rotation toward the needed direction in degrees per second (`cart` variant for the
+   headline, `toward` beside it). From that, the step limit each N would need if it were set from straight travel plus
+   turning time with the same 30% margin: `ceil(1.3 x (p90 entry distance / N-duck speed + p90 turn needed / measured
+   turn rate))`, with the 90th percentile of the size of the turn needed taken over the 200 clean test-set starts.
+6. **Step limits from the new speeds.** For every N from 1 to 5, the step limit the existing rule gives with the speeds
+   re-measured on the pod, next to the limit in the config. And the cause of the mismatch between the speeds recorded
+   on 2026-12-30 and today's, as far as it can be found.
+
 ## What is written
 
 `FINDINGS.md` in this folder: both designs side by side, the trade-off in plain words, and a recommendation with
