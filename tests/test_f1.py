@@ -46,7 +46,7 @@ def ctx():
 
 def test_config_resolves_to_the_three_duck_task_with_the_own_view():
     _, cfg = load_stage(F.CONFIG)
-    assert cfg["env"]["n_ducks"] == 3 and cfg["box"]["mass"] == 1.20 and cfg["env"]["max_steps"] == 117
+    assert cfg["env"]["n_ducks"] == 3 and cfg["box"]["mass"] == 0.90 and cfg["env"]["max_steps"] == 365
     assert cfg["box"]["size"] == [0.48, 0.10, 0.09] and cfg["target"]["size"] == [0.60, 0.20]
     assert cfg["controller"] == {"mode": "decentral", "include_partner": False}
     assert cfg["obs"]["history_steps"] == 4
@@ -57,7 +57,7 @@ def test_config_resolves_to_the_three_duck_task_with_the_own_view():
 def test_the_only_differences_from_n1_are_the_team_size_and_the_n3_task():
     _, f1 = load_stage(F.CONFIG)
     _, n1 = load_stage(N1)
-    assert diff(f1, n1) == {"box.mass": (1.2, 0.6), "box.size": ([0.48, 0.1, 0.09], None), "env.max_steps": (117, 130),
+    assert diff(f1, n1) == {"box.mass": (0.9, 0.6), "box.size": ([0.48, 0.1, 0.09], None), "env.max_steps": (365, 130),
                             "env.n_ducks": (3, 2), "reward.time_penalty_total": (3.0, None), "target.size": ([0.6, 0.2], [0.4, 0.2])}
     assert f1["reward"] == dict(n1["reward"], time_penalty_total=3.0)         # the reward is n1's; a full episode still costs 3
     assert f1["reward_versions"] == n1["reward_versions"]

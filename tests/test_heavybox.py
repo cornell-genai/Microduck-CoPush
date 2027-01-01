@@ -103,8 +103,8 @@ def test_config_chooses_its_box_task(label):
         assert s["env.randomize"] is False
         return
     if label.split("::")[0] == F1:                                          # the N = 3 box of configs/n3.yaml (tests/test_f1.py checks the rest)
-        assert got["box.mass"] == pytest.approx(1.20) and got["env.max_steps"] == 117, label
-        total = s["reward"].get("time_penalty_total") or got["reward.time_penalty"] * 117
+        assert got["box.mass"] == pytest.approx(0.90) and got["env.max_steps"] == 365, label
+        total = s["reward"].get("time_penalty_total") or got["reward.time_penalty"] * 365
         assert total == pytest.approx(3.0, abs=1e-3), label                      # a full episode costs 3 in time penalty, as n3.yaml
         assert (s["reward.success_rule"], s["reward.w_overlap"]) == ("overlap", 8.0), label
         assert s["env.randomize"] is False

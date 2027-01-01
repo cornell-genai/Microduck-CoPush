@@ -10,10 +10,10 @@
 # tests/test_f1.py checks that this config resolves to that task and that nothing else differs from n1):
 #   env.n_ducks 3                       THE change: three ducks on the box (n1: 2)
 #   box.size [0.48, 0.10, 0.09]         the N = 3 box (n1: 0.28 m long)
-#   box.mass 1.20                       the N = 3 mass: 3 ducks push it, 2 push at most half as fast (n1: 0.60)
+#   box.mass 0.90                       the N = 3 mass: 0.30 kg of box per duck, the load a duck carries at N = 2 (n1: 0.60)
 #   target.size [0.60, 0.20]            box length + 0.12, as n1's 0.40 target for the 0.28 box
-#   env.max_steps 117                   the N = 3 step limit (n1: 130)
-#   reward.time_penalty_total 3.0       keeps a full episode costing 3 in time penalty at 117 steps, as n1's 130 steps cost 3
+#   env.max_steps 365                   the N = 3 step limit: straight travel plus turning time, 30% margin (n1: 130)
+#   reward.time_penalty_total 3.0       keeps a full episode costing 3 in time penalty at 365 steps, as n1's 130 steps cost 3
 #   env.contact_spacing 0.20            written out by n3.yaml; the same value n1 resolves to
 # Run settings that are not training settings of the policy:
 #   warm_start                          n1 seed 1's pick (n1 started from its distilled student)
@@ -29,7 +29,7 @@
 #   scripts/rl.sh scripts/rl/run_f1_finetune.py --workers $WORKERS > runs/f1.log 2>&1      # the whole run (resumes)
 #   scripts/rl.sh scripts/rl/run_f1_finetune.py --dry-run > runs/f1_dry.log 2>&1           # tiny end-to-end test
 name: stage3-f1
-change: "the team size: 3 ducks and the N = 3 task (box 0.48 m, 1.20 kg, 117 steps, target 0.60 x 0.20); n1 seed 1 trained on, everything else as n1"
+change: "the team size: 3 ducks and the N = 3 task (box 0.48 m, 0.90 kg, 365 steps, target 0.60 x 0.20); n1 seed 1 trained on, everything else as n1"
 base: configs/copush.yaml
 reference: configs/overnight.yaml                           # the overnight layout, as n1 and n3.yaml
 warm_start: runs/stage2-nopartner-n1/s1/best.zip            # n1 seed 1's pick (step 1201408 of n1; release d2-push-nopartner-n1-s1)
@@ -43,13 +43,13 @@ test_sets:
 overrides:
   env:
     n_ducks: 3                                                     # THE change
-    max_steps: 117                                                 # the N = 3 task (n3.yaml)
+    max_steps: 365                                                 # the N = 3 task (n3.yaml)
     contact_spacing: 0.20                                          # as n3.yaml (and n1's resolved value)
     random: {box_mass: [0.40, 1.00]}                               # inactive (env.randomize is off), as n1
     box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, uniform (no turn_frac), as n1
     stand_still: {enabled: true, vx_threshold: 0.02}               # as n1
   box:
-    mass: 1.20                                                     # the N = 3 task (n3.yaml)
+    mass: 0.90                                                     # the N = 3 task (n3.yaml)
     size: [0.48, 0.10, 0.09]                                       # the N = 3 task (n3.yaml)
   target:
     size: [0.60, 0.20]                                             # the N = 3 task (n3.yaml)
