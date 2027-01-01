@@ -1,0 +1,58 @@
+# Stage 3 box-shape variant B at N = 3 ONLY: the 3-duck push task of n3.yaml with a weighted bottom.
+# (N = number of ducks. Nothing changes at N = 1, 2, 4 or 5; the task in use is still ../n3.yaml.)
+# Reason: a lower centre of mass makes a tilted box fall back harder (h0: a centre of mass 2.5 cm lower removed the 2-duck
+# tip-overs and cut rocking from about 9 degrees to 7).
+# Changed from n3.yaml: box.com_offset_z_m 0.0 -> -0.025 (the centre of mass 2.5 cm lower: 0.020 m above the floor instead of
+# 0.045). WHY 2.5 cm, decided before anything was run with it: it is the only offset with earlier evidence (h0), and it is a
+# box that can be built: a plate over the whole footprint in the bottom fifth of the height (1.8 cm) holding 69.4% of the mass
+# (0.625 kg, a 1.7 mm steel sheet would do) with the other 30.6% (0.275 kg) spread evenly over the whole box
+# (copush.sim.box_ballast). The limit of that design is 3.6 cm, which needs a box that weighs nothing above its base.
+# The total mass stays 0.90 kg and the outside of the box is unchanged. Size, setback, target, reward, start range and noise
+# are n3.yaml's.
+# The step limit comes from the open-loop speed and the scripted turn rate measured on this box, built at this shape
+# (scripts/rl/box_variants.py size, then writelimit, which rewrites the next line and the three places below).
+# STEP LIMIT: 365, a PLACEHOLDER (the current N = 3 limit, not measured on this box).
+# The controller is not set here, as in n3.yaml.
+name: stage3-n3-b
+base: configs/copush.yaml
+reference: configs/overnight.yaml                           # the overnight layout: target 0.60 m ahead and 0.30 m right, as n3.yaml
+check_set: experiments/test_sets/variants/stage3_n3b_checks.json   # the same box and target poses as stage3_n3_checks.json; no test sets yet
+results: experiments/stage3-scaling/box-design/results
+
+scaling:                                                    # what tests/test_box_variants.py checks this config resolves to
+  n: 3
+  variant: B                                                # weighted bottom
+  spacing_m: 0.20
+  box_length_m: 0.48
+  box_depth_m: 0.10
+  com_offset_z_m: -0.025                                      # centre of mass from the geometric centre, negative = lower
+  contact_setback_m: 0.095                                  # from the box centre; 0.045 m behind the rear face, as n3.yaml
+  design: constant_load                                     # 0.30 kg per duck; no N-1 window, no N-1 start filter
+  mass_kg: 0.90
+  step_limit: 365
+  step_limit_source: "placeholder: the current N = 3 limit, not measured on this box"
+
+overrides:
+  env:
+    n_ducks: 3
+    max_steps: 365
+    contact_spacing: 0.20
+    contact_setback: 0.095                                   # as n3.yaml (the default, written out)
+    random: {box_mass: [0.40, 1.00]}                        # inactive (env.randomize is off), as n3.yaml
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, as n3.yaml
+    stand_still: {enabled: true, vx_threshold: 0.02}        # as n3.yaml
+  box:
+    mass: 0.90
+    size: [0.48, 0.10, 0.09]                                # length, depth, height (m), as n3.yaml
+    com_offset_z_m: -0.025                                  # the centre of mass 2.5 cm lower (a weighted bottom); n3.yaml: 0.0
+  target:
+    size: [0.60, 0.20]                                     # as n3.yaml (box length + 0.12; the width is NOT changed for the deeper box)
+  reward:
+    version: v1.1-t130                                      # as n3.yaml
+    time_penalty_total: 3.0
+    w_overlap: 8.0
+    success_rule: overlap                                   # the 80% rule
+    success_overlap: 0.80
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as n3.yaml
