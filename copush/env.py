@@ -908,8 +908,13 @@ def baseline(name: str, env: CoPushEnv, seed: int = 0):
     """random: uniform actions (own seeded RNG) · zero: action 0 = vx 0.15, no turning ·
     stand: vx 0 · push_forward: vx 0.2, no turning (scripts/copush_sim.py --script push_forward) ·
     push_steer: PushSteer (heading hold toward the target, stop inside) ·
-    pivot_push: PivotThenPush (one duck stops so the box pivots toward the target, then PushSteer)."""
+    pivot_push: PivotThenPush (one duck stops so the box pivots toward the target, then PushSteer) ·
+    scripted_push: copush.scripted_push.ScriptedPush (any number of ducks: all at full speed, all turning the way
+    the box has to turn, in proportion to the turn needed now)."""
     n = getattr(env, "n_ducks", 2)
+    if name == "scripted_push":
+        from copush.scripted_push import ScriptedPush
+        return ScriptedPush(env)
     if name == "random":
         rng = np.random.default_rng(seed)
         return lambda obs: rng.uniform(-1.0, 1.0, size=2 * n).astype(np.float32)
