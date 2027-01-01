@@ -12,6 +12,20 @@ of the pushing by contact impulse. The **check set** (200 fixed starts) picks ch
 sets (200 fixed starts each, never trained on) give every reported number. **Turn needed** is the clockwise rotation that
 points the box's pushing face at the target centre; a **big turn** needs more than +45 degrees.
 
+## Status: not launched (gate failed, 2026-12-31)
+
+The project lead set a gate for this run: it launches only if a scripted, non-learned controller at N = 3 falls no more
+than 10 points more often than at N = 2 and covers at least 80% of the distance on straight pushes (median). The gate
+failed on the second condition (falls +6.5 points, median straight-push progress 50.7%), so f1 has not been run. The
+same controller is weak at N = 2 as well (54.1% on straight pushes), so the failure says more about the scripted
+controller than about the N = 3 task. Details:
+[../../scripted-baseline/SUMMARY.md](../../scripted-baseline/SUMMARY.md). Nothing below was changed; the decision rule
+stands as written for when the run is approved.
+
+The non-learned reference at N = 3, for the day f1 runs: the scripted controller on the N = 3 check set (clean and L2
+start noise pooled, 400 episodes) gets 14 of 400 task successes (`cart` variant) or 16 of 400 (`toward` variant), all of
+them cooperative, with no success on any start that needs a turn above +15 degrees.
+
 ## Starting policy
 
 **n1 seed 1** (`runs/stage2-nopartner-n1/s1/best.zip`, step 1,201,408, sha256
