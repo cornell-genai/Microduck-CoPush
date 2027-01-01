@@ -160,19 +160,20 @@ before starting Stage 3 work. In short:
   does better with one duck held still (38, 97, 106 task successes of 200 against 15).
   **The fine-tune run (f1) at N = 3 was stopped early on 2027-01-01 and its rule is not scored**: three fine-tune
   seeds and one specialist seed showed no measurable gain in cooperative success over the untrained 5% on the check
-  set, because the box tips (`experiments/stage3-scaling/decentralized/f1-finetune/SUMMARY.md`). The
+  set, with the box tipping in 37% to 60% of episodes (`experiments/stage3-scaling/decentralized/f1-finetune/SUMMARY.md`). The
   scripted-controller gate that blocked f1 on 2026-12-31 was retired on 2027-01-01: it mostly measured a weak
   controller (straight-push progress 50.7% at N = 3 against the 80% needed, but only 54.1% at N = 2).
   **Tipping and the box shape (2027-01-01, N = 3 only):** the ducks push at the top rear edge of the box and the
   learned policy rolls it over (tipped or propped up in 135 of 200 check episodes at N = 3, 7 of 200 at N = 2). Of
   three shapes tried with the scripted controller, a 14 cm deep box (instead of 10) was chosen by a rule fixed
   beforehand: 0 of 400 tipped or propped (`experiments/stage3-scaling/box-design/TIPPING.md`).
-  **Learnability check (l1) on that box: passes its rule narrowly.** Two specialist seeds, 1M duck steps (333k
-  simulator steps) each, reach 65 and 63 cooperative successes of 200 on the check set at their best checkpoint (line
-  60; start policy 44), with 0 tipped or propped; the gain from training is a few points, ducks fall in a third of
-  episodes and big turns are unsolved (`experiments/stage3-scaling/decentralized/l1-learnable/SUMMARY.md`).
-  **Next is the lead's choice:** migrate N = 1 and 2 to the deeper box and rerun f1 on it, or pause scaling. The
-  N = 1, 2, 4 and 5 tasks are unchanged and nothing is trained at N = 4 or 5.
+  **Learnability check (l1) on that box: not a clean pass.** Tipping is fixed (0 of 200 tipped or propped) and the
+  untrained 2-duck policy gets 44 of 200 (22%) at N = 3, but two specialist seeds trained for 1M duck steps (332k
+  simulator steps) stay flat around 25 to 30%. The rule passes as written only at each seed's best of five noisy
+  checkpoints (65 and 63 of 200, line 60). Ducks fall in 30% to 47% of episodes and big turns are unsolved
+  (`experiments/stage3-scaling/decentralized/l1-learnable/SUMMARY.md`).
+  **Next (lead's decision, 2027-01-01):** no migration and no f1 until what limits learning at N = 3 is diagnosed
+  from the existing episodes. The N = 1, 2, 4 and 5 tasks are unchanged and nothing is trained at N = 4 or 5.
   Six Stage 3 set files were rebuilt and the fix is on main (PR #37; see `experiments/stage3-scaling/SETUP.md`). Runs are on RunPod pod type `cpu5c`. Read
   [experiments/stage3-scaling/README.md](experiments/stage3-scaling/README.md).
 - **centralized-scale** (owner: Anmol, folder `experiments/centralized-scale/`): the central controller

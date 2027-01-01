@@ -3,11 +3,11 @@
 *2027-01-01. A short training check that gates everything else at 3 ducks. Read [SUMMARY.md](SUMMARY.md) for the
 answer and its caveats, [PLAN.md](PLAN.md) for the rule (committed before launch).*
 
-**Result: the rule passes, narrowly.** Two seeds of the 3-duck specialist, trained from the 2-duck policy n1 seed 1
-for 1M duck steps (333k simulator steps) each, reach 65 and 63 cooperative successes of 200 on the check set at their
-best checkpoint (the line is 60), and the box is never tipped or propped (0 of 200 at every checkpoint). The start
-policy already had 44 of 200 on this box, the best checkpoint is picked on the set it is scored on, and the last
-checkpoints average 28.5%, so the real gain from training is a few points.
+**Result: not a clean pass.** On the 14 cm deep box the tipping is gone (0 of 200 tipped or propped at every
+checkpoint) and the 2-duck policy n1 seed 1 with no training at N = 3 gets 44 of 200 (22.0%) cooperative successes.
+Training it for 1M duck steps (332k simulator steps), two seeds, stays flat around 25 to 30%. The rule's verdict as
+written is "pass", because each seed's best of five checkpoints reaches 65 and 63 of 200 (the line is 60), but those
+are single noisy readings picked on the set they are scored on; the last checkpoints average 28.5%.
 
 ![Learning curve, both seeds](figures/l1_learnable.png)
 

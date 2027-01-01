@@ -1,6 +1,6 @@
 # Stage 3: more ducks on the box
 
-*Front page for the scaling work. Last updated 2027-01-01. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run was repeated on the new boxes (the 2-duck policy still does not transfer, and now tips the box over in more than half of the episodes) and the fine-tune run (f1) at 3 ducks was stopped early with no measurable gain. The cause was the box tipping; a 14 cm deep box (tried at 3 ducks only) stops it, and a short training check on that box (l1) passed its rule narrowly. **Waiting on the project lead's choice: migrate 1 and 2 ducks to the deeper box and rerun f1, or pause scaling.** The tasks for 1, 2, 4 and 5 ducks are unchanged, and nothing is trained at 4 or 5 ducks.*
+*Front page for the scaling work. Last updated 2027-01-01. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run was repeated on the new boxes (the 2-duck policy still does not transfer, and now tips the box over in more than half of the episodes) and the fine-tune run (f1) at 3 ducks was stopped early with no measurable gain. The box tips over on the 10 cm deep box; a 14 cm deep box (tried at 3 ducks only) stops the tipping and lifts the untrained 2-duck policy to 22% at 3 ducks, but a short training check on it (l1) stayed flat around 25 to 30% and passed its rule only at each seed's best of five noisy checkpoints. **No migration and no f1 until what limits learning at 3 ducks is understood (diagnosis in the l1 summary).** The tasks for 1, 2, 4 and 5 ducks are unchanged, and nothing is trained at 4 or 5 ducks.*
 
 ## What this stage asks
 
@@ -63,7 +63,7 @@ first zero-shot run, the scripted baseline, the box-design comparison) are on th
 | The N-duck environment, box sizes, sets | built (pull request #32) | [SETUP.md](SETUP.md) |
 | Per-duck, zero-shot at N = 1 to 5 on the new boxes (z1 rerun) | done 2027-01-01: 5.0%, 2.0% and 0.0% at N = 3, 4, 5; the box tips over in 54% to 59% of episodes | [decentralized/z1-zeroshot-constant-load/README.md](decentralized/z1-zeroshot-constant-load/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot-constant-load/SUMMARY.md) |
 | Why the box tips on the new boxes, and three box shapes tried at N = 3 | done 2027-01-01: the ducks push at the top rear edge and the learned policy rolls the box over (tipped or propped in 135 of 200 check episodes at N = 3, 7 of 200 at N = 2); **a 14 cm deep box (shape A) was chosen**: 0 of 400 tipped or propped with the scripted controller | [box-design/TIPPING.md](box-design/TIPPING.md) (part 2), clips in [box-design/gifs/](box-design/gifs/) |
-| Learnability check at N = 3 on the 14 cm deep box (l1) | done 2027-01-01: **passes its rule narrowly** (best checkpoints 65 and 63 cooperative successes of 200, line 60; start policy 44; tipped or propped 0); check set only, 2 seeds | [decentralized/l1-learnable/README.md](decentralized/l1-learnable/README.md), then its [SUMMARY.md](decentralized/l1-learnable/SUMMARY.md) |
+| Learnability check at N = 3 on the 14 cm deep box (l1) | done 2027-01-01: **not a clean pass.** Tipping fixed (0 of 200), start policy 44 of 200, training flat around 25 to 30%; the rule passes as written only at each seed's best of five checkpoints (65 and 63 of 200, line 60); check set only, 2 seeds | [decentralized/l1-learnable/README.md](decentralized/l1-learnable/README.md), then its [SUMMARY.md](decentralized/l1-learnable/SUMMARY.md) |
 | Per-duck, zero-shot at N = 1 to 5 on the old boxes (first z1) | done 2026-12-31: works only at N = 2 | [decentralized/z1-zeroshot/README.md](decentralized/z1-zeroshot/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot/SUMMARY.md) |
 | Scripted (non-learned) controller at N = 2 and 3 (old boxes) | done 2026-12-31. It was a gate for f1 and failed (straight-push progress 50.7% at N = 3, needed 80%); **the gate was retired on 2027-01-01** because the controller is weak at N = 2 too (54.1%) | [scripted-baseline/SUMMARY.md](scripted-baseline/SUMMARY.md) |
 | Per-duck, fine-tune and specialist at N = 3 (f1), 0.90 kg box, 10 cm deep | **stopped early on 2027-01-01, rule not scored**: three fine-tune seeds and one specialist seed show no measurable gain in cooperative success over the untrained 5% on the check set; the box tips in 37% to 60% of episodes | [decentralized/f1-finetune/SUMMARY.md](decentralized/f1-finetune/SUMMARY.md) |
@@ -101,14 +101,15 @@ with all three pushing. Training at N = 3 on this box (f1) did not fix it and wa
 | box at N = 3 (0.90 kg, 0.48 m long) | policy | cooperative success | tipped or propped | falls |
 |---|---|---|---|---|
 | 10 cm deep | n1 seed 1, no training at N = 3 | 10/200 (5.0%) | 135/200 | 34 |
-| 10 cm deep | f1, best single reading of 4 runs | 21/200 (10.5%) | not measured (box tipped 74/200) | not listed |
+| 10 cm deep | f1, best single reading of 4 runs | 21/200 (10.5%) | not measured (box tipped 74/200) | 22 |
 | 14 cm deep (shape A) | n1 seed 1, no training at N = 3 | 44/200 (22.0%) | 0/200 | 78 |
 | 14 cm deep (shape A) | l1 seed 1, best checkpoint (1M duck steps) | 65/200 (32.5%) | 0/200 | 63 |
 | 14 cm deep (shape A) | l1 seed 2, best checkpoint (800k duck steps) | 63/200 (31.5%) | 0/200 | 64 |
 
-The deeper box removes the tipping. Training on it adds a few points (the last checkpoints of the two l1 seeds
-average 28.5%; the best checkpoints are picked on the set they are scored on, so they read high). Ducks still fall
-in about a third of episodes and big turns are unsolved (1 success in 126 starts that need more than +45 degrees).
+The deeper box removes the tipping. Training on it is flat around 25 to 30% (the last checkpoints of the two l1
+seeds average 28.5%; the best checkpoints are single readings picked on the set they are scored on, so they read
+high). Ducks fall in 30% to 47% of episodes and big turns are unsolved (on the 63 starts that need more than +45
+degrees, the two best checkpoints together have 1 success in 126 episodes).
 The 14 cm box exists at N = 3 only and has a check set but no test sets.
 Nothing from the central track yet.
 
