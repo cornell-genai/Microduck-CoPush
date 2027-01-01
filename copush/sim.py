@@ -10,7 +10,8 @@ World (built with MjSpec, nothing installed into microduck_rl):
     env.n_ducks above 2; 1 to MAX_DUCKS ducks, 2 by default), so every duck is the robot velstand and Shoe Push
     were run on in B0
   * box: free joint `box_free`, 28 x 10 x 9 cm (box.size overrides it, for the N-duck boxes of Stage 3), mass
-    from the config
+    from the config. box.com_offset_z_m (0.0 by default = a uniform box, the model every earlier config builds)
+    lowers the centre of mass with a weighted bottom, compiled into the model (box_ballast)
   * target: flat geom `target`, contype = conaffinity = 0 (visual only)
 
 Ducks spawn in DEFAULT_POSE with the trunk at z 0.125 and the configured yaw, like
@@ -95,6 +96,42 @@ def box_half(cfg: dict) -> tuple:
     return (float(size[0]) / 2, float(size[1]) / 2, float(size[2]) / 2)
 
 
+BALLAST_HEIGHT_FRACTION = 0.2        # the weighted bottom: a plate over the whole footprint, this share of the box height
+
+
+def box_com_offset(cfg: dict) -> float:
+    """box.com_offset_z_m: how far the box's centre of mass sits from its geometric centre, in m, negative = lower
+    (0.0 when absent: the uniform box of every config before the box-shape variants)."""
+    return float((cfg.get("box") or {}).get("com_offset_z_m") or 0.0)
+
+
+def box_ballast(size, mass: float, com_offset_z: float) -> dict:
+    """The two-part box behind a lowered centre of mass, and its inertial numbers for the compiled model.
+
+    The box is a uniform shell part filling the whole box (length x depth x height = `size`, m) plus a plate lying on
+    its bottom: the whole footprint, BALLAST_HEIGHT_FRACTION of the height thick. The plate's share of the mass is
+    what puts the combined centre of mass `com_offset_z` (m, zero or negative) from the geometric centre. The total
+    mass is `mass` and the outside of the box does not change: only where the mass sits does.
+
+    Returns plate_mass_fraction, plate_mass_kg, shell_mass_kg, plate_height_m, plate_centre_z_m (from the geometric
+    centre), com_offset_z_m and inertia (kg m2 about the centre of mass, along the box's own axes: the long axis, the
+    depth axis, the vertical). The vertical one equals the uniform box's: the plate covers the same footprint."""
+    L, D, H = (float(v) for v in size)
+    mass, dz = float(mass), float(com_offset_z)
+    t = BALLAST_HEIGHT_FRACTION * H
+    zp = -(H - t) / 2                                      # the plate's centre, below the geometric centre
+    if not zp - 1e-12 <= dz <= 0.0:
+        raise ValueError(f"box.com_offset_z_m must be from {zp:.4f} (all the mass in the bottom plate) to 0 for a box "
+                         f"{H} m tall, got {dz}")
+    f = dz / zp                                            # the plate's share of the mass
+    ms, mp = mass * (1 - f), mass * f
+    ixx = ms / 12 * (D * D + H * H) + ms * dz * dz + mp / 12 * (D * D + t * t) + mp * (zp - dz) ** 2
+    iyy = ms / 12 * (L * L + H * H) + ms * dz * dz + mp / 12 * (L * L + t * t) + mp * (zp - dz) ** 2
+    izz = mass / 12 * (L * L + D * D)
+    return {"plate_mass_fraction": f, "plate_mass_kg": mp, "shell_mass_kg": ms, "plate_height_m": t,
+            "plate_centre_z_m": zp, "com_offset_z_m": dz, "inertia": (ixx, iyy, izz)}
+
+
 def fill_duck_entries(cfg: dict, ducks) -> None:
     """Give every duck in `ducks` a config entry (spawn pose and policy): ducks beyond those in the file get duck_a's
     policy and a spawn line 0.20 m apart across y, centred (the two-duck defaults are 0.10 and -0.10)."""
@@ -156,6 +193,17 @@ def build_spec(cfg: dict, ducks=None) -> mujoco.MjSpec:
     body.add_freejoint(name="box_free")
     body.add_geom(name="box_geom", type=mujoco.mjtGeom.mjGEOM_BOX, size=list(half),
                   mass=float(b["mass"]), rgba=[0.75, 0.45, 0.2, 1])
+    dz = box_com_offset(cfg)
+    if dz != 0.0:
+        # a weighted bottom (box_ballast): the body gets its mass, centre of mass and inertia as an explicit inertial
+        # at BUILD time, so MuJoCo compiles its weights from them. The geom (the outside of the box) is the same one,
+        # and the body frame stays at the geometric centre, so positions, overlap and contacts read as before.
+        bal = box_ballast([2 * h for h in half], float(b["mass"]), dz)
+        body.explicitinertial = True
+        body.mass = float(b["mass"])
+        body.ipos = [0.0, 0.0, dz]
+        body.iquat = [1.0, 0.0, 0.0, 0.0]
+        body.inertia = list(bal["inertia"])
     t = cfg["target"]
     spec.worldbody.add_geom(name="target", type=mujoco.mjtGeom.mjGEOM_BOX,
                             size=[t["size"][0] / 2, t["size"][1] / 2, 0.0005],

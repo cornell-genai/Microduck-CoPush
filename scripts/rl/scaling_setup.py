@@ -135,10 +135,14 @@ def guard(args) -> None:
 
 # ── configs ──────────────────────────────────────────────────────────────────
 
-def n_cfg(n: int, mass=None, noise=None, max_steps=None, extra=None) -> dict:
+def n_cfg(n: int, mass=None, noise=None, max_steps=None, extra=None, config=None) -> dict:
     """The resolved N-duck config (experiments/stage3-scaling/configs/nN.yaml), optionally at another mass, with the
-    L2 duck start noise (noise=L2_NOISE) or none (noise=None keeps the config's), another step limit, more overrides."""
-    _, cfg = load_stage(CFG[n])
+    L2 duck start noise (noise=L2_NOISE) or none (noise=None keeps the config's), another step limit, more overrides.
+    config: another stage file to load instead of nN.yaml (a box-shape variant, configs/variants/n3-a.yaml); it must
+    be an N-duck config."""
+    _, cfg = load_stage(config or CFG[n])
+    if cfg["env"]["n_ducks"] != n:
+        raise ValueError(f"{config or CFG[n]} is a {cfg['env']['n_ducks']}-duck config, not {n}")
     if mass is not None:
         cfg["box"]["mass"] = float(mass)
     if noise is not None:
@@ -154,8 +158,8 @@ def n_cfg(n: int, mass=None, noise=None, max_steps=None, extra=None) -> dict:
     return cfg
 
 
-def scaling_block(n: int) -> dict:
-    return load_stage(CFG[n])[0]["scaling"]
+def scaling_block(n: int, config=None) -> dict:
+    return load_stage(config or CFG[n])[0]["scaling"]
 
 
 # ── one episode, any N, any mode ──────────────────────────────────────────────
@@ -479,11 +483,13 @@ def cmd_turnlimit(args) -> int:
 
 # ── per-N check and test sets ────────────────────────────────────────────────
 
-def _touch_init(n, noise):
+def _touch_init(n, noise, config=None):
+    """config: the stage file of a box-shape variant (None = nN.yaml). It is passed to every worker here because a
+    worker process imports this module afresh and would not see a path set in the parent."""
     import torch
     torch.set_num_threads(1)
     _W.clear()
-    _W.update(n=n, noise=noise, env=None)
+    _W.update(n=n, noise=noise, env=None, config=config)
 
 
 def _touch_job(job):
@@ -491,7 +497,7 @@ def _touch_job(job):
     from copush.env import CoPushEnv, baseline
     start, seed = job
     if _W["env"] is None:
-        _W["env"] = CoPushEnv(n_cfg(_W["n"], noise=_W["noise"]), split="eval")
+        _W["env"] = CoPushEnv(n_cfg(_W["n"], noise=_W["noise"], config=_W.get("config")), split="eval")
     env = _W["env"]
     act = baseline("push_forward", env)
     obs, _ = env.reset(seed=seed, options={"box": start})
@@ -509,10 +515,18 @@ def cmd_sets(args) -> int:
     """Per N: walk the pool in order, drop poses the fastest N-1 configuration could finish within the step limit
     (entry distance <= its reach), keep the first 200 that pass and that every duck touches within 1 s of push_forward
     (clean and with L2 noise, checked separately), and write the three set files."""
-    n = args.n
     guard(args)
-    sc = scaling_block(n)
-    no_filter = constant_load(n)                                            # constant load: no N-1 start filter
+    return build_sets(args.n, args.workers, args.force)
+
+
+def build_sets(n: int, workers: int, force: bool = False, config=None, paths=None, kinds=None, tag=None, extra=None) -> int:
+    """cmd_sets for N. With the defaults it builds the three N sets from nN.yaml, as before. For a box-shape variant:
+    config = its stage file, paths = {kind: set file} (instead of SETS), kinds = which of checks / clean / L2 to build,
+    tag = the name in the set's `stage` field (default nN), extra = more fields for the set file."""
+    cfg_path = config or CFG[n]
+    set_path = lambda kind: (paths or SETS)[kind].format(n=n)               # noqa: E731
+    sc = scaling_block(n, config)
+    no_filter = sc.get("design") == "constant_load"                         # constant load: no N-1 start filter
     if no_filter:
         row = {"step_limit": int(sc["step_limit"]), "speed_n_minus_1_m_step": None, "n_minus_1_fastest_when_held": None}
     else:
@@ -526,12 +540,14 @@ def cmd_sets(args) -> int:
     if row["step_limit"] != limit:
         log(f"note: config step_limit {limit} differs from the rule's {row['step_limit']} in limits_n{n}.json; the filter uses {limit}")
     reach = row["speed_n_minus_1_m_step"] * limit if n > 1 and not no_filter else 0.0
-    cfg = load_stage(CFG[n])[1]
+    cfg = load_stage(cfg_path)[1]
     tg = dict(cfg["layouts"][cfg["env"]["layout"]]["target"])
     pool = read_json(POOL_FILE)
     for kind, pool_name, noise in (("checks", "checks", None), ("clean", "tests", None), ("L2", "tests", L2_NOISE)):
-        path = SETS[kind].format(n=n)
-        if os.path.exists(rp(path)) and not args.force:
+        if kinds is not None and kind not in kinds:
+            continue
+        path = set_path(kind)
+        if os.path.exists(rp(path)) and not force:
             log(f"{path} exists; --force to rebuild")
             continue
         starts = pool["pools"][pool_name]["starts"]
@@ -547,7 +563,7 @@ def cmd_sets(args) -> int:
             if len(cand) >= 200 + 20:                                       # a few spares for the touch check
                 break
         from copush.memguard import cap_workers
-        with Pool(cap_workers(args.workers), initializer=_touch_init, initargs=(n, noise if noise is not None else CLEAN_NOISE)) as p:   # None = clean starts (until 2026-12-31 it kept the config's L2 noise)
+        with Pool(cap_workers(workers), initializer=_touch_init, initargs=(n, noise if noise is not None else CLEAN_NOISE, config)) as p:   # None = clean starts (until 2026-12-31 it kept the config's L2 noise)
             res = dict((i, (t, r)) for i, t, r in p.map(_touch_job, [(s, seed0 + s["id"]) for s in cand], chunksize=4))
         for s in cand:
             t, _ = res[s["id"]]
@@ -560,8 +576,11 @@ def cmd_sets(args) -> int:
         if len(kept) < 200:
             sys.exit(f"{path}: only {len(kept)} starts pass (pool {len(starts)}); enlarge the pool")
         used = {s["id"] for s in kept}
-        doc = {"stage": f"stage3-n{n}-{kind}", "created": str(dt.date.today()), "config": CFG[n], "n_ducks": n,
-               "box": {"size": cfg["box"]["size"], "mass": cfg["box"]["mass"]}, "target": {**tg, "size": cfg["target"]["size"]},
+        box_doc = {"size": cfg["box"]["size"], "mass": cfg["box"]["mass"]}
+        if cfg["box"].get("com_offset_z_m"):                                # a weighted bottom (box-shape variants only)
+            box_doc["com_offset_z_m"] = cfg["box"]["com_offset_z_m"]
+        doc = {"stage": f"stage3-{tag or f'n{n}'}-{kind}", "created": str(dt.date.today()), "config": cfg_path, "n_ducks": n,
+               "box": box_doc, "target": {**tg, "size": cfg["target"]["size"]},
                "nominal_box": NOMINAL_BOX, "layout": cfg["env"]["layout"], "max_steps": cfg["env"]["max_steps"],
                "contact_spacing": cfg["env"]["contact_spacing"], "contact_setback": cfg["env"]["contact_setback"],
                "range": STAGE1_RANGE, "pool": {"file": POOL_FILE, "kind": pool_name, "rng_seed": pool["pools"][pool_name]["rng_seed"],
@@ -581,7 +600,7 @@ def cmd_sets(args) -> int:
                "note": ("checkpoint selection only, never a reported result. " if kind == "checks" else "never used in training. ")
                        + f"Box poses shared across N (pool order); episode seed = episode_seed0 + id. Every duck touches the box "
                          f"within 1 s of push_forward from every start" + (" with the L2 duck start noise" if noise else "") + ".",
-               "starts": kept}
+               **(extra or {}), "starts": kept}
         write_json(path, doc)
         log(f"wrote {path}: 200 starts, {len(removed)} removed by the N-1 reach ({reach:.3f} m) among the first {examined} poses, "
             f"{len(no_touch)} by the touch check")
