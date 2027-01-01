@@ -1,5 +1,11 @@
 # z1: does a 2-duck policy work on other team sizes with no extra training?
 
+> **Old box design.** This run used the first Stage 3 boxes for 3, 4 and 5 ducks (1.20, 1.80 and 2.70 kg, with step
+> limits of 117, 135 and 198). On 2027-01-01 those boxes were replaced by the constant-load boxes (0.90, 1.20 and 1.50 kg,
+> with 365, 403 and 617 steps), and z1 was run again on them:
+> [../z1-zeroshot-constant-load/](../z1-zeroshot-constant-load/README.md). The numbers below are kept as they were and
+> describe the old boxes only. Its "overshoot" label is under review ([results/overshoot_label.md](results/overshoot_label.md)).
+
 **Short answer: no.** The policy trained for 2 ducks scores 0 out of 400 with 3, 4 or 5 ducks. It works with 2 ducks
 (68%) and a little with 1 duck (15%). Full details and caveats: [SUMMARY.md](SUMMARY.md). The plan written before the
 run: [PLAN.md](PLAN.md).

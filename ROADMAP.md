@@ -149,16 +149,19 @@ before starting Stage 3 work. In short:
   a specialist trained only on that N for 2M steps from the same student. Decision rule: per-duck
   "scales" if, at N = 3, fine-tuning from the 2-duck student reaches within 5 points of the N = 3
   specialist using under 20% of its steps.
-  **Zero-shot (z1, 2026-12-31, n1 seed 1, one seed, 400 test starts per N): cooperative success 15.0% at
-  N = 1, 67.8% at N = 2 and 0 of 400 at N = 3, 4 and 5**, where the box covers 28%, 22% and 14% of the way and
-  falls reach 66% at N = 5. **The fine-tune run (f1) has not been launched:** a gate on a scripted, non-learned
-  controller failed on 2026-12-31 (at N = 3 its falls are 6.5 points above N = 2, under the 10-point limit, but its
-  median progress on straight pushes is 50.7% against the 80% needed; the same controller reaches only 54.1% at
-  N = 2). f1's config, run script and tests are ready. **Box sizing (2026-12-31,
-  `experiments/stage3-scaling/box-design/FINDINGS.md`):** the speeds behind the masses and step limits were measured
-  on a mixed setup (the rule now gives 128 / 115 / 113 / 142 / 236 steps at N = 1 to 5 against 115 / 130 / 117 / 135 /
-  198 in the configs), the current design overloads the ducks at N = 4 and 5, and the box turns 6 and 22 times more
-  slowly there than at N = 2; a constant 0.30 kg per duck is recommended for N = 4 and 5, nothing is switched yet.
+  **Box design changed on 2027-01-01 for N = 3, 4, 5: 0.30 kg of box per duck** (0.90, 1.20, 1.50 kg; before 1.20,
+  1.80, 2.70 kg) with step limits that count turning time (365, 403, 617 steps; before 117, 135, 198). The old
+  sizing overloaded the ducks at N = 4 and 5 and made the long box nearly impossible to turn
+  (`experiments/stage3-scaling/box-design/FINDINGS.md`). Cooperation is read from cooperative success; the
+  one-duck-held-still test is reported as a cost.
+  **Zero-shot (z1, n1 seed 1, one seed, 400 test starts per N): cooperative success 15.0% at N = 1 and 67.8% at
+  N = 2; on the new boxes (2027-01-01) 5.0%, 2.0% and 0.0% at N = 3, 4 and 5; on the old boxes (2026-12-31) 0 of
+  400 at all three.** On the new boxes the box tips over in 54%, 59% and 56% of the episodes, and the 3-duck team
+  does better with one duck held still (38, 97, 106 task successes of 200 against 15).
+  **The fine-tune run (f1) at N = 3 was launched on 2027-01-01** on the 0.90 kg box. The scripted-controller gate
+  that blocked it on 2026-12-31 was retired on 2027-01-01: it mostly measured a weak controller (straight-push
+  progress 50.7% at N = 3 against the 80% needed, but only 54.1% at N = 2). Nothing is trained at N = 4 or 5 until
+  the N = 3 result is in.
   Six Stage 3 set files were rebuilt and the fix is on main (PR #37; see `experiments/stage3-scaling/SETUP.md`). Runs are on RunPod pod type `cpu5c`. Read
   [experiments/stage3-scaling/README.md](experiments/stage3-scaling/README.md).
 - **centralized-scale** (owner: Anmol, folder `experiments/centralized-scale/`): the central controller

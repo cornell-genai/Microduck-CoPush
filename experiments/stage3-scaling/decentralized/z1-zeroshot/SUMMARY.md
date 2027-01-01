@@ -1,5 +1,11 @@
 # z1 summary: the 2-duck no-partner policy on 1 to 5 ducks with no extra training
 
+> **Old box design.** This run used the first Stage 3 boxes for 3, 4 and 5 ducks (1.20, 1.80 and 2.70 kg, with step
+> limits of 117, 135 and 198). On 2027-01-01 those boxes were replaced by the constant-load boxes (0.90, 1.20 and 1.50 kg,
+> with 365, 403 and 617 steps), and z1 was run again on them:
+> [../z1-zeroshot-constant-load/](../z1-zeroshot-constant-load/README.md). The numbers below are kept as they were and
+> describe the old boxes only. Its "overshoot" label is under review ([results/overshoot_label.md](results/overshoot_label.md)).
+
 *Run 2026-12-31 on a rented RunPod machine. Plan: [PLAN.md](PLAN.md). The result numbers are from
 [results/results.md](results/results.md), [results/progress.md](results/progress.md) and
 [results/reproducibility_check.json](results/reproducibility_check.json); the few that are not (cost, run time, two

@@ -1,6 +1,6 @@
 # Stage 3: more ducks on the box
 
-*Front page for the scaling work. Last updated 2027-01-01. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run is being repeated on the new boxes and the fine-tune run (f1) at 3 ducks is running. Nothing is trained at 4 or 5 ducks until the 3-duck result is in.*
+*Front page for the scaling work. Last updated 2027-01-01. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run was repeated on the new boxes (the 2-duck policy still does not transfer, and now tips the box over in more than half of the episodes) and the fine-tune run (f1) at 3 ducks is running. Nothing is trained at 4 or 5 ducks until the 3-duck result is in.*
 
 ## What this stage asks
 
@@ -61,7 +61,8 @@ first zero-shot run, the scripted baseline, the box-design comparison) are on th
 |---|---|---|
 | Stage 3 plan and rules for both tracks | written 2026-12-30 | [PLAN.md](PLAN.md) |
 | The N-duck environment, box sizes, sets | built (pull request #32) | [SETUP.md](SETUP.md) |
-| Per-duck, zero-shot at N = 1 to 5 on the new boxes (z1 rerun) | **running 2027-01-01** | [decentralized/z1-zeroshot-constant-load/PLAN.md](decentralized/z1-zeroshot-constant-load/PLAN.md) |
+| Per-duck, zero-shot at N = 1 to 5 on the new boxes (z1 rerun) | done 2027-01-01: 5.0%, 2.0% and 0.0% at N = 3, 4, 5; the box tips over in 54% to 59% of episodes | [decentralized/z1-zeroshot-constant-load/README.md](decentralized/z1-zeroshot-constant-load/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot-constant-load/SUMMARY.md) |
+| Why the box tips on the new boxes | examined 2027-01-01 | [box-design/TIPPING.md](box-design/TIPPING.md) |
 | Per-duck, zero-shot at N = 1 to 5 on the old boxes (first z1) | done 2026-12-31: works only at N = 2 | [decentralized/z1-zeroshot/README.md](decentralized/z1-zeroshot/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot/SUMMARY.md) |
 | Scripted (non-learned) controller at N = 2 and 3 (old boxes) | done 2026-12-31. It was a gate for f1 and failed (straight-push progress 50.7% at N = 3, needed 80%); **the gate was retired on 2027-01-01** because the controller is weak at N = 2 too (54.1%) | [scripted-baseline/SUMMARY.md](scripted-baseline/SUMMARY.md) |
 | Per-duck, fine-tune and specialist at N = 3 (f1), new 0.90 kg box | **launched 2027-01-01** | [decentralized/f1-finetune/PLAN.md](decentralized/f1-finetune/PLAN.md) |
@@ -70,25 +71,30 @@ first zero-shot run, the scripted baseline, the box-design comparison) are on th
 
 ## Key numbers
 
-**These are on the old boxes for N = 3, 4 and 5** (1.20, 1.80, 2.70 kg); the rerun on the new boxes is in progress.
 Per-duck policy n1 seed 1 with no training at the new team size (zero-shot), clean and L2 test sets pooled, 400 starts
-per N, one policy and one seed, run on one RunPod `cpu5c` machine:
+per N, one policy and one seed, run on one RunPod `cpu5c` machine. **New boxes (2027-01-01)**, with the old boxes'
+result in the last column:
 
-| ducks (N) | cooperative success | 95% interval | what happens |
-|---|---|---|---|
-| 1 | 60/400 (15.0%) | 11.8 to 18.8 | mostly runs out of time |
-| 2 | 271/400 (67.8%) | 63.0 to 72.1 | the size it was trained on |
-| 3 | 0/400 (0.0%) | 0.0 to 1.0 | the box covers 28% of the way in the median episode; 27% of episodes end in a fall |
-| 4 | 0/400 (0.0%) | 0.0 to 1.0 | 22% of the way; 39% falls |
-| 5 | 0/400 (0.0%) | 0.0 to 1.0 | 14% of the way; 66% falls |
+| ducks (N) | cooperative success | 95% interval | task success | box tipped over | falls | on the old box (2026-12-31) |
+|---|---|---|---|---|---|---|
+| 1 | 60/400 (15.0%) | 11.8 to 18.8 | 60/400 | 0 | 0 | same task, same result |
+| 2 | 271/400 (67.8%) | 63.0 to 72.1 | 271/400 | 0 | 16 | same task, same result |
+| 3 | 20/400 (5.0%) | 3.3 to 7.6 | 34/400 | 214 | 68 | 0/400; the box covered 28% of the way; 27% falls |
+| 4 | 8/400 (2.0%) | 1.0 to 3.9 | 22/400 | 236 | 78 | 0/400; 22% of the way; 39% falls |
+| 5 | 0/400 (0.0%) | 0.0 to 1.0 | 8/400 | 225 | 108 | 0/400; 14% of the way; 66% falls |
 
-![Success against team size](decentralized/z1-zeroshot/figures/success_vs_team_size.png)
+![Success against team size, new boxes](decentralized/z1-zeroshot-constant-load/figures/success_vs_team_size.png)
 
-*Cooperative success (blue) and task success (orange) of n1 seed 1 at each team size, 400 test starts per N, 95%
-intervals.*
+*Cooperative success (blue) and task success (orange) of n1 seed 1 at each team size on the new boxes, 400 test starts
+per N, 95% intervals. The same figure for the old boxes:
+[decentralized/z1-zeroshot/figures/success_vs_team_size.png](decentralized/z1-zeroshot/figures/success_vs_team_size.png).*
 
-So the 2-duck policy cannot simply be copied onto more ducks. Whether a little training at N = 3 fixes that is the f1
-run's question. f1 was launched on 2027-01-01 on the new 0.90 kg box.
+So the 2-duck policy cannot simply be copied onto more ducks, on either box design. Two things stand out on the new
+boxes. **The box tips over** (tilts more than 30 degrees, which ends the episode) in 214, 236 and 225 of 400 episodes
+at N = 3, 4 and 5, against 53, 13 and 0 on the old boxes ([box-design/TIPPING.md](box-design/TIPPING.md)). And **with
+one duck held still the 3-duck team does better**: 38, 97 and 106 task successes of 200 on the check set, against 15
+with all three pushing. Whether training at N = 3 fixes this is the f1 run's question. f1 was launched on 2027-01-01
+on the new 0.90 kg box.
 Nothing from the central track yet.
 
 **The scripted controller** (every duck at full speed with the same simple steering, no learning), check sets, clean
