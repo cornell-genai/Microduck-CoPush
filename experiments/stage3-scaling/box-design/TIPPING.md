@@ -401,3 +401,64 @@ Each simulator run was started with `MEMGUARD=off COPUSH_MEM_LIMIT_GB=0` in fron
 `runs/`, after `sh scripts/guard/memcheck.sh` showed more than 4 GB free. Memory per process stayed between 1.3 GB
 (no pictures) and 2.0 GB (with pictures). Policy: `runs/stage2-nopartner-n1/s1/best.zip`, SHA-256
 `dbf709acd617fdbae1762046365fbd8ba7f4612b546c22600154b8252a7cbf3e`.
+
+---
+
+# Part 2: confirming the cause and trying box shapes (plan, written 2027-01-01 before these runs)
+
+The project lead asked for three things at N = 3 only: confirm with numbers that tipping is the main failure, try
+three box shapes with the scripted controller, and then a short training check on the chosen shape
+([../decentralized/l1-learnable/](../decentralized/l1-learnable/)). Everything in this section was fixed before any
+of these runs; results are added below it when they exist.
+
+## Definitions (fixed)
+
+- **Tipped:** the episode ended `box_tipped` (box tilt above 30 degrees at the end of a control step).
+- **Propped:** the box tilt was at least 15 degrees for at least 10 consecutive control steps (2 s) at some time in
+  the episode.
+- **Tipping rate:** the share of episodes that are tipped or propped.
+- **Push height:** the height above the floor of a duck's contact points on the box (normal force above 0.1 N),
+  force-weighted median per duck and episode; "before tilt" counts only samples before the box first passes 5
+  degrees.
+- All of these come from one script, `scripts/rl/tip_eval.py`, for every box.
+
+## Step 1: is tipping the main failure at N = 3?
+
+Runs (check sets, 200 starts, all ducks active, a RunPod `cpu5c` pod): n1 seed 1 and the scripted controller (steer
+`toward`) at N = 2 (0.60 kg box, 130 steps) and N = 3 (0.90 kg box, 365 steps); and the scripted controller at N = 2
+again with a 365-step limit, so the two team sizes can be compared on equal time. Plus the statics of each box from
+its compiled model (the push height at which it rolls before it slides).
+
+**Tipping is "the main failure at N = 3" if, for n1 seed 1 on the N = 3 check set, tipped-or-propped episodes are the
+largest group among the episodes that are not task successes** (larger than falls, and larger than timeouts that are
+neither tipped nor propped). If not, work stops there and what is the largest group is reported.
+
+Clips, rule fixed now: at N = 3 the first 4 tipped-or-propped episodes by start id of the n1 run; at N = 2 the first
+2 tipped-or-propped episodes by start id of the n1 run, or the first 2 by start id if fewer than 2 tip.
+
+## Step 2: the three shapes
+
+Mass 0.90 kg and length 0.48 m are kept. **A:** 14 cm deep (ducks start the same 4.5 cm behind the rear face).
+**B:** 10 cm deep with the centre of mass 2.5 cm lower (2.0 cm above the floor; a plate in the bottom fifth holding
+about 69% of the mass; chosen before any run because it is the offset the earlier 2-duck h0 work tried).
+**C:** both. The target stays 0.60 by 0.20 m.
+
+Runs, per shape (current, A, B, C): the scripted controller with both steering signs (`toward` and `cart`) on that
+shape's check set (the same 200 box and target poses), **all at a 365-step limit** so the shapes are compared on
+equal time and on paired starts; and the open-loop speed and scripted turn rate measured with the simulator built at
+that shape, giving each shape's own step limit by the existing rule (straight travel plus turning time, 30% margin).
+n1 seed 1 is also run on each shape as extra information; it is not part of the choice.
+
+**The choice (the lead's rule, made concrete before the runs):**
+
+1. A shape's **tipping rate** is tipped-or-propped over both steering signs pooled (400 episodes).
+2. A shape **hurts progress** if its median progress on straight pushes (turn needed within 15 degrees, both signs
+   pooled) is more than 5 points below the current box's.
+3. Among A, B and C that do not hurt progress, take the lowest tipping rate. **If A's paired difference to that best
+   shape has a 95% interval that includes 0, take A** (simplest, and backed by the h0 evidence).
+4. If none of A, B, C has a lower tipping rate than the current box, or all hurt progress, that is reported and the
+   lead decides; the learnability check then runs on the shape chosen by rule 3 anyway only if its tipping rate is
+   not above the current box's.
+
+Known before the runs: the scripted controller rarely tips the current box (the learned policy is what tips it), so
+the scripted tipping rates may all be low and close together. That is why n1 seed 1 on each shape is also reported.
