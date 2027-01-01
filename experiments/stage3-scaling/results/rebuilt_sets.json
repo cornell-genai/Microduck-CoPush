@@ -1,0 +1,52 @@
+{
+ "n2_checks": {
+  "put_back": [
+   98
+  ],
+  "dropped_off_the_end": [
+   237
+  ]
+ },
+ "n2_clean": {
+  "put_back": [
+   102
+  ],
+  "dropped_off_the_end": [
+   241
+  ]
+ },
+ "n4_checks": {
+  "put_back": [
+   61,
+   177
+  ],
+  "dropped_off_the_end": [
+   221,
+   222
+  ]
+ },
+ "n4_clean": {
+  "put_back": [
+   213
+  ],
+  "dropped_off_the_end": [
+   216
+  ]
+ },
+ "n5_checks": {
+  "put_back": [
+   89
+  ],
+  "dropped_off_the_end": [
+   200
+  ]
+ },
+ "n5_clean": {
+  "put_back": [
+   106
+  ],
+  "dropped_off_the_end": [
+   204
+  ]
+ }
+}

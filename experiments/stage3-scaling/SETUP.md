@@ -223,3 +223,26 @@ scripts/rl.sh scripts/rl/scaling_setup.py nminus1 --n 3 --policy student --set c
   tasks, not starts.
 - The per-N configs set no controller; each branch sets its own (`decentral` with
   `include_partner: false` and `obs.history_steps: 4` for the Stage 2 student, `central` for Anmol's).
+
+## Correction, 2026-12-31: the touch check for the clean and check sets
+
+When the sets were built, "every duck touches the box within 1 s of walking straight ahead" was checked with L2 start
+noise for all three kinds of set. For the L2 sets that is right. For the check sets and the clean test sets it should
+have used clean starts (`scaling_setup.cmd_sets` passed no noise setting, which kept the config's L2 noise). Rerun with
+clean starts (`scripts/rl/check_stage3_touch.py`, `results/touch_check_clean.json`): every kept start passes, and every
+start that check had removed from a check or clean set also passes.
+
+| set | starts wrongly removed, now back in | starts that dropped off the end to keep 200 |
+|---|---|---|
+| N = 2 check | 98 | 237 |
+| N = 2 clean | 102 | 241 |
+| N = 4 check | 61, 177 | 221, 222 |
+| N = 4 clean | 213 | 216 |
+| N = 5 check | 89 | 200 |
+| N = 5 clean | 106 | 204 |
+
+N = 1 and N = 3 lost no starts and are unchanged, as are all five L2 sets. The six files were rebuilt under the same
+names by `scripts/rl/rebuild_stage3_clean_sets.py` (same pool, same pose per id, same episode seeds); the old files are
+in `experiments/test_sets/superseded/`. Side effect: at N = 2, 4 and 5 the clean and L2 test sets now differ by one start
+(the L2 set rightly lacks the start that does not touch under L2 noise), so a clean-against-L2 comparison pairs 199
+starts there. `cmd_sets` now uses clean starts for those sets. The central track must use the rebuilt files.

@@ -1,6 +1,6 @@
 {
  "stage": "stage3-n4-checks",
- "created": "2026-12-30",
+ "created": "2026-12-31",
  "config": "experiments/stage3-scaling/configs/n4.yaml",
  "n_ducks": 4,
  "box": {
@@ -79,10 +79,8 @@
    207,
    213
   ],
-  "removed_no_touch_ids": [
-   61,
-   177
-  ]
+  "removed_no_touch_ids": [],
+  "touch_check_start_noise": "none (clean starts)"
  },
  "machine": {
   "machine": "arm64",
@@ -581,6 +579,15 @@
    "x": 0.26292,
    "y": 0.13049,
    "yaw": 127.002
+  },
+  {
+   "id": 61,
+   "dx": 0.12598,
+   "dy": 0.04949,
+   "dyaw": 7.222,
+   "x": 0.47598,
+   "y": 0.04949,
+   "yaw": 97.222
   },
   {
    "id": 62,
@@ -1528,6 +1535,15 @@
    "yaw": 79.566
   },
   {
+   "id": 177,
+   "dx": -0.0302,
+   "dy": -0.02067,
+   "dyaw": 43.928,
+   "x": 0.3198,
+   "y": -0.02067,
+   "yaw": 133.928
+  },
+  {
    "id": 178,
    "dx": 0.02561,
    "dy": 0.07862,
@@ -1877,24 +1893,20 @@
    "x": 0.46093,
    "y": 0.14339,
    "yaw": 131.484
-  },
-  {
-   "id": 221,
-   "dx": -0.13923,
-   "dy": 0.12426,
-   "dyaw": 27.517,
-   "x": 0.21077,
-   "y": 0.12426,
-   "yaw": 117.517
-  },
-  {
-   "id": 222,
-   "dx": 0.0925,
-   "dy": 0.14812,
-   "dyaw": 12.046,
-   "x": 0.4425,
-   "y": 0.14812,
-   "yaw": 102.046
   }
- ]
+ ],
+ "rebuilt": {
+  "date": "2026-12-31",
+  "why": "the touch check that built this set ran with L2 duck start noise; rerun with clean starts, every start passes",
+  "starts_put_back": [
+   61,
+   177
+  ],
+  "starts_dropped_off_the_end": [
+   221,
+   222
+  ],
+  "previous_file": "experiments/test_sets/superseded/stage3_n4_checks.json",
+  "check": "experiments/stage3-scaling/results/touch_check_clean.json"
+ }
 }
