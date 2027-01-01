@@ -6,6 +6,7 @@
     scripts/rl.sh scripts/rl/scaling_setup.py poses                        # the shared pool of box poses (once)
     scripts/rl.sh scripts/rl/scaling_setup.py limits --n 3                 # step limit and the N vs N-1 window per mass
     scripts/rl.sh scripts/rl/scaling_setup.py sets --n 3                   # the N-duck check and test sets (filtered)
+    /usr/bin/python3 scripts/rl/scaling_setup.py turnlimit                 # N = 3 to 5 (constant load): limit with turning time
     scripts/rl.sh scripts/rl/scaling_setup.py replay2                      # N = 2 reproduces h3 s1 episodes exactly
     scripts/rl.sh scripts/rl/scaling_setup.py smoke --n 3                  # 5 random + 5 student episodes, a GIF
     scripts/rl.sh scripts/rl/scaling_setup.py nminus1 --n 3 --policy P     # the N-1 test on the check set (any policy)
@@ -23,6 +24,13 @@ the one the step-limit rule and the start filter use (the most favourable case f
 Step limit per N (the two-duck rule of h1 / h3, generalized): the smallest number of steps in which N ducks at their
 open-loop speed cover 1.3 x the 90th-percentile entry distance of the test poses, AND N-1 ducks cover at most 0.7 x
 the 10th-percentile entry distance in that time. A mass has a usable window when both hold.
+
+Since 2027-01-01 N = 3, 4 and 5 use the constant-load box (0.30 kg of box per duck, as N = 2; the configs say
+`scaling.design: constant_load`): no N-1 window and no N-1 start filter (a team missing one duck can sometimes finish;
+held-still results are reported as a cost), and the step limit counts turning time too (`turnlimit`):
+ceil(1.3 x (p90 entry distance / N-duck speed + p90 turn needed / turn rate)), speeds and turn rates measured with the
+simulator built at the mass (experiments/stage3-scaling/box-design/results/openloop.json and turn_rate.json). The
+earlier boxes are in experiments/stage3-scaling/configs/superseded/ and experiments/test_sets/superseded/design1/.
 """
 from __future__ import annotations
 
@@ -52,6 +60,11 @@ CFG = {n: f"{E}/configs/n{n}.yaml" for n in range(1, 6)}
 POOL_FILE = f"{RES}/pose_pool.json"
 SPEED_FILE = f"{RES}/speeds_n{{n}}.json"
 LIMITS_FILE = f"{RES}/limits_n{{n}}.json"
+TURN_LIMITS_FILE = f"{RES}/limits_constant_load.json"
+OPENLOOP_FILE = f"{E}/box-design/results/openloop.json"     # speeds with the simulator built at each mass (box_design.py)
+TURN_RATE_FILE = f"{E}/box-design/results/turn_rate.json"   # turn rates with the simulator built at each mass (box_turn_rate.py)
+LOAD_PER_DUCK_KG = 0.30
+TURN_STEER = "toward"                                       # the steering sign that rotates the box toward the target
 SETS = {"checks": f"experiments/test_sets/stage3_n{{n}}_checks.json",
         "clean": f"experiments/test_sets/stage3_n{{n}}_clean_200.json",
         "L2": f"experiments/test_sets/stage3_n{{n}}_L2_200.json"}
@@ -410,6 +423,60 @@ def cmd_limits(args) -> int:
     return 0
 
 
+def constant_load(n: int) -> bool:
+    return scaling_block(n).get("design") == "constant_load"
+
+
+def turn_limit(speed_m_step: float, entry_p90_m: float, turn_p90_deg: float, rate_deg_s: float) -> dict:
+    """The step limit from straight travel plus turning time, with the 30% margin on both."""
+    straight = entry_p90_m / speed_m_step
+    turning = turn_p90_deg / (rate_deg_s * 0.2)
+    return {"straight_steps": round(straight, 2), "turning_steps": round(turning, 2),
+            "step_limit": int(math.ceil(MARGIN_N * (straight + turning))),
+            "step_limit_straight_only": int(math.ceil(MARGIN_N * straight))}
+
+
+def cmd_turnlimit(args) -> int:
+    """For every constant-load N: the step limit from the all-duck open-loop speed and the scripted controller's turn
+    rate (both measured with the simulator built at the mass), the p90 entry distance and the p90 size of the turn
+    needed over the N clean test set. Writes results/limits_constant_load.json; the configs must hold these limits
+    (tests/test_scaling.py)."""
+    from copush.angles import turn_needed_deg
+    ol, tr = read_json(OPENLOOP_FILE), read_json(TURN_RATE_FILE)
+    doc = {"created": str(dt.date.today()), "margin": MARGIN_N, "load_per_duck_kg": LOAD_PER_DUCK_KG,
+           "rule": "step_limit = ceil(1.3 x (p90 entry distance / N-duck speed + p90 turn needed / (turn rate x 0.2 s)))",
+           "speeds_from": OPENLOOP_FILE, "turn_rates_from": TURN_RATE_FILE, "turn_rate_steer": TURN_STEER,
+           "note": "speeds: 10 open-loop runs of 10 s; turn rates: the scripted push controller on 10 big-turn starts, 10 s each; "
+                   "both with the simulator built at the mass (never a mass set at reset). p90s over the 200 starts of the N "
+                   "clean test set.", "rows": []}
+    for n in range(1, 6):
+        if not constant_load(n):
+            continue
+        sc = scaling_block(n)
+        mass = round(LOAD_PER_DUCK_KG * n, 4)
+        if abs(sc["mass_kg"] - mass) > 1e-9:
+            sys.exit(f"n{n}.yaml says constant_load but its mass is {sc['mass_kg']}, not {mass}")
+        sp = next(r for r in ol["summary"] if r["n"] == n and abs(r["mass_kg"] - mass) < 1e-9)
+        rt = next(r for r in tr["limits"] if r["n"] == n and abs(r["mass_kg"] - mass) < 1e-9)
+        rate = rt["by_steer"][TURN_STEER]["rate_deg_s_mean"]
+        clean = read_json(SETS["clean"].format(n=n))
+        cfg = load_stage(CFG[n])[1]
+        tg = dict(cfg["layouts"][cfg["env"]["layout"]]["target"])
+        entry = [target_entry_m(s, tg, cfg["target"]["size"]) for s in clean["starts"]]
+        turn = [abs(turn_needed_deg(s, clean["target"])) for s in clean["starts"]]
+        e90, t90 = quantile(entry, 0.90), quantile(turn, 0.90)
+        row = {"n": n, "mass_kg": mass, "speed_all_m_step": sp["speed_all_m_step"], "turn_rate_deg_s": round(rate, 5),
+               "entry_p90_m": round(e90, 4), "turn_p90_deg": round(t90, 3), **turn_limit(sp["speed_all_m_step"], e90, t90, rate),
+               "config_step_limit": int(sc["step_limit"]), "set": SETS["clean"].format(n=n)}
+        row["limit_s"] = round(row["step_limit"] * 0.2, 1)
+        doc["rows"].append(row)
+        print(f"n={n} {mass:.2f} kg: speed {sp['speed_all_m_step'] * 1000:.2f} mm/step, turn rate {rate:.2f} deg/s, p90 entry {e90:.4f} m, "
+              f"p90 turn {t90:.1f} deg -> {row['straight_steps']} + {row['turning_steps']} steps, limit {row['step_limit']} "
+              f"(straight only {row['step_limit_straight_only']}); config has {row['config_step_limit']}")
+    write_json(TURN_LIMITS_FILE, doc)
+    return 0
+
+
 # ── per-N check and test sets ────────────────────────────────────────────────
 
 def _touch_init(n, noise):
@@ -444,9 +511,13 @@ def cmd_sets(args) -> int:
     (clean and with L2 noise, checked separately), and write the three set files."""
     n = args.n
     guard(args)
-    lim = read_json(LIMITS_FILE.format(n=n))
     sc = scaling_block(n)
-    row = next((r for r in lim["rows"] if abs(r["mass"] - sc["mass_kg"]) < 1e-9), None)
+    no_filter = constant_load(n)                                            # constant load: no N-1 start filter
+    if no_filter:
+        row = {"step_limit": int(sc["step_limit"]), "speed_n_minus_1_m_step": None, "n_minus_1_fastest_when_held": None}
+    else:
+        lim = read_json(LIMITS_FILE.format(n=n))
+        row = next((r for r in lim["rows"] if abs(r["mass"] - sc["mass_kg"]) < 1e-9), None)
     if row is None:
         sys.exit(f"limits_n{n}.json has no row for the config's mass {sc['mass_kg']}; run speed and limits at it")
     # the filter uses the step limit the config actually runs with (N = 2 keeps today's 130, not the rule's number);
@@ -454,7 +525,7 @@ def cmd_sets(args) -> int:
     limit = int(sc["step_limit"])
     if row["step_limit"] != limit:
         log(f"note: config step_limit {limit} differs from the rule's {row['step_limit']} in limits_n{n}.json; the filter uses {limit}")
-    reach = row["speed_n_minus_1_m_step"] * limit if n > 1 else 0.0
+    reach = row["speed_n_minus_1_m_step"] * limit if n > 1 and not no_filter else 0.0
     cfg = load_stage(CFG[n])[1]
     tg = dict(cfg["layouts"][cfg["env"]["layout"]]["target"])
     pool = read_json(POOL_FILE)
@@ -496,8 +567,11 @@ def cmd_sets(args) -> int:
                "range": STAGE1_RANGE, "pool": {"file": POOL_FILE, "kind": pool_name, "rng_seed": pool["pools"][pool_name]["rng_seed"],
                                                "size": len(starts)},
                "episode_seed0": seed0, "start_noise": noise, "n": 200,
-               "filter": {"rule": "removed when the fastest N-1 configuration (one duck held still) covers the pose's entry distance "
-                                  "within the step limit (its open-loop reach), i.e. target_entry_m <= reach",
+               "filter": {"rule": ("none: the constant-load box has no N-1 start filter (a team missing one duck can sometimes "
+                                   "finish; held-still results are reported as a cost); only the touch check removes starts"
+                                   if no_filter else
+                                   "removed when the fastest N-1 configuration (one duck held still) covers the pose's entry distance "
+                                   "within the step limit (its open-loop reach), i.e. target_entry_m <= reach"),
                           "n_minus_1_reach_m": round(reach, 4), "n_minus_1_held": row["n_minus_1_fastest_when_held"],
                           "n_minus_1_speed_m_step": row["speed_n_minus_1_m_step"], "step_limit": limit,
                           "rule_step_limit": row["step_limit"],
@@ -632,7 +706,7 @@ def cmd_nminus1(args) -> int:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("spacing", "speed", "poses", "limits", "sets", "replay2", "smoke", "nminus1"))
+    p.add_argument("cmd", choices=("spacing", "speed", "poses", "limits", "turnlimit", "sets", "replay2", "smoke", "nminus1"))
     p.add_argument("--n", type=int, default=2)
     p.add_argument("--masses", type=float, nargs="*", default=[])
     p.add_argument("--runs", type=int, default=10)
@@ -647,7 +721,7 @@ def main() -> int:
     p.add_argument("--min-disk-gb", type=float, default=2.0)
     args = p.parse_args()
     args.workers = max(1, min(2, args.workers))
-    return {"spacing": cmd_spacing, "speed": cmd_speed, "poses": cmd_poses, "limits": cmd_limits, "sets": cmd_sets,
+    return {"spacing": cmd_spacing, "speed": cmd_speed, "poses": cmd_poses, "limits": cmd_limits, "turnlimit": cmd_turnlimit, "sets": cmd_sets,
             "replay2": cmd_replay2, "smoke": cmd_smoke, "nminus1": cmd_nminus1}[args.cmd](args)
 
 
