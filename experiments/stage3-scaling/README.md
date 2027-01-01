@@ -118,6 +118,15 @@ same policy with 2 ducks (136 of 200 on its check set), about 70% of the missing
 and about 10% are a duck under its share. The timeouts are not a lack of time: in replays at twice the step limit
 none of 69 finished, and in 65 the whole team had stood still short of the target. Details and proposals:
 [decentralized/l1-learnable/SUMMARY.md](decentralized/l1-learnable/SUMMARY.md), section "Diagnosis".
+
+**Falls investigation (2027-01-01, Mac replays of all 200 check starts, nothing changed):** the falls are not caused
+by the deeper box (2 ducks: 9 falls of 200 on a 14 cm box against 8 on the 10 cm box); they come with the 3-duck
+task (73 to 86 of 200). Nearly every duck that falls was touching a neighbour, but the three ducks touch each other
+in about 70% of steps even in successes (9% with 2 ducks), so crowding is the normal state; what goes with a fall is
+an end duck turned and past the end of the box. The box slows before a fall rather than stops. About 30% of 3-duck
+episodes end with every duck using the stand-still action for the rest of the episode. Six clips:
+[decentralized/l1-learnable/gifs/](decentralized/l1-learnable/gifs/); write-up in the same SUMMARY, section "Falls
+investigation".
 Nothing from the central track yet.
 
 **The scripted controller** (every duck at full speed with the same simple steering, no learning), check sets, clean

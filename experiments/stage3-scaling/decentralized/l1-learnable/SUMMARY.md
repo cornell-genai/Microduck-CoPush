@@ -117,7 +117,9 @@ for the start policy and both seeds' last checkpoints. The Mac's episodes are no
 **Correction (found later the same day): those 60-start replays were run with start noise switched on by mistake
 (each duck shifted and rotated off its spot), not the clean starts the check set uses. The numbers below that come
 from them (the "replays" sentences in points 1, 2 and 4) are kept but superseded by the falls investigation at the
-end of this file, which reran all 200 starts clean. The conclusions held; the sizes changed.** The
+end of this file, which reran all 200 starts clean. The stall finding held. The fall finding changed: on clean
+starts the box is slowed before a fall, not nearly stopped (it still moves at 3 mm per step or more in 49 of 86
+falls before training).** The
 2-duck number used here is the same policy (n1 seed 1) on the 2-duck check set: 136 of 200 (68%), not 75%.*
 
 **The gap.** The 2-duck policy gets 136 of 200 on its check set. The two l1 seeds at their last checkpoint get 65
@@ -204,7 +206,8 @@ another machine; and nothing here was tested by changing something.
    evaluations' mean episode length of 190 to 230 steps; training episodes were not counted). Flat
    curves after so few episodes do not show the task cannot be learned; they show this recipe does not learn it
    fast. That is an argument for fixing 1 and 3 first, not for a bigger run.
-5. Migration and f1 would inherit all of this: on the deeper box 2 ducks may also fall more (not measured), and a
+5. Migration and f1 would inherit all of this: on the deeper box 2 ducks do not fall more but stall more (measured
+   later, see the falls investigation), and a
    fine-tune against a specialist that sits at 25% to 33% would again be an empty comparison.
 
 ## Falls investigation (analysis only: no training, no config change, Mac only)
@@ -215,7 +218,8 @@ step limit): 2 ducks on the 10 cm box in use, 2 ducks on a 14 cm box built in me
 the same 4.5 cm behind the rear face), and 3 ducks on the 14 cm box with n1 seed 1 (no training) and with l1 seed 1
 at 1M. "Before a fall" is the last 2 s. The Mac's episodes are not the pods' start by start, so counts differ a
 little from the evaluations above. One policy seed per case. The script and the clip rule were committed before the
-full replays were read (I had seen 6 starts of one case in a smoke test).*
+full replays were read. Before that commit I had run two smoke tests (4 starts of the 2-duck 14 cm case and 6
+starts of the trained 3-duck case) and seen how each ended; start 3, the first stall clip, was one of those six.*
 
 | case | cooperative | falls | timeouts | timeouts where the whole team stood still |
 |---|---|---|---|---|
@@ -228,51 +232,60 @@ full replays were read (I had seen 6 starts of one case in a smoke test).*
 
 - **Every position falls.** On turns the fallers are 22 outer, 15 middle, 22 inner before training and 16, 11, 24
   after. On straight pushes it is the end ducks: 24 end and 4 middle before training, 19 and 4 after (two ends, one
-  middle, so an end duck falls about three times as often as the middle one).
+  middle, so an end duck falls about 2.4 to 3 times as often as the middle one; only 4 middle falls).
 - **Nearly every duck that falls was touching another duck**: 85 of 87 before training and 71 of 74 after, for a
-  median of 8 to 9 of the last 10 steps, with its nearest neighbour a median of 8 cm away (they start 20 cm apart).
-  At 2 ducks it is 4 of 8 and 5 of 9, at 14 cm apart.
+  median of 8 to 9 of the last 10 steps. Its nearest neighbour comes within a median of 8 cm in those 2 s (typically
+  11 cm; they start 20 cm apart). At 2 ducks it is 4 of 8 and 5 of 9, and the closest approach is 14 cm.
 - **But the ducks crowd in the successes too.** At 3 ducks two ducks are touching in 68% to 71% of the steps of
   successful episodes (81% to 87% in episodes that end in a fall), against 9% at 2 ducks on the 10 cm box and 27%
-  on the 14 cm box. The middle and right-hand ducks touch most (55% to 61% of steps), then the left and middle (40%
-  to 42%). So crowding is the normal state with 3 ducks, and touching alone does not separate a fall from a success.
-- **What does separate them: the end duck goes past the end of the box.** Of the end ducks that fall, 51 of 68
+  on the 14 cm box. The middle and right-hand ducks touch most (55% of steps in successes), then the left and middle
+  (29%). So crowding is the normal state with 3 ducks, and touching alone does not separate a fall from a success.
+- **What goes with a fall more often: an end duck past the end of the box.** Of the end ducks that fall, 51 of 68
   (no training) and 34 of 59 (trained) had their centre beyond the end of the box in the last 2 s, having drifted 6
   to 7 cm outward; among end ducks in successful episodes that ever happens to 14 of 86 and 21 of 126. The faller is
   also turned a median of 14 degrees away from the push direction (1.5 to 2.6 degrees earlier in the episode) and
-  loses touch with the box at some step in 42 of 87 and 50 of 74 falls.
+  loses touch with the box at some step for 42 of 87 and 50 of 74 fallers. Limits: 17 and 25 end fallers never went
+  past the end, and 19 and 15 fallers are middle ducks; going past the end may be a sign of a duck already turned and
+  stumbling, not the cause; the same is seen in the few 2-duck falls (6 of 8 and 8 of 9); and the comparison is with
+  end ducks in successes only.
 
 **2. Why the box slows first.** It slows rather than stops: a median of 2.4 to 3.4 mm per step before a fall
 against 6.7 earlier in the same episodes (the earlier "1 to 2 mm" came from the noisy-start replays). It is not
 turning (about 1 degree per second). By a simple split with thresholds of my choosing: the box is still moving at 3
 mm per step or more in 49 of 86 falls before training and 25 of 73 after; stopped with the ducks pushing the same
-way in 26 and 29; stopped with the ducks turning it against each other in 7 and 15; turning in 3 and 4. The total
-force on the box does not drop (about 7.5 to 8 N before and earlier), but the part of it toward the target halves
+way in 26 and 29; stopped with the ducks turning it against each other in 7 and 15; turning in 3 and 4; hardly any
+push in 1 and 0. The total force on the box does not drop (8.2 and 7.4 N before a fall, 7.8 and 7.7 N earlier), but the part of it toward the target halves
 (4.2 to 4.4 N down to 1.9 to 2.1 N) and one duck is off the box part of the time (2.4 to 2.7 ducks touching it,
 3.0 earlier). So the reading that fits best is: the ducks bunch up, one is turned and slides toward or past an end,
 the push stops pointing at the target, the box slows, and that duck falls. "Pushing against each other" in the
-sense of opposed turning moments is the smaller part (7 to 15 falls). This is a description of what precedes the
+sense of opposed turning moments is the smaller part (7 of 86 and 15 of 73 falls). This is a description of what precedes the
 falls, not a tested cause, and why the ducks bunch up is not established.
 
-**3. Is it the deeper box or the third duck?** The third duck. With 2 ducks and the same policy the 14 cm box gives
-9 falls of 200 against 8 on the 10 cm box. The deeper box does cost something at 2 ducks, but through stalls, not
+**3. Is it the deeper box or the third duck?** Not the deeper box. With 2 ducks and the same policy the 14 cm box
+gives 9 falls of 200 against 8 on the 10 cm box. So the falls come with the 3-duck task, which differs from the
+2-duck one by the third duck and by the longer box (0.48 against 0.28 m) together; these replays do not separate
+those two. It is not the longer episode either: 77 of 86 and 65 of 73 falls happen within 130 steps. The deeper box does cost something at 2 ducks, but through stalls, not
 falls: cooperative success 118 against 132 of 200, timeouts 73 against 59, team stalls 23 against 9 (same policy,
 same starts, no training on the deeper box; one run each, not paired-tested here). At 2 ducks the ducks also touch
 more on the deeper box (27% of steps against 9%).
 
 **4. The team-stands-still timeouts.**
 
-- At 3 ducks 55 of 70 (no training) and 61 of 64 (trained) timeouts are a team stall; with twice the time 0 and 1
-  of them finish. At 2 ducks only 9 of 59 are, and 5 of the 59 finish with twice the time, so the 2-duck timeouts
-  are mostly something else (my earlier guess that they were the same stall was wrong).
+- At 3 ducks 55 of 70 (no training) and 61 of 64 (trained) timeouts are a team stall (27.5% and 30.5% of all 200
+  starts). With twice the time 0 and 1 of all the timeouts finish, and none of the team stalls does. At 2 ducks 9 of
+  59 timeouts are a team stall when the whole 5 s must fit inside the 130-step limit, as counted here, and 18 of 59
+  when the stall only has to begin before the limit (37 of 73 on the 14 cm box); the 3-duck counts barely move (56
+  and 61). So at 2 ducks the stall is a smaller part of the timeouts, but not as small as 9 of 59 suggests, and my
+  earlier guess that the 2-duck timeouts were the same stall is at most partly right.
 - **Every duck uses the stand-still action, and for the rest of the episode.** The team stall begins at a median of
-  step 141 to 151 (anywhere from step 22 to 417) and each duck is then held standing for a median of 320 to 355 of
-  the 444 steps. A duck moves again before the limit in only 5 of 55 and 2 of 61 stalls.
+  step 141 to 151 (anywhere from step 22 to 417) and each duck is then held standing for a median of about 320 to
+  355 of the 444 steps (332 and 345 over all ducks). A duck moves again before the limit in only 5 of 55 and 2 of 61 stalls.
 - **They do not stop together.** The first duck stops for good a median of 43 to 57 steps (9 to 11 s) before the
   last one, against 9 to 11 steps at 2 ducks. After training the outer duck is most often first (33 outer, 18
   middle, 10 inner on turns); before training it is even (16, 18, 19).
 - In successful episodes the stand-still action is hardly used on straight pushes (a median of 0 steps for every
-  duck) and on turns mostly by the outer duck (a median of 12 to 19 steps, about a fifth of the episode).
+  duck) and on turns mostly by the outer duck (a median of 12 to 19 steps, about a fifth of the episode; only 10
+  and 21 such episodes).
 - Where the team stops: a median of 0.23 to 0.30 m from the target, overlap 0.22 to 0.40, angle error 14 to 17
   degrees.
 
@@ -288,9 +301,10 @@ more on the deeper box (27% of steps against 9%).
 | `l1s1_n3a_team_stands_still_start003.gif` | 3 | +35.2 degrees | the whole team stands still from step 141; clip ends 20 s later |
 | `l1s1_n3a_team_stands_still_start011.gif` | 11 | +59.4 degrees | the whole team stands still from step 258; clip ends 20 s later |
 
-The two stall clips are 1.1 and 1.3 MB, a little over the usual 1 MB.
+The two stall clips are 1.3 MB (start 3) and 1.1 MB (start 11), a little over the usual 1 MB.
 
-**What this suggests (nothing done):** the falls are a 3-duck crowding problem, not a box-depth problem. Things
+**What this suggests (nothing done):** the falls are not a box-depth problem; they come with three ducks bunching up
+on the longer box. Things
 worth testing next, each as one change: wider spacing between ducks on the 3-duck box (it is 20 cm, the 2-duck
 spacing); a longer box so an end duck has more room before it runs off the end; and the stand-still action, which
-at 3 ducks ends a third of the episodes with the whole team parked short of the target.
+at 3 ducks ends 28% to 31% of the episodes with the whole team parked short of the target.
