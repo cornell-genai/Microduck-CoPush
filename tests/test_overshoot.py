@@ -306,3 +306,166 @@ def test_recount_script_on_a_hand_made_folder(tmp_path):
     assert len(d["episodes"]) == 3 and {e["category"] for e in d["episodes"]} == {"short", "reached", "overshoot"}
     md = (tmp_path / "recount.md").read_text()
     assert "hand-made" in md and "| 2 | 3 | 1 | 2 | 1 | 1 | 0 |" in md and "N = 3 clean" in md
+
+
+# ── the recount script on f1's push logs (files named by policy label) ─────────
+
+def recount_module():
+    """scripts/rl/overshoot_recount.py loaded as a module (standard library only, it starts nothing)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("overshoot_recount", os.path.join(ROOT, "scripts", "rl", "overshoot_recount.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def hand_ep(i, pl, ok):
+    return {"k": i, "id": i, "success": ok, "cooperative": ok, "reason": "success" if ok else "timeout",
+            "fell": [False, False], "n_ducks": 2, "push_log": pl}
+
+
+def test_push_log_file_names_are_taken_apart():
+    R = recount_module()
+    assert R.parse_name("n3__clean__all.json") == {"label": "n3", "set": "clean", "mode": "all", "kind": "team", "n": 3, "seed": None, "step": None}
+    assert R.parse_name("start__L2__all.json") == {"label": "start", "set": "L2", "mode": "all", "kind": "start", "n": None, "seed": None, "step": None}
+    p = R.parse_name("/some/folder/s1@196608__L2__all.json")
+    assert (p["label"], p["set"], p["mode"], p["kind"], p["seed"], p["step"]) == ("s1@196608", "L2", "all", "pick", 1, 196608)
+    assert R.parse_name("s12@2000000__clean__all.json")["seed"] == 12
+    assert R.parse_name("s4@4000__checks__hold_a.json")["mode"] == "hold_a"          # an evaluation file, same naming
+    assert R.parse_name("my_policy__clean__all.json")["kind"] == "other"
+    for bad in ("results.json", "start__clean.json", "start__clean__all.json.tmp", "s1@4000_clean_all.json"):
+        assert R.parse_name(bad) is None
+
+
+def test_step_counts_in_group_names():
+    R = recount_module()
+    assert [R.short_steps(x) for x in (50000, 200000, 1000000, 2000000, 1500000, 4000, 1536)] == ["50k", "200k", "1M", "2M", "1.5M", "4k", "1,536"]
+
+
+def test_f1_groups_are_the_start_then_each_arm_per_seed_and_pooled():
+    R = recount_module()
+    picks = [{"seed": 1, "arm": "finetune", "budget": 200000, "label": "s1@200000", "step": 196608},
+             {"seed": 2, "arm": "finetune", "budget": 200000, "label": "s2@100000", "step": 98304},
+             {"seed": 3, "arm": "finetune", "budget": 200000, "label": "s3@200000", "step": 196608},
+             {"seed": 4, "arm": "specialist", "budget": 2000000, "label": "s4@1800000", "step": 1794048}]
+    have = ["s4@1800000", "s2@100000", "start", "s1@200000", "s9@50000"]            # seed 3's file is not there; s9 is no pick
+    g = R.f1_groups(have, picks)
+    assert [x["name"] for x in g] == ["starting policy", "fine-tune 200k, seed 1", "fine-tune 200k, seed 2", "fine-tune 200k, seeds pooled",
+                                      "specialist 2M, seed 4", "specialist 2M, seeds pooled", "other: s9@50000"]
+    pooled = g[3]
+    assert pooled["labels"] == ["s1@200000", "s2@100000"] and pooled["seeds"] == [1, 2] and pooled["pooled"] and pooled["steps"] == [196608, 98304]
+    assert g[0]["labels"] == ["start"] and not g[0]["pooled"]
+    assert R.f1_groups([], picks) == []
+
+
+def f1_folder(tmp_path):
+    """A hand-made f1 run folder: the starting policy, two fine-tune picks and one specialist (two ducks, the logs of the
+    tests above), with each seed's picks.json; seed 3 has a pick but no push-log file."""
+    run = tmp_path / "f1"
+    logs = run / "pushlog"
+    logs.mkdir(parents=True)
+
+    def write(label, clean, l2):
+        for key, eps in (("clean", clean), ("L2", l2)):
+            (logs / f"{label}__{key}__all.json").write_text(json.dumps({"label": label, "n": 2, "set": "no/such/set.json", "policy": label + ".zip", "episodes": eps}))
+    good, far, short = (lambda: approach(BEARING)), (lambda: approach(BEARING - 20.0)), (lambda: approach(0.0))
+    write("start", [hand_ep(0, with_ducks(short(), 61), False)], [hand_ep(0, with_ducks(short(), 30), False)])
+    write("s1@200000", [hand_ep(0, with_ducks(good(), 50), True)], [hand_ep(0, with_ducks(far(), 40), False)])
+    write("s2@100000", [hand_ep(0, with_ducks(far(), 40), False)], [hand_ep(0, with_ducks(far(), 61), False)])
+    write("s4@2000000", [hand_ep(0, with_ducks(good(), 61), True)], [hand_ep(0, with_ducks(good(), 61), True)])
+    (logs / "notes.txt").write_text("not a push log")
+    for seed, arm, picks in ((1, "finetune", {"50000": ("s1@50000", 49152, False), "200000": ("s1@200000", 196608, True)}),
+                             (2, "finetune", {"200000": ("s2@100000", 98304, True), "1000000": ("s2@800000", 798720, False)}),
+                             (3, "finetune", {"200000": ("s3@200000", 196608, True)}),
+                             (4, "specialist", {"2000000": ("s4@2000000", 1996800, True)})):
+        d = run / f"s{seed}"
+        d.mkdir()
+        (d / "picks.json").write_text(json.dumps({"seed": seed, "arm": arm, "picks": {
+            b: {"label": lab, "step": st, "push_log": pl} for b, (lab, st, pl) in picks.items()}}))
+    return run
+
+
+def run_recount(*args):
+    run = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "rl", "overshoot_recount.py"), *map(str, args)], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    return run.stdout
+
+
+def test_recount_script_on_a_hand_made_f1_folder(tmp_path):
+    run, out = f1_folder(tmp_path), tmp_path / "recount.json"
+    run_recount("--f1-run", run, "--label", "hand-made f1", "--out", out)
+    d = json.loads(out.read_text())
+    assert d["kind"] == "f1 policy groups" and d["row_header"] == "policy group" and "n" not in d and "ns" not in d
+    assert d["group_order"] == ["starting policy", "fine-tune 200k, seed 1", "fine-tune 200k, seed 2", "fine-tune 200k, seeds pooled",
+                                "specialist 2M, seed 4", "specialist 2M, seeds pooled"]
+    assert d["missing"] == ["s3@200000 clean", "s3@200000 L2"]
+    g = d["groups"]
+    s1, s2, pooled = (g[k]["all"] for k in ("fine-tune 200k, seed 1", "fine-tune 200k, seed 2", "fine-tune 200k, seeds pooled"))
+    assert (s1["replays"], s1["task_success"], s1["old_label"], s1["aim_overshoot"], s1["aim_overshoot_far"], s1["arc_overshoot"]) == (2, 1, 2, 1, 1, 0)
+    assert s1["aim_category"] == {"short": 0, "reached": 1, "overshoot": 1} and s2["aim_category"] == {"short": 0, "reached": 0, "overshoot": 2}
+    for k in ("replays", "task_success", "old_label", "aim_overshoot", "aim_overshoot_far", "arc_overshoot", "past_in_target_at_end"):
+        assert pooled[k] == s1[k] + s2[k], k                                          # a pooled row adds the seeds up
+    assert pooled["aim_category"] == {"short": 0, "reached": 1, "overshoot": 3}
+    assert g["fine-tune 200k, seeds pooled"]["labels"] == ["s1@200000", "s2@100000"] and g["fine-tune 200k, seeds pooled"]["steps"] == [196608, 98304]
+    assert g["starting policy"]["all"]["aim_category"] == {"short": 2, "reached": 0, "overshoot": 0} and g["starting policy"]["n"] == 2
+    assert g["specialist 2M, seed 4"]["all"] == g["specialist 2M, seeds pooled"]["all"]
+    st = g["fine-tune 200k, seeds pooled"]["stand_still"]["aim_overshoot"]["fires"]["whole_episode"]
+    assert (st["episodes"], st["any_still_steps"]) == (3, 21 + 21 + 0)                 # duck_b still from step 40 of 60, twice
+    assert len(d["episodes"]) == 8 and {e["label"] for e in d["episodes"]} == {"start", "s1@200000", "s2@100000", "s4@2000000"}
+    md = (tmp_path / "recount.md").read_text()
+    assert "### fine-tune 200k, seeds pooled" in md and "| replays | 4 | 2 | 2 | 1 | 3 |" in md
+    assert "| fine-tune 200k, seeds pooled | 4 | 1 | 4 | 3 | 3 | 0 |" in md           # the row of the table across groups
+    assert "`s1@200000`, `s2@100000`" in md and "checkpoints 196,608, 98,304 duck steps" in md
+    assert "s3@200000 clean" in md and "| fine-tune 200k, seed 1 | aim overshoot, whole episode | 1 (0) |" in md
+
+
+def test_recount_f1_reads_the_picks_from_the_report_and_checks_the_old_label_rows(tmp_path):
+    """With --f1-results the picks come from results.json, and the old label's stand-still sums are compared with the
+    report's push blocks: equal when the report holds the same sums, reported when one number differs."""
+    R = recount_module()
+    run, out = f1_folder(tmp_path), tmp_path / "recount.json"
+    run_recount("--f1-run", run, "--out", out)
+    d = json.loads(out.read_text())
+
+    def push_block(name):
+        s = d["groups"][name]["stand_still"]["old_label"]
+        return {"stand_still": {"overshoot": {"whole_episode": s["fires"]["whole_episode"], "from_overshoot_on": s["fires"]["from_the_step_on"]},
+                                "no_overshoot": {"whole_episode": s["does_not_fire"]["whole_episode"]}}}
+    res = {"seeds": {str(s): json.loads((run / f"s{s}" / "picks.json").read_text()) for s in (1, 2, 4)},
+           "policies": {"start": {"push": push_block("starting policy")},
+                        "finetune_s1@200000": {"label": "s1@200000", "push": push_block("fine-tune 200k, seed 1")},
+                        "finetune_s2@200000": {"label": "s2@100000", "push": push_block("fine-tune 200k, seed 2")},
+                        "finetune_s1@50000": {"label": "s1@50000"},
+                        "specialist_s4@2000000": {"label": "s4@2000000", "push": push_block("specialist 2M, seed 4")}},
+           "push_by_arm": {"start": push_block("starting policy"), "finetune@200000": push_block("fine-tune 200k, seeds pooled"),
+                           "specialist@2000000": push_block("specialist 2M, seeds pooled")}}
+    path = tmp_path / "results.json"
+    path.write_text(json.dumps(res))
+    assert [p["label"] for p in R.f1_picks(str(run), str(path))] == ["s1@200000", "s2@100000", "s4@2000000"]
+    assert [p["label"] for p in R.f1_picks(str(run))] == ["s1@200000", "s2@100000", "s3@200000", "s4@2000000"]
+    text = run_recount("--f1-run", run, "--f1-results", path, "--out", out)
+    chk = json.loads(out.read_text())["check_against_results_json"]
+    assert chk["compared"] == 6 and chk["differences"] == [] and "6 groups compared, all equal" in text
+    res["push_by_arm"]["finetune@200000"]["stand_still"]["overshoot"]["whole_episode"]["any_still_steps"] += 1
+    path.write_text(json.dumps(res))
+    text = run_recount("--f1-run", run, "--f1-results", path, "--out", out)
+    chk = json.loads(out.read_text())["check_against_results_json"]
+    assert len(chk["differences"]) == 1 and "fine-tune 200k, seeds pooled" in chk["differences"][0] and "1 DIFFERENCES" in text
+    assert "DIFFERENCES: fine-tune 200k, seeds pooled" in (tmp_path / "recount.md").read_text()
+
+
+F1_DRY = os.path.join(ROOT, "runs", "stage3-scaling", "f1-dry")
+
+
+@pytest.mark.skipif(not os.path.isfile(os.path.join(F1_DRY, "results", "results.json")), reason="the f1 dry run is not on this machine (runs/ is git-ignored)")
+def test_recount_on_the_f1_dry_run_agrees_with_its_report(tmp_path):
+    out = tmp_path / "recount.json"
+    run_recount("--f1-run", F1_DRY, "--f1-results", os.path.join(F1_DRY, "results", "results.json"), "--out", out)
+    d = json.loads(out.read_text())
+    assert d["group_order"][0] == "starting policy" and d["check_against_results_json"]["differences"] == []
+    assert d["check_against_results_json"]["compared"] >= 3
+    res = json.load(open(os.path.join(F1_DRY, "results", "results.json")))
+    for name in d["group_order"]:
+        g = d["groups"][name]
+        if g["arm"] == "start":
+            assert g["all"]["replays"] == res["policies"]["start"]["replays"]["episodes"]
