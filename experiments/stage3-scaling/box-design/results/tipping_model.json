@@ -1,0 +1,727 @@
+{
+ "created": "2027-01-01",
+ "machine": {
+  "machine": "arm64",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1"
+ },
+ "rows": [
+  {
+   "n": 1,
+   "config": "current",
+   "file": "experiments/stage3-scaling/configs/n1.yaml",
+   "size_m": [
+    0.28,
+    0.1,
+    0.09
+   ],
+   "mass_kg": 0.45,
+   "kg_per_duck": 0.45,
+   "inertia_long_axis": 0.0006787500000000001,
+   "inertia_short_axis": 0.00324375,
+   "inertia_vertical": 0.0033150000000000002,
+   "box_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "floor_condim": 3,
+   "box_solref": [
+    0.02,
+    1.0
+   ],
+   "box_solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "box_margin": 0.0,
+   "box_priority": 0,
+   "box_solmix": 1.0,
+   "free_joint_damping": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_armature": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_frictionloss": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cone": 0,
+   "impratio": 1.0,
+   "noslip_iterations": 0,
+   "compiled_timestep": 0.002,
+   "run_timestep": 0.005,
+   "gravity": [
+    0.0,
+    0.0,
+    -9.81
+   ],
+   "tilt_limit_deg": 30.0,
+   "max_steps": 115,
+   "static": {
+    "falls_over_alone_at_deg": 48.01279,
+    "centre_rise_m": 0.01897,
+    "work_j": 0.08375,
+    "moment_to_start_nm": 0.22073,
+    "lift_at_far_edge_n": 2.20725
+   },
+   "static_per_duck": {
+    "work_j": 0.08375,
+    "moment_to_start_nm": 0.22073,
+    "lift_at_far_edge_n": 2.20725
+   }
+  },
+  {
+   "n": 2,
+   "config": "current",
+   "file": "experiments/stage3-scaling/configs/n2.yaml",
+   "size_m": [
+    0.28,
+    0.1,
+    0.09
+   ],
+   "mass_kg": 0.6,
+   "kg_per_duck": 0.3,
+   "inertia_long_axis": 0.000905,
+   "inertia_short_axis": 0.004325,
+   "inertia_vertical": 0.00442,
+   "box_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "floor_condim": 3,
+   "box_solref": [
+    0.02,
+    1.0
+   ],
+   "box_solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "box_margin": 0.0,
+   "box_priority": 0,
+   "box_solmix": 1.0,
+   "free_joint_damping": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_armature": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_frictionloss": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cone": 0,
+   "impratio": 1.0,
+   "noslip_iterations": 0,
+   "compiled_timestep": 0.002,
+   "run_timestep": 0.005,
+   "gravity": [
+    0.0,
+    0.0,
+    -9.81
+   ],
+   "tilt_limit_deg": 30.0,
+   "max_steps": 130,
+   "static": {
+    "falls_over_alone_at_deg": 48.01279,
+    "centre_rise_m": 0.01897,
+    "work_j": 0.11166,
+    "moment_to_start_nm": 0.2943,
+    "lift_at_far_edge_n": 2.943
+   },
+   "static_per_duck": {
+    "work_j": 0.05583,
+    "moment_to_start_nm": 0.14715,
+    "lift_at_far_edge_n": 1.4715
+   }
+  },
+  {
+   "n": 3,
+   "config": "current",
+   "file": "experiments/stage3-scaling/configs/n3.yaml",
+   "size_m": [
+    0.48,
+    0.1,
+    0.09
+   ],
+   "mass_kg": 0.9,
+   "kg_per_duck": 0.3,
+   "inertia_long_axis": 0.0013575000000000002,
+   "inertia_short_axis": 0.0178875,
+   "inertia_vertical": 0.01803,
+   "box_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "floor_condim": 3,
+   "box_solref": [
+    0.02,
+    1.0
+   ],
+   "box_solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "box_margin": 0.0,
+   "box_priority": 0,
+   "box_solmix": 1.0,
+   "free_joint_damping": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_armature": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_frictionloss": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cone": 0,
+   "impratio": 1.0,
+   "noslip_iterations": 0,
+   "compiled_timestep": 0.002,
+   "run_timestep": 0.005,
+   "gravity": [
+    0.0,
+    0.0,
+    -9.81
+   ],
+   "tilt_limit_deg": 30.0,
+   "max_steps": 365,
+   "static": {
+    "falls_over_alone_at_deg": 48.01279,
+    "centre_rise_m": 0.01897,
+    "work_j": 0.1675,
+    "moment_to_start_nm": 0.44145,
+    "lift_at_far_edge_n": 4.4145
+   },
+   "static_per_duck": {
+    "work_j": 0.05583,
+    "moment_to_start_nm": 0.14715,
+    "lift_at_far_edge_n": 1.4715
+   }
+  },
+  {
+   "n": 4,
+   "config": "current",
+   "file": "experiments/stage3-scaling/configs/n4.yaml",
+   "size_m": [
+    0.68,
+    0.1,
+    0.09
+   ],
+   "mass_kg": 1.2,
+   "kg_per_duck": 0.3,
+   "inertia_long_axis": 0.00181,
+   "inertia_short_axis": 0.04705000000000001,
+   "inertia_vertical": 0.047240000000000004,
+   "box_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "floor_condim": 3,
+   "box_solref": [
+    0.02,
+    1.0
+   ],
+   "box_solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "box_margin": 0.0,
+   "box_priority": 0,
+   "box_solmix": 1.0,
+   "free_joint_damping": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_armature": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_frictionloss": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cone": 0,
+   "impratio": 1.0,
+   "noslip_iterations": 0,
+   "compiled_timestep": 0.002,
+   "run_timestep": 0.005,
+   "gravity": [
+    0.0,
+    0.0,
+    -9.81
+   ],
+   "tilt_limit_deg": 30.0,
+   "max_steps": 403,
+   "static": {
+    "falls_over_alone_at_deg": 48.01279,
+    "centre_rise_m": 0.01897,
+    "work_j": 0.22333,
+    "moment_to_start_nm": 0.5886,
+    "lift_at_far_edge_n": 5.886
+   },
+   "static_per_duck": {
+    "work_j": 0.05583,
+    "moment_to_start_nm": 0.14715,
+    "lift_at_far_edge_n": 1.4715
+   }
+  },
+  {
+   "n": 5,
+   "config": "current",
+   "file": "experiments/stage3-scaling/configs/n5.yaml",
+   "size_m": [
+    0.88,
+    0.1,
+    0.09
+   ],
+   "mass_kg": 1.5,
+   "kg_per_duck": 0.3,
+   "inertia_long_axis": 0.0022625,
+   "inertia_short_axis": 0.09781250000000001,
+   "inertia_vertical": 0.09805000000000001,
+   "box_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "floor_condim": 3,
+   "box_solref": [
+    0.02,
+    1.0
+   ],
+   "box_solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "box_margin": 0.0,
+   "box_priority": 0,
+   "box_solmix": 1.0,
+   "free_joint_damping": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_armature": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_frictionloss": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cone": 0,
+   "impratio": 1.0,
+   "noslip_iterations": 0,
+   "compiled_timestep": 0.002,
+   "run_timestep": 0.005,
+   "gravity": [
+    0.0,
+    0.0,
+    -9.81
+   ],
+   "tilt_limit_deg": 30.0,
+   "max_steps": 617,
+   "static": {
+    "falls_over_alone_at_deg": 48.01279,
+    "centre_rise_m": 0.01897,
+    "work_j": 0.27916,
+    "moment_to_start_nm": 0.73575,
+    "lift_at_far_edge_n": 7.3575
+   },
+   "static_per_duck": {
+    "work_j": 0.05583,
+    "moment_to_start_nm": 0.14715,
+    "lift_at_far_edge_n": 1.4715
+   }
+  },
+  {
+   "n": 3,
+   "config": "superseded (design 1)",
+   "file": "experiments/stage3-scaling/configs/superseded/n3.yaml",
+   "size_m": [
+    0.48,
+    0.1,
+    0.09
+   ],
+   "mass_kg": 1.2,
+   "kg_per_duck": 0.39999999999999997,
+   "inertia_long_axis": 0.00181,
+   "inertia_short_axis": 0.023849999999999996,
+   "inertia_vertical": 0.024040000000000002,
+   "box_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "floor_condim": 3,
+   "box_solref": [
+    0.02,
+    1.0
+   ],
+   "box_solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "box_margin": 0.0,
+   "box_priority": 0,
+   "box_solmix": 1.0,
+   "free_joint_damping": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_armature": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_frictionloss": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cone": 0,
+   "impratio": 1.0,
+   "noslip_iterations": 0,
+   "compiled_timestep": 0.002,
+   "run_timestep": 0.005,
+   "gravity": [
+    0.0,
+    0.0,
+    -9.81
+   ],
+   "tilt_limit_deg": 30.0,
+   "max_steps": 117,
+   "static": {
+    "falls_over_alone_at_deg": 48.01279,
+    "centre_rise_m": 0.01897,
+    "work_j": 0.22333,
+    "moment_to_start_nm": 0.5886,
+    "lift_at_far_edge_n": 5.886
+   },
+   "static_per_duck": {
+    "work_j": 0.07444,
+    "moment_to_start_nm": 0.1962,
+    "lift_at_far_edge_n": 1.962
+   }
+  },
+  {
+   "n": 4,
+   "config": "superseded (design 1)",
+   "file": "experiments/stage3-scaling/configs/superseded/n4.yaml",
+   "size_m": [
+    0.68,
+    0.1,
+    0.09
+   ],
+   "mass_kg": 1.8,
+   "kg_per_duck": 0.45,
+   "inertia_long_axis": 0.0027150000000000004,
+   "inertia_short_axis": 0.07057500000000001,
+   "inertia_vertical": 0.07086000000000002,
+   "box_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "floor_condim": 3,
+   "box_solref": [
+    0.02,
+    1.0
+   ],
+   "box_solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "box_margin": 0.0,
+   "box_priority": 0,
+   "box_solmix": 1.0,
+   "free_joint_damping": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_armature": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_frictionloss": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cone": 0,
+   "impratio": 1.0,
+   "noslip_iterations": 0,
+   "compiled_timestep": 0.002,
+   "run_timestep": 0.005,
+   "gravity": [
+    0.0,
+    0.0,
+    -9.81
+   ],
+   "tilt_limit_deg": 30.0,
+   "max_steps": 135,
+   "static": {
+    "falls_over_alone_at_deg": 48.01279,
+    "centre_rise_m": 0.01897,
+    "work_j": 0.33499,
+    "moment_to_start_nm": 0.8829,
+    "lift_at_far_edge_n": 8.829
+   },
+   "static_per_duck": {
+    "work_j": 0.08375,
+    "moment_to_start_nm": 0.22073,
+    "lift_at_far_edge_n": 2.20725
+   }
+  },
+  {
+   "n": 5,
+   "config": "superseded (design 1)",
+   "file": "experiments/stage3-scaling/configs/superseded/n5.yaml",
+   "size_m": [
+    0.88,
+    0.1,
+    0.09
+   ],
+   "mass_kg": 2.7,
+   "kg_per_duck": 0.54,
+   "inertia_long_axis": 0.004072500000000001,
+   "inertia_short_axis": 0.1760625,
+   "inertia_vertical": 0.17649,
+   "box_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "floor_condim": 3,
+   "box_solref": [
+    0.02,
+    1.0
+   ],
+   "box_solimp": [
+    0.9,
+    0.95,
+    0.001,
+    0.5,
+    2.0
+   ],
+   "box_margin": 0.0,
+   "box_priority": 0,
+   "box_solmix": 1.0,
+   "free_joint_damping": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_armature": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "free_joint_frictionloss": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cone": 0,
+   "impratio": 1.0,
+   "noslip_iterations": 0,
+   "compiled_timestep": 0.002,
+   "run_timestep": 0.005,
+   "gravity": [
+    0.0,
+    0.0,
+    -9.81
+   ],
+   "tilt_limit_deg": 30.0,
+   "max_steps": 198,
+   "static": {
+    "falls_over_alone_at_deg": 48.01279,
+    "centre_rise_m": 0.01897,
+    "work_j": 0.50249,
+    "moment_to_start_nm": 1.32435,
+    "lift_at_far_edge_n": 13.2435
+   },
+   "static_per_duck": {
+    "work_j": 0.1005,
+    "moment_to_start_nm": 0.26487,
+    "lift_at_far_edge_n": 2.6487
+   }
+  }
+ ]
+}
