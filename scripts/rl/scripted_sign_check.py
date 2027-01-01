@@ -39,9 +39,17 @@ HEADER = ("What this measures: the box's rotation in the first 5 s of a push und
 
 
 def act_of(variant: str, n: int):
+    """turn needed now (degrees) -> the action of n ducks, for "cart", "toward" or "no turn"."""
     if variant == "no turn":
         return lambda e: action_for(0.0, n)
     return lambda e: action_for(e, n, variant)
+
+
+def rotation_toward_deg(box_yaw: float, box_yaw0: float, turn_needed0_deg: float) -> float:
+    """The box's rotation since the start (yaws in radians), in degrees, positive when it is in the direction of the
+    turn needed at the start (turn needed is clockwise positive; a clockwise rotation is a decreasing yaw)."""
+    clockwise = -math.degrees(wrap_angle(box_yaw - box_yaw0))
+    return clockwise * math.copysign(1.0, turn_needed0_deg)
 
 
 def main() -> int:
@@ -64,8 +72,7 @@ def main() -> int:
                 for k in range(1, STEPS + 1):
                     _, _, te, tr, _ = env.step(act(turn_needed_now(env.state)))
                     if k in AT:
-                        clockwise = -math.degrees(wrap_angle(env.state["box"]["yaw"] - yaw0))    # the box's clockwise rotation so far
-                        row["at"][str(k)] = {"rotation_toward_deg": round(clockwise * math.copysign(1.0, tn0), 2),
+                        row["at"][str(k)] = {"rotation_toward_deg": round(rotation_toward_deg(env.state["box"]["yaw"], yaw0, tn0), 2),
                                              "change_in_size_of_turn_needed_deg": round(abs(turn_needed_now(env.state)) - abs(tn0), 2)}
                     if te or tr:
                         row["ended_at_step"] = k
