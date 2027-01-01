@@ -75,6 +75,13 @@ def test_design_summary_on_made_up_cells():
     assert s1["step_limit_config"] == s1["step_limit_used"] == 135 and s1["step_limit_formula"] == 65
     assert s1["window_config_limit"]["step_limit"] == 135 and s1["window_formula_limit"]["step_limit"] == 65
     assert s1["previous_vs_new"]["speed_all_m_step"]["new"] == 0.010           # the recorded speeds sit next to the new ones
+    assert s1["built_at_mass_kg_2026_12_30"] == 1.40 and "built_at_mass_kg_2026_12_30" not in s
+    rows = B.remeasured_limits([s, s1])
+    assert len(rows) == 1 and rows[0]["n"] == 4 and rows[0]["config_step_limit"] == 135 and rows[0]["step_limit_formula_now"] == 65
+    assert rows[0]["speed_all_m_step_2026_12_30"] == 0.006519                   # from results/speeds_n4.json
+    assert rows[0]["step_limit_formula_2026_12_30"] == 100                      # ceil(1.3 x 0.50 / 0.006519), the made-up p90
+    assert rows[0]["built_at_mass_kg_now"] == 1.8 and rows[0]["built_at_mass_kg_2026_12_30"] == 1.40
+    assert B.BUILD_MASS_2026_12_30 == {1: 0.30, 2: 0.60, 3: 1.00, 4: 1.40, 5: 1.80}
 
 
 def test_outputs_are_never_the_shared_files():
@@ -96,11 +103,68 @@ def test_plan_full_and_dry():
     assert full["ns"] == [4, 5] and full["runs"] == 10 and not full["dry_run"]
     assert full["out_json"] == "experiments/stage3-scaling/box-design/results/openloop.json"
     assert full["out_md"] == "experiments/stage3-scaling/box-design/results/openloop.md"
-    assert full["cache_dir"] == "runs/stage3-scaling/box-design/openloop"
+    assert full["cache_dir"] == "runs/stage3-scaling/box-design/built-at-mass"
     dry = B.plan(_args("--dry-run", "--runs", "10", "--tag", "pod"))
     assert dry["ns"] == [4] and dry["runs"] == 2 and dry["tag"] == "pod-dry"
     assert dry["out_json"] == "runs/stage3-scaling/box-design/pod-dry/openloop.json" and dry["out_md"].startswith(dry["cache_dir"])
     assert B.plan(_args("--dry-run", "--ns", "5"))["ns"] == [5]
     assert _args("--workers", "14").workers == 14           # no cap in the script itself
     a = B.run_file("c", 4, 1.2, "hold_a", 3, 50)
-    assert a == "c/n4_m1.200_hold_a_s3_t50.json" and a != B.run_file("c", 4, 1.8, "hold_a", 3, 50)
+    assert a == "c/n4_m1.200_built1.200_hold_a_s3_t50.json" and a != B.run_file("c", 4, 1.8, "hold_a", 3, 50)
+    assert a != "c/n4_m1.200_hold_a_s3_t50.json"            # the name of a record made before the build-at-mass change
+
+
+# ── the simulator is built at the run's mass (two short runs at N = 2) ─────────
+
+def _sim_ready():
+    try:
+        import mujoco  # noqa: F401
+        import onnxruntime  # noqa: F401
+    except Exception:                                                          # noqa: BLE001
+        return False
+    return os.path.isdir(os.path.join(ROOT, "data", "policies", "velstand_v8"))
+
+
+@pytest.fixture
+def worker():
+    """A clean worker state before and after (S._W is module state shared with scaling_setup)."""
+    def close():
+        if S._W.get("env") is not None:
+            S._W["env"].close()
+        S._W.clear()
+    close()
+    yield
+    close()
+
+
+@pytest.mark.skipif(not _sim_ready(), reason="simulator or policies missing")
+def test_at_the_config_mass_the_record_is_scaling_setups(worker):
+    """Built at the config mass, a run is exactly S._speed_job's (the run is reused, only the build differs)."""
+    n, steps = 2, 5
+    mass = B.design_masses(n)["design1"]
+    job = (mass, "hold_a", 1, steps)
+    S._speed_init(n, steps, "clean")
+    ref = S._speed_job(job)
+    S._W["env"].close()
+    B._init(n, steps, mass)
+    r = B._job(job)
+    assert {k: r[k] for k in ref} == ref and len(ref["travel_by_step"]) == steps
+    assert r["built_at_mass_kg"] == mass and r["built_env"] is True
+    assert r["box_invweight0"] == pytest.approx(1 / mass, abs=1e-6)
+    assert B._job(job)["built_env"] is False                 # the same mass again reuses the simulator
+
+
+@pytest.mark.skipif(not _sim_ready(), reason="simulator or policies missing")
+def test_another_mass_rebuilds_and_a_mixed_build_is_refused(worker):
+    n, steps = 2, 5
+    B._init(n, steps, 0.6)
+    B._job((0.6, "all", 0, steps))
+    first = S._W["env"]
+    r = B._job((0.9, "all", 0, steps))                       # another mass: a new simulator, built at 0.9 kg
+    assert S._W["env"] is not first and r["built_env"] is True and r["built_at_mass_kg"] == 0.9
+    assert r["box_invweight0"] == pytest.approx(1 / 0.9, abs=1e-6)
+    B.check_built_at(S._W["env"], 0.9)
+    S._W["env"].sim.set_box_mass(0.6)                        # the mixed setup: built at 0.9 kg, mass set to 0.6 kg
+    assert B.box_weights(S._W["env"])[0] == 0.6
+    with pytest.raises(RuntimeError):
+        B.check_built_at(S._W["env"], 0.6)
