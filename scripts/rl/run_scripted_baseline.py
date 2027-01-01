@@ -5,15 +5,17 @@ Evaluation only. Modelled on scripts/rl/run_z1_zeroshot.py: one simulator per wo
         --modes all held --workers 8 > runs/scripted_gate.log 2>&1
     scripts/rl.sh scripts/rl/run_scripted_baseline.py --dry-run --ns 2 3 --noises clean L2 --modes all held --workers 1
 
-The controller: every duck at full forward speed, every duck turning the way the box has to turn, turn action
--clip(turn needed now / 30 degrees, -1, 1) (copush/scripted_push.py). Its parameters are fixed.
+The controller: every duck at full forward speed and the same turn action, clip(turn needed now / 30 degrees, -1, 1)
+in size (copush/scripted_push.py). --steer picks its sign: cart (the default and the primary variant; the ducks turn
+opposite to the rotation the box needs) or toward (the ducks turn the way the box has to turn). The parameters are
+fixed. Results go to experiments/stage3-scaling/scripted-baseline/results for cart and .../results-toward for toward.
 
 A batch is one (N, set, start noise, mode): mode "all" has every duck active, "hold_a", "hold_b", ... force that duck
 to stand still (--modes held runs one such batch per duck). The start noise (--noises) is applied to the ducks on
 the starts of the one set named by --set: clean = ducks exactly on their spots (S.CLEAN_NOISE), L2 = S.L2_NOISE.
 Episode seed = the set's episode_seed0 + the start's id. Batches are cached in runs/stage3-scaling/scripted/<tag>/evals/,
-so a rerun with the same tag skips finished batches; a cached batch made with another mass, step limit or list of
-starts stops the run (use a new tag). --mass and --max-steps change the box mass and the step limit for one N in this
+so a rerun with the same tag skips finished batches; a cached batch made with another steer variant, mass, step limit
+or list of starts stops the run (use a new tag). --mass and --max-steps change the box mass and the step limit for one N in this
 run only (through S.n_cfg); no config or set file is edited.
 
 Progress of an episode (the definition of scripts/rl/z1_progress.py): the share of the start distance the box covered,
@@ -38,11 +40,12 @@ os.chdir(ROOT)
 
 import scaling_setup as S  # noqa: E402
 from copush.angles import TURN_BIN_NAMES, turn_bin, turn_needed_deg  # noqa: E402
-from copush.scripted_push import PARAMS  # noqa: E402
+from copush.scripted_push import params  # noqa: E402
 from run_z1_zeroshot import cell, ending, pct, sha256  # noqa: E402
 
 RUN = "runs/stage3-scaling/scripted"
-RESULTS = "experiments/stage3-scaling/scripted-baseline/results"
+RESULTS = {"cart": "experiments/stage3-scaling/scripted-baseline/results",
+           "toward": "experiments/stage3-scaling/scripted-baseline/results-toward"}
 NOISE = {"clean": S.CLEAN_NOISE, "L2": S.L2_NOISE}
 STRAIGHT = "-15 to +15"
 BOOT_N, BOOT_SEED = 2000, 0
@@ -67,20 +70,21 @@ def progress_of(start: dict, target: dict, final_dist: float) -> float:
 
 # ── one episode in a worker ─────────────────────────────────────────────────────
 
-def _init(n, key, noise, mass, max_steps):
+def _init(n, key, noise, mass, max_steps, steer):
     import torch
     torch.set_num_threads(1)
     _W.clear()
-    _W.update(n=n, key=key, noise=noise, mass=mass, max_steps=max_steps, env=None, act=None, doc=set_doc(n, key))
+    _W.update(n=n, key=key, noise=noise, mass=mass, max_steps=max_steps, steer=steer, env=None, act=None, doc=set_doc(n, key))
 
 
 def _env():
     """This worker's one simulator (made at the first episode, reused for every later one) and the controller on it."""
     if _W["env"] is None:
-        from copush.env import CoPushEnv, baseline
+        from copush.env import CoPushEnv
+        from copush.scripted_push import ScriptedPush
         cfg = S.n_cfg(_W["n"], mass=_W["mass"], noise=NOISE[_W["noise"]], max_steps=_W["max_steps"])
         _W["env"] = CoPushEnv(cfg, split="eval")
-        _W["act"] = baseline("scripted_push", _W["env"])
+        _W["act"] = ScriptedPush(_W["env"], steer=_W["steer"])
     return _W["env"]
 
 
@@ -99,7 +103,7 @@ def _episode(job):
     es = S.run_episode(env, act, start, doc["episode_seed0"] + start["id"], mode)
     r = S.record(es, start, k)
     trace["end"] = round(turn_needed_now(env.state), 2)
-    r.update(mode=mode, noise=_W["noise"], seed=doc["episode_seed0"] + start["id"],
+    r.update(mode=mode, noise=_W["noise"], steer=_W["act"].steer, seed=doc["episode_seed0"] + start["id"],
              turn_needed_start_deg=round(turn_needed_deg(start, doc["target"]), 3),
              progress=round(progress_of(start, doc["target"], es["final_dist"]), 4),
              ending="success" if es["reason"] == "success" else ending(r),
@@ -114,10 +118,10 @@ def batch_path(run: str, n: int, key: str, noise: str, mode: str) -> str:
     return os.path.join(run, "evals", f"n{n}__{key}__{noise}__{mode}.json")
 
 
-def batches(run: str, n: int, key: str, noise: str, modes: list, ks: list, workers: int, mass, max_steps) -> dict:
+def batches(run: str, n: int, key: str, noise: str, modes: list, ks: list, workers: int, mass, max_steps, steer: str) -> dict:
     """{mode: episodes} for one N and one start noise. Finished batches come from the cache; the rest run in one pool
     (one simulator per worker, reused for every episode and every mode)."""
-    want = {"n": n, "set": S.SETS[key].format(n=n), "noise": noise, "mass_override": mass, "max_steps_override": max_steps, "ks": ks}
+    want = {"n": n, "set": S.SETS[key].format(n=n), "noise": noise, "steer": steer, "mass_override": mass, "max_steps_override": max_steps, "ks": ks}
     out, todo = {}, []
     for mode in modes:
         got = S.read_json(batch_path(run, n, key, noise, mode))
@@ -132,14 +136,14 @@ def batches(run: str, n: int, key: str, noise: str, modes: list, ks: list, worke
     if todo:
         from copush.memguard import cap_workers
         w = min(cap_workers(workers), len(ks))
-        with Pool(w, initializer=_init, initargs=(n, key, noise, mass, max_steps)) as p:
+        with Pool(w, initializer=_init, initargs=(n, key, noise, mass, max_steps, steer)) as p:
             for mode in todo:
                 t0 = time.time()
                 eps = sorted(p.map(_episode, [(mode, k) for k in ks], chunksize=2), key=lambda e: e["k"])
-                S.write_json(batch_path(run, n, key, noise, mode), {**want, "mode": mode, "controller": PARAMS, "workers": w,
+                S.write_json(batch_path(run, n, key, noise, mode), {**want, "mode": mode, "controller": params(steer), "workers": w,
                                                                     "episodes": eps}, indent=None)
                 dt = time.time() - t0
-                log(f"n={n} {key} noise {noise} {mode}: task {sum(e['success'] for e in eps)}/{len(eps)}, cooperative "
+                log(f"n={n} {key} noise {noise} {mode} steer {sorted({e['steer'] for e in eps})}: task {sum(e['success'] for e in eps)}/{len(eps)}, cooperative "
                     f"{sum(e['cooperative'] for e in eps)}, falls {sum(any(e['fell']) for e in eps)}, env box mass "
                     f"{sorted({e['env_box_mass'] for e in eps})} kg, env step limit {sorted({e['env_max_steps'] for e in eps})}, "
                     f"{w} worker{'s' if w > 1 else ''}, {dt:.0f} s ({dt / max(1, len(eps)):.1f} s per episode)")
@@ -235,12 +239,13 @@ def run(a) -> int:
     dry = a.dry_run
     tag = a.tag + ("-dry" if dry else "")
     run_dir = os.path.join(RUN, tag)
-    res = os.path.join(run_dir, "results") if dry else (a.results_dir or RESULTS)
+    res = os.path.join(run_dir, "results") if dry else (a.results_dir or RESULTS[a.steer])
     masses, limits = per_n(a.mass, "mass"), per_n(a.max_steps, "max-steps")
     held_on = "held" in a.modes
-    log(f"scripted baseline start: tag {tag}, N {a.ns}, set {a.set}, noises {a.noises}, modes {a.modes}, up to {a.workers} workers"
+    log(f"scripted baseline start: tag {tag}, steer {a.steer}, N {a.ns}, set {a.set}, noises {a.noises}, modes {a.modes}, up to {a.workers} workers"
         + (" (DRY RUN: first 6 starts per batch, mechanics only)" if dry else ""))
-    out = {"tag": tag, "dry_run": dry, "created": time.strftime("%Y-%m-%d %H:%M:%S"), "controller": PARAMS, "set": a.set,
+    out = {"tag": tag, "dry_run": dry, "created": time.strftime("%Y-%m-%d %H:%M:%S"), "steer": a.steer,
+           "controller": params(a.steer), "set": a.set,
            "noises": a.noises, "modes": a.modes, "workers_requested": a.workers, "machine": S.machine(), "git": git_commit(),
            "command": " ".join(sys.argv),
            "definitions": {
@@ -267,7 +272,8 @@ def run(a) -> int:
         ks = list(range(len(doc["starts"])))[:6 if dry else None]
         ducks = "abcde"[:n]
         modes = ["all"] + ([f"hold_{d}" for d in ducks] if held_on else [])
-        ev = {noise: batches(run_dir, n, a.set, noise, modes, ks, a.workers, masses.get(n), limits.get(n)) for noise in a.noises}
+        ev = {noise: batches(run_dir, n, a.set, noise, modes, ks, a.workers, masses.get(n), limits.get(n), a.steer)
+              for noise in a.noises}
         every = [e for noise in a.noises for m in modes for e in ev[noise][m]]
         env_mass, env_steps = sorted({e["env_box_mass"] for e in every}), sorted({e["env_max_steps"] for e in every})
         r = {"starts_per_batch": len(ks), "mass_override": masses.get(n), "max_steps_override": limits.get(n),
@@ -295,13 +301,14 @@ def run(a) -> int:
 
 def write_md(path: str, out: dict, ns: list, scopes: list, held_on: bool) -> None:
     c = out["controller"]
-    L = [f"# Scripted push baseline: results ({out['tag']})", ""]
+    L = [f"# Scripted push baseline, steer {out['steer']}: results ({out['tag']})", ""]
     if out["dry_run"]:
         L += ["**DRY RUN: 6 starts per batch. These numbers check the mechanics only; they say nothing about performance.**", ""]
     L += [f"Made by `scripts/rl/run_scripted_baseline.py` on {out['created']} (`{out['command']}`), commit "
           f"`{(out['git']['commit'] or 'unknown')[:10]}`" + (" with uncommitted changes to tracked files" if out["git"]["tracked_files_changed"] else "")
-          + f". Controller: every duck forward action {c['forward_action']:+.0f} (full speed), turn action {c['turn_action']} with "
-          f"gain_deg {c['gain_deg']:.0f}; nothing is learned. Set: `{out['set']}`; the start noise named in each row is applied to the ducks.",
+          + f". Controller, steer `{c['steer']}`: every duck forward action {c['forward_action']:+.0f} (full speed), turn action "
+          f"{c['turn_action']} with gain_deg {c['gain_deg']:.0f} ({c['action_convention']}, so the ducks turn {c['ducks_turn']}); "
+          f"nothing is learned. Set: `{out['set']}`; the start noise named in each row is applied to the ducks.",
           "",
           "Counts are episodes, with the rate and its 95% Wilson interval. Cooperative success: the 80% rule and every duck at least "
           "1/(2N) of the contact impulse. Progress: the share of the start distance to the target that the box covered (definition of "
@@ -372,8 +379,10 @@ def main() -> int:
     ap.add_argument("--mass", nargs="*", metavar="N=KG", help="box mass for one N in this run only")
     ap.add_argument("--max-steps", nargs="*", metavar="N=STEPS", help="step limit for one N in this run only")
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--results-dir", help=f"where results.json, results.md and episodes.json go (default {RESULTS}; a dry run "
-                                          "always writes into its run folder)")
+    ap.add_argument("--steer", default="cart", choices=("cart", "toward"),
+                    help="the turn sign: cart = the ducks turn opposite to the rotation the box needs (primary); toward = the same way")
+    ap.add_argument("--results-dir", help=f"where results.json, results.md and episodes.json go (default {RESULTS['cart']} for "
+                                          "cart, results-toward for toward; a dry run always writes into its run folder)")
     ap.add_argument("--dry-run", action="store_true", help="first 6 starts per batch, tag suffixed -dry, results in the run folder")
     a = ap.parse_args()
     a.ns, a.noises = sorted(set(a.ns)), [x for x in ("clean", "L2") if x in a.noises]
