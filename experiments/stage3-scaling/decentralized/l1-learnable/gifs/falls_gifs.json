@@ -1,0 +1,127 @@
+{
+ "rule": "fixed before the full replays were looked at: from this machine's replay of l1 seed 1 at 1M on the 14 cm box (case n3a_s1), (a) the first 4 by start id among episodes that end in a fall within the 444-step limit on a straight push (turn needed within 15 degrees either way), and (b) the first 2 by start id among the episodes still running at step 444 in which every duck was commanded to stand still for 5 s straight before step 444.",
+ "case": "n3a_s1",
+ "machine": "Darwin 27.2.0 arm64",
+ "clips": [
+  {
+   "file": "l1s1_n3a_fall_straight_start006.gif",
+   "kind": "fall_straight",
+   "id": 6,
+   "turn_deg": 4.6,
+   "replay": {
+    "reason": "fall",
+    "steps": 57
+   },
+   "clip": {
+    "reason": "fall",
+    "steps": 57
+   },
+   "clip_step_limit": null,
+   "stall_step": null,
+   "fell_roles": "end duck",
+   "same_as_replay": true,
+   "kb": 548,
+   "under_limit": true
+  },
+  {
+   "file": "l1s1_n3a_fall_straight_start007.gif",
+   "kind": "fall_straight",
+   "id": 7,
+   "turn_deg": -7.5,
+   "replay": {
+    "reason": "fall",
+    "steps": 93
+   },
+   "clip": {
+    "reason": "fall",
+    "steps": 93
+   },
+   "clip_step_limit": null,
+   "stall_step": null,
+   "fell_roles": "end duck",
+   "same_as_replay": true,
+   "kb": 837,
+   "under_limit": true
+  },
+  {
+   "file": "l1s1_n3a_fall_straight_start070.gif",
+   "kind": "fall_straight",
+   "id": 70,
+   "turn_deg": -1.4,
+   "replay": {
+    "reason": "fall",
+    "steps": 44
+   },
+   "clip": {
+    "reason": "fall",
+    "steps": 44
+   },
+   "clip_step_limit": null,
+   "stall_step": null,
+   "fell_roles": "end duck",
+   "same_as_replay": true,
+   "kb": 413,
+   "under_limit": true
+  },
+  {
+   "file": "l1s1_n3a_fall_straight_start073.gif",
+   "kind": "fall_straight",
+   "id": 73,
+   "turn_deg": -5.4,
+   "replay": {
+    "reason": "fall",
+    "steps": 34
+   },
+   "clip": {
+    "reason": "fall",
+    "steps": 34
+   },
+   "clip_step_limit": null,
+   "stall_step": null,
+   "fell_roles": "middle duck",
+   "same_as_replay": true,
+   "kb": 294,
+   "under_limit": true
+  },
+  {
+   "file": "l1s1_n3a_team_stands_still_start003.gif",
+   "kind": "team_stands_still",
+   "id": 3,
+   "turn_deg": 35.2,
+   "replay": {
+    "reason": "timeout",
+    "steps": 888
+   },
+   "clip": {
+    "reason": "timeout",
+    "steps": 241
+   },
+   "clip_step_limit": 241,
+   "stall_step": 141,
+   "fell_roles": "",
+   "same_as_replay": true,
+   "kb": 1268,
+   "under_limit": true
+  },
+  {
+   "file": "l1s1_n3a_team_stands_still_start011.gif",
+   "kind": "team_stands_still",
+   "id": 11,
+   "turn_deg": 59.4,
+   "replay": {
+    "reason": "timeout",
+    "steps": 888
+   },
+   "clip": {
+    "reason": "timeout",
+    "steps": 358
+   },
+   "clip_step_limit": 358,
+   "stall_step": 258,
+   "fell_roles": "",
+   "same_as_replay": true,
+   "kb": 1087,
+   "under_limit": true
+  }
+ ]
+}

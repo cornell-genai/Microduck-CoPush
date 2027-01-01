@@ -1,0 +1,539 @@
+{
+ "outcomes": {
+  "n2_10": {
+   "n": 200,
+   "limit": 130,
+   "coop": 132,
+   "falls": 8,
+   "timeouts": 59,
+   "later_success": 5,
+   "later_fall": 2,
+   "later_none": 52,
+   "stalled": 9,
+   "other": 1,
+   "task_not_coop": 0
+  },
+  "n2_14": {
+   "n": 200,
+   "limit": 130,
+   "coop": 118,
+   "falls": 9,
+   "timeouts": 73,
+   "later_success": 1,
+   "later_fall": 2,
+   "later_none": 68,
+   "stalled": 23,
+   "other": 0,
+   "task_not_coop": 0
+  },
+  "n3a_start": {
+   "n": 200,
+   "limit": 444,
+   "coop": 36,
+   "falls": 86,
+   "timeouts": 70,
+   "later_success": 0,
+   "later_fall": 0,
+   "later_none": 69,
+   "stalled": 55,
+   "other": 1,
+   "task_not_coop": 7
+  },
+  "n3a_s1": {
+   "n": 200,
+   "limit": 444,
+   "coop": 58,
+   "falls": 73,
+   "timeouts": 64,
+   "later_success": 1,
+   "later_fall": 0,
+   "later_none": 63,
+   "stalled": 61,
+   "other": 0,
+   "task_not_coop": 5
+  }
+ },
+ "fallers": {
+  "n2_10": {
+   "falls": 8,
+   "fallers": 8,
+   "roles": {
+    "outer": 3,
+    "middle": 0,
+    "inner": 5,
+    "end": 0,
+    "smiddle": 0
+   },
+   "fall_step": 91.0,
+   "touched": 4,
+   "touch_steps": 1.5,
+   "gap": 0.14,
+   "gap_min": 0.079
+  },
+  "n2_14": {
+   "falls": 9,
+   "fallers": 9,
+   "roles": {
+    "outer": 2,
+    "middle": 0,
+    "inner": 7,
+    "end": 0,
+    "smiddle": 0
+   },
+   "fall_step": 85,
+   "touched": 5,
+   "touch_steps": 3,
+   "gap": 0.142,
+   "gap_min": 0.103
+  },
+  "n3a_start": {
+   "falls": 86,
+   "fallers": 87,
+   "roles": {
+    "outer": 22,
+    "middle": 15,
+    "inner": 22,
+    "end": 24,
+    "smiddle": 4
+   },
+   "fall_step": 83.0,
+   "touched": 85,
+   "touch_steps": 8,
+   "gap": 0.084,
+   "gap_min": 0.024
+  },
+  "n3a_s1": {
+   "falls": 73,
+   "fallers": 74,
+   "roles": {
+    "outer": 16,
+    "middle": 11,
+    "inner": 24,
+    "end": 19,
+    "smiddle": 4
+   },
+   "fall_step": 86,
+   "touched": 71,
+   "touch_steps": 9.0,
+   "gap": 0.079,
+   "gap_min": 0.037
+  }
+ },
+ "touching": {
+  "n2_10": {
+   "successes": 132,
+   "touch_share": 0.08771739130434783,
+   "gap": 0.154,
+   "touch_share_falls": 0.3132867132867133,
+   "pairs": {
+    "1-2": 0.10398386283408977
+   }
+  },
+  "n2_14": {
+   "successes": 118,
+   "touch_share": 0.26606485330799384,
+   "gap": 0.144,
+   "touch_share_falls": 0.4199438202247191,
+   "pairs": {
+    "1-2": 0.27806373891140074
+   }
+  },
+  "n3a_start": {
+   "successes": 43,
+   "touch_share": 0.6842435655994978,
+   "gap": 0.147,
+   "touch_share_falls": 0.8679527238146991,
+   "pairs": {
+    "1-2": 0.4245469522240527,
+    "1-3": 0.025782537067545304,
+    "2-3": 0.6142504118616144
+   }
+  },
+  "n3a_s1": {
+   "successes": 63,
+   "touch_share": 0.7096483318304779,
+   "gap": 0.145,
+   "touch_share_falls": 0.8149922502465831,
+   "pairs": {
+    "1-2": 0.39843379212149976,
+    "1-3": 0.030849549121974372,
+    "2-3": 0.5503084954912197
+   }
+  }
+ },
+ "before_fall_class": {
+  "n2_10": {
+   "box turning (3 deg/s or more)": 2,
+   "box moving (3 mm per step or more)": 1,
+   "box stopped, ducks turning it against each other": 0,
+   "box stopped, ducks pushing the same way": 5,
+   "hardly any push on the box (under 1 N in all)": 0
+  },
+  "n2_14": {
+   "box turning (3 deg/s or more)": 1,
+   "box moving (3 mm per step or more)": 0,
+   "box stopped, ducks turning it against each other": 1,
+   "box stopped, ducks pushing the same way": 7,
+   "hardly any push on the box (under 1 N in all)": 0
+  },
+  "n3a_start": {
+   "box turning (3 deg/s or more)": 3,
+   "box moving (3 mm per step or more)": 49,
+   "box stopped, ducks turning it against each other": 7,
+   "box stopped, ducks pushing the same way": 26,
+   "hardly any push on the box (under 1 N in all)": 1
+  },
+  "n3a_s1": {
+   "box turning (3 deg/s or more)": 4,
+   "box moving (3 mm per step or more)": 25,
+   "box stopped, ducks turning it against each other": 15,
+   "box stopped, ducks pushing the same way": 29,
+   "hardly any push on the box (under 1 N in all)": 0
+  }
+ },
+ "before_fall": {
+  "n2_10": {
+   "n": 8,
+   "cols": [
+    [
+     0.55,
+     8.0175
+    ],
+    [
+     0.6015,
+     4.97
+    ],
+    [
+     1.7,
+     1.9947368421052631
+    ],
+    [
+     3.4864999999999995,
+     5.054747807017545
+    ],
+    [
+     0.35100000000000003,
+     2.8759127086007696
+    ],
+    [
+     0.08225,
+     0.0807
+    ],
+    [
+     0.8220000000000001,
+     0.861
+    ],
+    [
+     19.624000000000002,
+     19.632
+    ],
+    [
+     0.8,
+     1.0
+    ],
+    [
+     18.525,
+     0.7249999999999943
+    ],
+    [
+     0.9499999999999998,
+     1.0000000000000007
+    ],
+    [
+     0.7219666666666666,
+     0.839090568663037
+    ]
+   ],
+   "beyond": 6,
+   "vyaw_max": 1.5
+  },
+  "n2_14": {
+   "n": 9,
+   "cols": [
+    [
+     0.78,
+     9.56
+    ],
+    [
+     0.899,
+     3.958
+    ],
+    [
+     1.1,
+     2.0
+    ],
+    [
+     4.608,
+     4.842051282051282
+    ],
+    [
+     0.05500000000000009,
+     2.92054054054054
+    ],
+    [
+     0.1155,
+     0.1162
+    ],
+    [
+     0.727,
+     0.76
+    ],
+    [
+     15.648,
+     11.711
+    ],
+    [
+     0.8,
+     1.0
+    ],
+    [
+     23.049999999999997,
+     0.8000000000000114
+    ],
+    [
+     0.9999999999999998,
+     1.0000000000000016
+    ],
+    [
+     0.7854066666666667,
+     0.8018205128205128
+    ]
+   ],
+   "beyond": 8,
+   "vyaw_max": 1.5
+  },
+  "n3a_start": {
+   "n": 86,
+   "cols": [
+    [
+     3.385,
+     6.645
+    ],
+    [
+     1.04725,
+     1.57525
+    ],
+    [
+     2.7,
+     3.0
+    ],
+    [
+     8.2405,
+     7.834867941712205
+    ],
+    [
+     1.8599999999999999,
+     4.377217174011813
+    ],
+    [
+     0.38949999999999996,
+     0.41645
+    ],
+    [
+     0.0465,
+     0.026500000000000003
+    ],
+    [
+     11.0955,
+     11.247
+    ],
+    [
+     1.0,
+     1.0
+    ],
+    [
+     13.92499999999999,
+     2.624999999999993
+    ],
+    [
+     0.8999999999999999,
+     1.0000000000000007
+    ],
+    [
+     0.7006933333333334,
+     0.877457722007722
+    ]
+   ],
+   "beyond": 53,
+   "vyaw_max": 1.5
+  },
+  "n3a_s1": {
+   "n": 73,
+   "cols": [
+    [
+     2.4299999999999997,
+     6.67
+    ],
+    [
+     1.2610000000000001,
+     2.104
+    ],
+    [
+     2.4,
+     2.9895833333333335
+    ],
+    [
+     7.347000000000001,
+     7.666170212765959
+    ],
+    [
+     2.0740000000000007,
+     4.181164021164023
+    ],
+    [
+     0.2948,
+     0.3117
+    ],
+    [
+     0.178,
+     0.112
+    ],
+    [
+     21.167,
+     20.47
+    ],
+    [
+     0.9,
+     1.0
+    ],
+    [
+     14.0,
+     1.5
+    ],
+    [
+     0.8999999999999999,
+     1.000000000000001
+    ],
+    [
+     0.6635533333333332,
+     0.8598815789473687
+    ]
+   ],
+   "beyond": 36,
+   "vyaw_max": 1.5
+  }
+ },
+ "stalls": {
+  "n2_10": {
+   "n": 9,
+   "step": 83,
+   "earliest": 70,
+   "latest": 104,
+   "span": 9,
+   "first": {
+    "outer": 8,
+    "middle": 0,
+    "inner": 1,
+    "end": 0,
+    "smiddle": 0
+   },
+   "again": 0,
+   "again2": 0,
+   "dist": 0.1518,
+   "overlap": 0.51,
+   "angle": 7.227
+  },
+  "n2_14": {
+   "n": 23,
+   "step": 87,
+   "earliest": 40,
+   "latest": 105,
+   "span": 11,
+   "first": {
+    "outer": 15,
+    "middle": 0,
+    "inner": 7,
+    "end": 1,
+    "smiddle": 0
+   },
+   "again": 1,
+   "again2": 1,
+   "dist": 0.1849,
+   "overlap": 0.407,
+   "angle": 9.854
+  },
+  "n3a_start": {
+   "n": 55,
+   "step": 151,
+   "earliest": 22,
+   "latest": 417,
+   "span": 57,
+   "first": {
+    "outer": 16,
+    "middle": 18,
+    "inner": 19,
+    "end": 4,
+    "smiddle": 0
+   },
+   "again": 5,
+   "again2": 7,
+   "dist": 0.299,
+   "overlap": 0.222,
+   "angle": 13.681
+  },
+  "n3a_s1": {
+   "n": 61,
+   "step": 141,
+   "earliest": 78,
+   "latest": 306,
+   "span": 43,
+   "first": {
+    "outer": 33,
+    "middle": 18,
+    "inner": 10,
+    "end": 3,
+    "smiddle": 0
+   },
+   "again": 2,
+   "again2": 3,
+   "dist": 0.2298,
+   "overlap": 0.404,
+   "angle": 16.544
+  }
+ },
+ "stand_still_steps": {
+  "n2_10": {
+   "turn": [
+    "49 (8)",
+    "",
+    "47 (0)"
+   ]
+  },
+  "n2_14": {
+   "straight": [
+    "69 (11)",
+    "",
+    ""
+   ],
+   "turn": [
+    "51 (6)",
+    "",
+    "48 (0)"
+   ]
+  },
+  "n3a_start": {
+   "straight": [
+    "355 (35)",
+    "292 (0)",
+    ""
+   ],
+   "turn": [
+    "345 (8)",
+    "350 (23)",
+    "343 (7)"
+   ]
+  },
+  "n3a_s1": {
+   "straight": [
+    "336 (10)",
+    "327 (11)",
+    ""
+   ],
+   "turn": [
+    "344 (33)",
+    "332 (22)",
+    "318 (0)"
+   ]
+  }
+ }
+}
