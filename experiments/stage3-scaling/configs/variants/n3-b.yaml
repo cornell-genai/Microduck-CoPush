@@ -11,7 +11,7 @@
 # are n3.yaml's.
 # The step limit comes from the open-loop speed and the scripted turn rate measured on this box, built at this shape
 # (scripts/rl/box_variants.py size, then writelimit, which rewrites the next line and the three places below).
-# STEP LIMIT: 365, a PLACEHOLDER (the current N = 3 limit, not measured on this box).
+# STEP LIMIT: 368, measured on this box 2027-01-01 (tag pod, x86_64): speed 10.54 mm per step, turn rate 1.45 degrees per second; variants_sizing.json.
 # The controller is not set here, as in n3.yaml.
 name: stage3-n3-b
 base: configs/copush.yaml
@@ -29,13 +29,13 @@ scaling:                                                    # what tests/test_bo
   contact_setback_m: 0.095                                  # from the box centre; 0.045 m behind the rear face, as n3.yaml
   design: constant_load                                     # 0.30 kg per duck; no N-1 window, no N-1 start filter
   mass_kg: 0.90
-  step_limit: 365
-  step_limit_source: "placeholder: the current N = 3 limit, not measured on this box"
+  step_limit: 368
+  step_limit_source: "measured on this box 2027-01-01 (tag pod, x86_64): speed 10.54 mm per step, turn rate 1.45 degrees per second; variants_sizing.json"
 
 overrides:
   env:
     n_ducks: 3
-    max_steps: 365
+    max_steps: 368
     contact_spacing: 0.20
     contact_setback: 0.095                                   # as n3.yaml (the default, written out)
     random: {box_mass: [0.40, 1.00]}                        # inactive (env.randomize is off), as n3.yaml

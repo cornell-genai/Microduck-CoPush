@@ -1,0 +1,161 @@
+{
+ "rule": "first_tipped",
+ "asked": 4,
+ "made": 4,
+ "candidates": 135,
+ "run": "runs/stage3-scaling/tip-eval/n3_policy",
+ "machine": {
+  "machine": "x86_64",
+  "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1+cu128"
+ },
+ "evaluation_machine": {
+  "machine": "x86_64",
+  "mujoco": "3.10.0",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "python": "3.12.4",
+  "stable_baselines3": "2.9.2",
+  "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "torch": "2.9.1+cu128"
+ },
+ "clips": [
+  {
+   "file": "n3_policy_id001_turn+22_box_tipped_step170_peak31_propped.gif",
+   "rule": "first_tipped",
+   "view": "side",
+   "n": 3,
+   "controller": "policy",
+   "config": "experiments/stage3-scaling/configs/n3.yaml",
+   "set": "experiments/test_sets/stage3_n3_checks.json",
+   "id": 1,
+   "turn_deg": 21.7,
+   "evaluation": {
+    "reason": "box_tipped",
+    "steps": 170,
+    "peak_tilt_deg": 30.93,
+    "tipped": true,
+    "propped": true,
+    "tipped_or_propped": true
+   },
+   "replay": {
+    "reason": "box_tipped",
+    "steps": 170,
+    "peak_tilt_deg": 30.93,
+    "tipped": true,
+    "propped": true,
+    "tipped_or_propped": true
+   },
+   "same_as_evaluation": true,
+   "same_peak_tilt": true,
+   "kb": 827,
+   "fps": 5,
+   "width": 360,
+   "under_limit": true
+  },
+  {
+   "file": "n3_policy_id002_turn+30_fall_step110_peak27_propped.gif",
+   "rule": "first_tipped",
+   "view": "side",
+   "n": 3,
+   "controller": "policy",
+   "config": "experiments/stage3-scaling/configs/n3.yaml",
+   "set": "experiments/test_sets/stage3_n3_checks.json",
+   "id": 2,
+   "turn_deg": 30.1,
+   "evaluation": {
+    "reason": "fall",
+    "steps": 110,
+    "peak_tilt_deg": 26.99,
+    "tipped": false,
+    "propped": true,
+    "tipped_or_propped": true
+   },
+   "replay": {
+    "reason": "fall",
+    "steps": 110,
+    "peak_tilt_deg": 26.99,
+    "tipped": false,
+    "propped": true,
+    "tipped_or_propped": true
+   },
+   "same_as_evaluation": true,
+   "same_peak_tilt": true,
+   "kb": 532,
+   "fps": 5,
+   "width": 360,
+   "under_limit": true
+  },
+  {
+   "file": "n3_policy_id003_turn+35_box_tipped_step65_peak31.gif",
+   "rule": "first_tipped",
+   "view": "side",
+   "n": 3,
+   "controller": "policy",
+   "config": "experiments/stage3-scaling/configs/n3.yaml",
+   "set": "experiments/test_sets/stage3_n3_checks.json",
+   "id": 3,
+   "turn_deg": 35.2,
+   "evaluation": {
+    "reason": "box_tipped",
+    "steps": 65,
+    "peak_tilt_deg": 31.36,
+    "tipped": true,
+    "propped": false,
+    "tipped_or_propped": true
+   },
+   "replay": {
+    "reason": "box_tipped",
+    "steps": 65,
+    "peak_tilt_deg": 31.36,
+    "tipped": true,
+    "propped": false,
+    "tipped_or_propped": true
+   },
+   "same_as_evaluation": true,
+   "same_peak_tilt": true,
+   "kb": 343,
+   "fps": 5,
+   "width": 360,
+   "under_limit": true
+  },
+  {
+   "file": "n3_policy_id004_turn+18_box_tipped_step35_peak31_propped.gif",
+   "rule": "first_tipped",
+   "view": "side",
+   "n": 3,
+   "controller": "policy",
+   "config": "experiments/stage3-scaling/configs/n3.yaml",
+   "set": "experiments/test_sets/stage3_n3_checks.json",
+   "id": 4,
+   "turn_deg": 18.2,
+   "evaluation": {
+    "reason": "box_tipped",
+    "steps": 35,
+    "peak_tilt_deg": 30.59,
+    "tipped": true,
+    "propped": true,
+    "tipped_or_propped": true
+   },
+   "replay": {
+    "reason": "box_tipped",
+    "steps": 35,
+    "peak_tilt_deg": 30.59,
+    "tipped": true,
+    "propped": true,
+    "tipped_or_propped": true
+   },
+   "same_as_evaluation": true,
+   "same_peak_tilt": true,
+   "kb": 175,
+   "fps": 5,
+   "width": 360,
+   "under_limit": true
+  }
+ ]
+}

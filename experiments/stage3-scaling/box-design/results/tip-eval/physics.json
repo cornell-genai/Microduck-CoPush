@@ -1,0 +1,808 @@
+{
+ "created": "2027-01-01",
+ "formula": "slide: mu m g; tip: m g a / h; critical height: a / mu; falls over by itself past atan(a / c)",
+ "rows": [
+  {
+   "config": "experiments/stage3-scaling/configs/n2.yaml",
+   "n_ducks": 2,
+   "machine": {
+    "machine": "x86_64",
+    "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.4",
+    "mujoco": "3.10.0",
+    "stable_baselines3": "2.9.2",
+    "numpy": "2.4.1",
+    "onnxruntime": "1.24.4",
+    "torch": "2.9.1+cu128"
+   },
+   "size_m": [
+    0.28,
+    0.1,
+    0.09
+   ],
+   "box_geom_size_m": [
+    0.28,
+    0.1,
+    0.09
+   ],
+   "box_geoms": 1,
+   "mass_kg": 0.6,
+   "config_mass_kg": 0.6,
+   "com_body_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "com_height_m": 0.045,
+   "arm_push_plus_y_m": 0.05,
+   "arm_push_minus_y_m": 0.05,
+   "inertia_principal_kg_m2": [
+    0.000905,
+    0.004325,
+    0.00442
+   ],
+   "inertia_long_axis_kg_m2": 0.000905,
+   "inertia_about_front_bottom_edge_kg_m2": 0.00362,
+   "floor_friction_contacts": [
+    1.0
+   ],
+   "floor_contacts": 4,
+   "floor_friction_by_geom_rule": 1.0,
+   "box_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "duck_box_friction_by_geom_rule": [
+    1.0
+   ],
+   "gravity": 9.81,
+   "tilt_limit_deg": 30.0,
+   "max_steps": 130,
+   "floor_friction": 1.0,
+   "floor_friction_source": "the box's floor contacts after a reset",
+   "statics": [
+    {
+     "slide_force_n": 5.886,
+     "critical_height_m": 0.05,
+     "critical_height_share_of_box_height": 0.5555555555555556,
+     "a_push_on_the_face_can_tip_it_first": true,
+     "tip_force_at_top_n": 3.27,
+     "self_fall_deg": 48.01278750418334,
+     "by_height": [
+      {
+       "h_m": 0.01,
+       "tip_force_n": 29.43,
+       "tip_over_slide": 5.0,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.02,
+       "tip_force_n": 14.715,
+       "tip_over_slide": 2.5,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.03,
+       "tip_force_n": 9.81,
+       "tip_over_slide": 1.6666666666666667,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.04,
+       "tip_force_n": 7.3575,
+       "tip_over_slide": 1.25,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.05,
+       "tip_force_n": 5.886,
+       "tip_over_slide": 1.0,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.06,
+       "tip_force_n": 4.905,
+       "tip_over_slide": 0.8333333333333334,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.07,
+       "tip_force_n": 4.204285714285714,
+       "tip_over_slide": 0.7142857142857143,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.08,
+       "tip_force_n": 3.67875,
+       "tip_over_slide": 0.625,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.09,
+       "tip_force_n": 3.27,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     ],
+     "push": "either long face",
+     "arm_m": 0.05
+    }
+   ],
+   "measured": [
+    {
+     "label": "n2_policy",
+     "n_ducks": 2,
+     "controller": "policy",
+     "push_height_typical_m": 0.0901,
+     "push_height_typical_before_tilt_m": 0.0901,
+     "push_height_max_m": 0.1282,
+     "tipped_or_propped": "7/200 (3.5%, 1.7 to 7.0)",
+     "before": {
+      "either long face": {
+       "h_m": 0.0901,
+       "tip_force_n": 3.2663706992230854,
+       "tip_over_slide": 0.5549389567147615,
+       "tips_first": true
+      }
+     },
+     "all": {
+      "either long face": {
+       "h_m": 0.0901,
+       "tip_force_n": 3.2663706992230854,
+       "tip_over_slide": 0.5549389567147615,
+       "tips_first": true
+      }
+     }
+    },
+    {
+     "label": "n2_scripted_toward",
+     "n_ducks": 2,
+     "controller": "scripted_toward",
+     "push_height_typical_m": 0.09,
+     "push_height_typical_before_tilt_m": 0.09,
+     "push_height_max_m": 0.1279,
+     "tipped_or_propped": "2/200 (1.0%, 0.3 to 3.6)",
+     "before": {
+      "either long face": {
+       "h_m": 0.09,
+       "tip_force_n": 3.27,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     },
+     "all": {
+      "either long face": {
+       "h_m": 0.09,
+       "tip_force_n": 3.27,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     }
+    },
+    {
+     "label": "n2_scripted_toward_365",
+     "n_ducks": 2,
+     "controller": "scripted_toward",
+     "push_height_typical_m": 0.09,
+     "push_height_typical_before_tilt_m": 0.09,
+     "push_height_max_m": 0.1279,
+     "tipped_or_propped": "3/200 (1.5%, 0.5 to 4.3)",
+     "before": {
+      "either long face": {
+       "h_m": 0.09,
+       "tip_force_n": 3.27,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     },
+     "all": {
+      "either long face": {
+       "h_m": 0.09,
+       "tip_force_n": 3.27,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "config": "experiments/stage3-scaling/configs/n3.yaml",
+   "n_ducks": 3,
+   "machine": {
+    "machine": "x86_64",
+    "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.4",
+    "mujoco": "3.10.0",
+    "stable_baselines3": "2.9.2",
+    "numpy": "2.4.1",
+    "onnxruntime": "1.24.4",
+    "torch": "2.9.1+cu128"
+   },
+   "size_m": [
+    0.48,
+    0.1,
+    0.09
+   ],
+   "box_geom_size_m": [
+    0.48,
+    0.1,
+    0.09
+   ],
+   "box_geoms": 1,
+   "mass_kg": 0.9,
+   "config_mass_kg": 0.9,
+   "com_body_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "com_height_m": 0.045,
+   "arm_push_plus_y_m": 0.05,
+   "arm_push_minus_y_m": 0.05,
+   "inertia_principal_kg_m2": [
+    0.0013575000000000002,
+    0.0178875,
+    0.01803
+   ],
+   "inertia_long_axis_kg_m2": 0.0013575000000000002,
+   "inertia_about_front_bottom_edge_kg_m2": 0.005430000000000001,
+   "floor_friction_contacts": [
+    1.0
+   ],
+   "floor_contacts": 4,
+   "floor_friction_by_geom_rule": 1.0,
+   "box_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "duck_box_friction_by_geom_rule": [
+    1.0
+   ],
+   "gravity": 9.81,
+   "tilt_limit_deg": 30.0,
+   "max_steps": 365,
+   "floor_friction": 1.0,
+   "floor_friction_source": "the box's floor contacts after a reset",
+   "statics": [
+    {
+     "slide_force_n": 8.829,
+     "critical_height_m": 0.05,
+     "critical_height_share_of_box_height": 0.5555555555555556,
+     "a_push_on_the_face_can_tip_it_first": true,
+     "tip_force_at_top_n": 4.905000000000001,
+     "self_fall_deg": 48.01278750418334,
+     "by_height": [
+      {
+       "h_m": 0.01,
+       "tip_force_n": 44.145,
+       "tip_over_slide": 5.0,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.02,
+       "tip_force_n": 22.0725,
+       "tip_over_slide": 2.5,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.03,
+       "tip_force_n": 14.715000000000003,
+       "tip_over_slide": 1.6666666666666667,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.04,
+       "tip_force_n": 11.03625,
+       "tip_over_slide": 1.25,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.05,
+       "tip_force_n": 8.829,
+       "tip_over_slide": 1.0,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.06,
+       "tip_force_n": 7.357500000000002,
+       "tip_over_slide": 0.8333333333333334,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.07,
+       "tip_force_n": 6.3064285714285715,
+       "tip_over_slide": 0.7142857142857143,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.08,
+       "tip_force_n": 5.518125,
+       "tip_over_slide": 0.625,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.09,
+       "tip_force_n": 4.905000000000001,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     ],
+     "push": "either long face",
+     "arm_m": 0.05
+    }
+   ],
+   "measured": [
+    {
+     "label": "n3_policy",
+     "n_ducks": 3,
+     "controller": "policy",
+     "push_height_typical_m": 0.0885,
+     "push_height_typical_before_tilt_m": 0.0899,
+     "push_height_max_m": 0.1221,
+     "tipped_or_propped": "135/200 (67.5%, 60.7 to 73.6)",
+     "before": {
+      "either long face": {
+       "h_m": 0.0899,
+       "tip_force_n": 4.910456062291436,
+       "tip_over_slide": 0.5561735261401558,
+       "tips_first": true
+      }
+     },
+     "all": {
+      "either long face": {
+       "h_m": 0.0885,
+       "tip_force_n": 4.98813559322034,
+       "tip_over_slide": 0.5649717514124294,
+       "tips_first": true
+      }
+     }
+    },
+    {
+     "label": "n3_scripted_toward",
+     "n_ducks": 3,
+     "controller": "scripted_toward",
+     "push_height_typical_m": 0.09,
+     "push_height_typical_before_tilt_m": 0.09,
+     "push_height_max_m": 0.107,
+     "tipped_or_propped": "15/200 (7.5%, 4.6 to 12.0)",
+     "before": {
+      "either long face": {
+       "h_m": 0.09,
+       "tip_force_n": 4.905000000000001,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     },
+     "all": {
+      "either long face": {
+       "h_m": 0.09,
+       "tip_force_n": 4.905000000000001,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "config": "experiments/stage3-scaling/configs/variants/n3-a.yaml",
+   "n_ducks": 3,
+   "machine": {
+    "machine": "x86_64",
+    "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.4",
+    "mujoco": "3.10.0",
+    "stable_baselines3": "2.9.2",
+    "numpy": "2.4.1",
+    "onnxruntime": "1.24.4",
+    "torch": "2.9.1+cu128"
+   },
+   "size_m": [
+    0.48,
+    0.14,
+    0.09
+   ],
+   "box_geom_size_m": [
+    0.48,
+    0.14,
+    0.09
+   ],
+   "box_geoms": 1,
+   "mass_kg": 0.9,
+   "config_mass_kg": 0.9,
+   "com_body_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "com_height_m": 0.045,
+   "arm_push_plus_y_m": 0.07,
+   "arm_push_minus_y_m": 0.07,
+   "inertia_principal_kg_m2": [
+    0.0020775000000000004,
+    0.0178875,
+    0.01875
+   ],
+   "inertia_long_axis_kg_m2": 0.0020775000000000004,
+   "inertia_about_front_bottom_edge_kg_m2": 0.008310000000000001,
+   "floor_friction_contacts": [
+    1.0
+   ],
+   "floor_contacts": 4,
+   "floor_friction_by_geom_rule": 1.0,
+   "box_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "duck_box_friction_by_geom_rule": [
+    1.0
+   ],
+   "gravity": 9.81,
+   "tilt_limit_deg": 30.0,
+   "max_steps": 365,
+   "floor_friction": 1.0,
+   "floor_friction_source": "the box's floor contacts after a reset",
+   "statics": [
+    {
+     "slide_force_n": 8.829,
+     "critical_height_m": 0.07,
+     "critical_height_share_of_box_height": 0.7777777777777779,
+     "a_push_on_the_face_can_tip_it_first": true,
+     "tip_force_at_top_n": 6.867000000000001,
+     "self_fall_deg": 57.264773727892404,
+     "by_height": [
+      {
+       "h_m": 0.01,
+       "tip_force_n": 61.803000000000004,
+       "tip_over_slide": 7.000000000000001,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.02,
+       "tip_force_n": 30.901500000000002,
+       "tip_over_slide": 3.5000000000000004,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.03,
+       "tip_force_n": 20.601000000000003,
+       "tip_over_slide": 2.3333333333333335,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.04,
+       "tip_force_n": 15.450750000000001,
+       "tip_over_slide": 1.7500000000000002,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.05,
+       "tip_force_n": 12.360600000000002,
+       "tip_over_slide": 1.4000000000000001,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.06,
+       "tip_force_n": 10.300500000000001,
+       "tip_over_slide": 1.1666666666666667,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.07,
+       "tip_force_n": 8.829,
+       "tip_over_slide": 1.0,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.08,
+       "tip_force_n": 7.7253750000000005,
+       "tip_over_slide": 0.8750000000000001,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.09,
+       "tip_force_n": 6.867000000000001,
+       "tip_over_slide": 0.7777777777777779,
+       "tips_first": true
+      }
+     ],
+     "push": "either long face",
+     "arm_m": 0.07
+    }
+   ],
+   "measured": []
+  },
+  {
+   "config": "experiments/stage3-scaling/configs/variants/n3-b.yaml",
+   "n_ducks": 3,
+   "machine": {
+    "machine": "x86_64",
+    "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.4",
+    "mujoco": "3.10.0",
+    "stable_baselines3": "2.9.2",
+    "numpy": "2.4.1",
+    "onnxruntime": "1.24.4",
+    "torch": "2.9.1+cu128"
+   },
+   "size_m": [
+    0.48,
+    0.1,
+    0.09
+   ],
+   "box_geom_size_m": [
+    0.48,
+    0.1,
+    0.09
+   ],
+   "box_geoms": 1,
+   "mass_kg": 0.9,
+   "config_mass_kg": 0.9,
+   "com_body_m": [
+    0.0,
+    0.0,
+    -0.025
+   ],
+   "com_height_m": 0.019999999999999997,
+   "arm_push_plus_y_m": 0.05,
+   "arm_push_minus_y_m": 0.05,
+   "inertia_principal_kg_m2": [
+    0.0012,
+    0.01773,
+    0.01803
+   ],
+   "inertia_long_axis_kg_m2": 0.0012,
+   "inertia_about_front_bottom_edge_kg_m2": 0.00381,
+   "floor_friction_contacts": [
+    1.0
+   ],
+   "floor_contacts": 4,
+   "floor_friction_by_geom_rule": 1.0,
+   "box_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "duck_box_friction_by_geom_rule": [
+    1.0
+   ],
+   "gravity": 9.81,
+   "tilt_limit_deg": 30.0,
+   "max_steps": 365,
+   "floor_friction": 1.0,
+   "floor_friction_source": "the box's floor contacts after a reset",
+   "statics": [
+    {
+     "slide_force_n": 8.829,
+     "critical_height_m": 0.05,
+     "critical_height_share_of_box_height": 0.5555555555555556,
+     "a_push_on_the_face_can_tip_it_first": true,
+     "tip_force_at_top_n": 4.905000000000001,
+     "self_fall_deg": 68.1985905136482,
+     "by_height": [
+      {
+       "h_m": 0.01,
+       "tip_force_n": 44.145,
+       "tip_over_slide": 5.0,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.02,
+       "tip_force_n": 22.0725,
+       "tip_over_slide": 2.5,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.03,
+       "tip_force_n": 14.715000000000003,
+       "tip_over_slide": 1.6666666666666667,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.04,
+       "tip_force_n": 11.03625,
+       "tip_over_slide": 1.25,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.05,
+       "tip_force_n": 8.829,
+       "tip_over_slide": 1.0,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.06,
+       "tip_force_n": 7.357500000000002,
+       "tip_over_slide": 0.8333333333333334,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.07,
+       "tip_force_n": 6.3064285714285715,
+       "tip_over_slide": 0.7142857142857143,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.08,
+       "tip_force_n": 5.518125,
+       "tip_over_slide": 0.625,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.09,
+       "tip_force_n": 4.905000000000001,
+       "tip_over_slide": 0.5555555555555556,
+       "tips_first": true
+      }
+     ],
+     "push": "either long face",
+     "arm_m": 0.05
+    }
+   ],
+   "measured": []
+  },
+  {
+   "config": "experiments/stage3-scaling/configs/variants/n3-c.yaml",
+   "n_ducks": 3,
+   "machine": {
+    "machine": "x86_64",
+    "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.4",
+    "mujoco": "3.10.0",
+    "stable_baselines3": "2.9.2",
+    "numpy": "2.4.1",
+    "onnxruntime": "1.24.4",
+    "torch": "2.9.1+cu128"
+   },
+   "size_m": [
+    0.48,
+    0.14,
+    0.09
+   ],
+   "box_geom_size_m": [
+    0.48,
+    0.14,
+    0.09
+   ],
+   "box_geoms": 1,
+   "mass_kg": 0.9,
+   "config_mass_kg": 0.9,
+   "com_body_m": [
+    0.0,
+    0.0,
+    -0.025
+   ],
+   "com_height_m": 0.019999999999999997,
+   "arm_push_plus_y_m": 0.07,
+   "arm_push_minus_y_m": 0.07,
+   "inertia_principal_kg_m2": [
+    0.0019200000000000003,
+    0.01773,
+    0.01875
+   ],
+   "inertia_long_axis_kg_m2": 0.0019200000000000003,
+   "inertia_about_front_bottom_edge_kg_m2": 0.0066900000000000015,
+   "floor_friction_contacts": [
+    1.0
+   ],
+   "floor_contacts": 4,
+   "floor_friction_by_geom_rule": 1.0,
+   "box_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "floor_geom_friction": [
+    1.0,
+    0.005,
+    0.0001
+   ],
+   "box_condim": 3,
+   "duck_box_friction_by_geom_rule": [
+    1.0
+   ],
+   "gravity": 9.81,
+   "tilt_limit_deg": 30.0,
+   "max_steps": 365,
+   "floor_friction": 1.0,
+   "floor_friction_source": "the box's floor contacts after a reset",
+   "statics": [
+    {
+     "slide_force_n": 8.829,
+     "critical_height_m": 0.07,
+     "critical_height_share_of_box_height": 0.7777777777777779,
+     "a_push_on_the_face_can_tip_it_first": true,
+     "tip_force_at_top_n": 6.867000000000001,
+     "self_fall_deg": 74.05460409907715,
+     "by_height": [
+      {
+       "h_m": 0.01,
+       "tip_force_n": 61.803000000000004,
+       "tip_over_slide": 7.000000000000001,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.02,
+       "tip_force_n": 30.901500000000002,
+       "tip_over_slide": 3.5000000000000004,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.03,
+       "tip_force_n": 20.601000000000003,
+       "tip_over_slide": 2.3333333333333335,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.04,
+       "tip_force_n": 15.450750000000001,
+       "tip_over_slide": 1.7500000000000002,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.05,
+       "tip_force_n": 12.360600000000002,
+       "tip_over_slide": 1.4000000000000001,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.06,
+       "tip_force_n": 10.300500000000001,
+       "tip_over_slide": 1.1666666666666667,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.07,
+       "tip_force_n": 8.829,
+       "tip_over_slide": 1.0,
+       "tips_first": false
+      },
+      {
+       "h_m": 0.08,
+       "tip_force_n": 7.7253750000000005,
+       "tip_over_slide": 0.8750000000000001,
+       "tips_first": true
+      },
+      {
+       "h_m": 0.09,
+       "tip_force_n": 6.867000000000001,
+       "tip_over_slide": 0.7777777777777779,
+       "tips_first": true
+      }
+     ],
+     "push": "either long face",
+     "arm_m": 0.07
+    }
+   ],
+   "measured": []
+  }
+ ]
+}

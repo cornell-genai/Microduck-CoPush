@@ -20,7 +20,7 @@ check_set: experiments/test_sets/variants/stage3_n3b_checks.json
 overrides:
   env:
     n_ducks: 3
-    max_steps: 365
+    max_steps: 368
     contact_spacing: 0.2
     random:
       box_mass: [0.4, 1.0]

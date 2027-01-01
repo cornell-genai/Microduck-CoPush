@@ -26,7 +26,7 @@
   "yaw": 90.0
  },
  "layout": "overnight",
- "max_steps": 365,
+ "max_steps": 444,
  "contact_spacing": 0.2,
  "contact_setback": 0.115,
  "range": {
@@ -52,8 +52,8 @@
   "n_minus_1_reach_m": 0.0,
   "n_minus_1_held": null,
   "n_minus_1_speed_m_step": null,
-  "step_limit": 365,
-  "rule_step_limit": 365,
+  "step_limit": 444,
+  "rule_step_limit": 444,
   "examined": 220,
   "removed_by_reach": 0,
   "removed_ids": [],
@@ -1874,5 +1874,11 @@
    "y": -0.1073,
    "yaw": 110.422
   }
- ]
+ ],
+ "step_limit_written": {
+  "date": "2027-01-01",
+  "from": "experiments/stage3-scaling/box-design/results/variants_sizing.json",
+  "was": 365,
+  "note": "the set was built with the placeholder limit; the starts do not depend on the limit"
+ }
 }

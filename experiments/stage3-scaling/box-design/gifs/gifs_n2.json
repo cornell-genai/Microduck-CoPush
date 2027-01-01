@@ -1,0 +1,95 @@
+{
+ "rule": "first_tipped",
+ "asked": 2,
+ "made": 2,
+ "candidates": 7,
+ "run": "runs/stage3-scaling/tip-eval/n2_policy",
+ "machine": {
+  "machine": "x86_64",
+  "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1+cu128"
+ },
+ "evaluation_machine": {
+  "machine": "x86_64",
+  "mujoco": "3.10.0",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "python": "3.12.4",
+  "stable_baselines3": "2.9.2",
+  "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "torch": "2.9.1+cu128"
+ },
+ "clips": [
+  {
+   "file": "n2_policy_id003_turn+35_timeout_step130_peak22_propped.gif",
+   "rule": "first_tipped",
+   "view": "side",
+   "n": 2,
+   "controller": "policy",
+   "config": "experiments/stage3-scaling/configs/n2.yaml",
+   "set": "experiments/test_sets/stage3_n2_checks.json",
+   "id": 3,
+   "turn_deg": 35.2,
+   "evaluation": {
+    "reason": "timeout",
+    "steps": 130,
+    "peak_tilt_deg": 21.6,
+    "tipped": false,
+    "propped": true,
+    "tipped_or_propped": true
+   },
+   "replay": {
+    "reason": "timeout",
+    "steps": 130,
+    "peak_tilt_deg": 21.6,
+    "tipped": false,
+    "propped": true,
+    "tipped_or_propped": true
+   },
+   "same_as_evaluation": true,
+   "same_peak_tilt": true,
+   "kb": 590,
+   "fps": 5,
+   "width": 360,
+   "under_limit": true
+  },
+  {
+   "file": "n2_policy_id020_turn+40_box_tipped_step103_peak33.gif",
+   "rule": "first_tipped",
+   "view": "side",
+   "n": 2,
+   "controller": "policy",
+   "config": "experiments/stage3-scaling/configs/n2.yaml",
+   "set": "experiments/test_sets/stage3_n2_checks.json",
+   "id": 20,
+   "turn_deg": 40.2,
+   "evaluation": {
+    "reason": "box_tipped",
+    "steps": 103,
+    "peak_tilt_deg": 33.01,
+    "tipped": true,
+    "propped": false,
+    "tipped_or_propped": true
+   },
+   "replay": {
+    "reason": "box_tipped",
+    "steps": 103,
+    "peak_tilt_deg": 33.01,
+    "tipped": true,
+    "propped": false,
+    "tipped_or_propped": true
+   },
+   "same_as_evaluation": true,
+   "same_peak_tilt": true,
+   "kb": 575,
+   "fps": 5,
+   "width": 360,
+   "under_limit": true
+  }
+ ]
+}
