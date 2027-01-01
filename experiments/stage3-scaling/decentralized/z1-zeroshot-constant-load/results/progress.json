@@ -1,0 +1,133 @@
+{
+ "1": {
+  "episodes": 400,
+  "start_dist_p50": 0.6808024034182018,
+  "progress_p10": 0.3740373066810556,
+  "progress_p50": 0.5462754968919853,
+  "progress_p90": 0.6326006844044093,
+  "share_covered_p50": 0.7811437560671116,
+  "scripted_reach_m": 0.878715,
+  "scripted_speed_m_step": 0.007641,
+  "final_overlap_mean": 0.6154962500000005,
+  "episodes_with_zero_overlap": 12
+ },
+ "2": {
+  "episodes": 400,
+  "start_dist_p50": 0.7072218657535979,
+  "progress_p10": 0.42494324453143,
+  "progress_p50": 0.6280259886088678,
+  "progress_p90": 0.7448395539443797,
+  "share_covered_p50": 0.9223344060096812,
+  "scripted_reach_m": 0.9961899999999999,
+  "scripted_speed_m_step": 0.007663,
+  "final_overlap_mean": 0.7948357500000003,
+  "episodes_with_zero_overlap": 36
+ },
+ "3": {
+  "episodes": 400,
+  "start_dist_p50": 0.6808024034182018,
+  "progress_p10": 0.09384099902532173,
+  "progress_p50": 0.23022074364630074,
+  "progress_p90": 0.5682013717625815,
+  "share_covered_p50": 0.35829387777660016,
+  "scripted_reach_m": 3.81425,
+  "scripted_speed_m_step": 0.01045,
+  "final_overlap_mean": 0.1398305,
+  "episodes_with_zero_overlap": 276
+ },
+ "4": {
+  "episodes": 400,
+  "start_dist_p50": 0.6808024034182018,
+  "progress_p10": 0.0601691528997923,
+  "progress_p50": 0.14152511044749883,
+  "progress_p90": 0.461385955861081,
+  "share_covered_p50": 0.2166886606781623,
+  "scripted_reach_m": 4.733638,
+  "scripted_speed_m_step": 0.011746,
+  "final_overlap_mean": 0.10283800000000001,
+  "episodes_with_zero_overlap": 289
+ },
+ "5": {
+  "episodes": 400,
+  "start_dist_p50": 0.6808024034182018,
+  "progress_p10": 0.054356307103052504,
+  "progress_p50": 0.13433391194220812,
+  "progress_p90": 0.4442307149766941,
+  "share_covered_p50": 0.20960431220971776,
+  "scripted_reach_m": 7.259622,
+  "scripted_speed_m_step": 0.011766,
+  "final_overlap_mean": 0.08155850000000005,
+  "episodes_with_zero_overlap": 272
+ },
+ "within_old_limit": {
+  "3": {
+   "first z1, old box": {
+    "episodes": 400,
+    "task": 0,
+    "cooperative": 0,
+    "falls": 109,
+    "box_tipped": 53
+   },
+   "rerun, by the old limit": {
+    "episodes": 400,
+    "task": 22,
+    "cooperative": 12,
+    "falls": 52,
+    "box_tipped": 206
+   },
+   "rerun, whole episode": {
+    "episodes": 400,
+    "task": 34,
+    "cooperative": 20,
+    "falls": 68,
+    "box_tipped": 214
+   }
+  },
+  "4": {
+   "first z1, old box": {
+    "episodes": 400,
+    "task": 0,
+    "cooperative": 0,
+    "falls": 157,
+    "box_tipped": 13
+   },
+   "rerun, by the old limit": {
+    "episodes": 400,
+    "task": 7,
+    "cooperative": 5,
+    "falls": 63,
+    "box_tipped": 224
+   },
+   "rerun, whole episode": {
+    "episodes": 400,
+    "task": 22,
+    "cooperative": 8,
+    "falls": 78,
+    "box_tipped": 236
+   }
+  },
+  "5": {
+   "first z1, old box": {
+    "episodes": 400,
+    "task": 0,
+    "cooperative": 0,
+    "falls": 262,
+    "box_tipped": 0
+   },
+   "rerun, by the old limit": {
+    "episodes": 400,
+    "task": 0,
+    "cooperative": 0,
+    "falls": 89,
+    "box_tipped": 225
+   },
+   "rerun, whole episode": {
+    "episodes": 400,
+    "task": 8,
+    "cooperative": 0,
+    "falls": 108,
+    "box_tipped": 225
+   }
+  }
+ }
+}

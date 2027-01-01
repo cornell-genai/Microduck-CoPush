@@ -60,6 +60,30 @@ for n in range(1, 6):
     o = out[n]
     L.append(f"| {n} | {o['start_dist_p50']:.2f} m | {o['progress_p50']:.2f} m ({o['progress_p10']:.2f} to {o['progress_p90']:.2f}) | {100 * o['share_covered_p50']:.0f}% | "
              f"{'n/a' if reach is None else f'{reach:.2f} m'} | {100 * o['final_overlap_mean']:.0f}% | {o['episodes_with_zero_overlap']}/{o['episodes']} |")
+if TAG == "constant-load":
+    # The rerun changed the box mass and the step limit at once. Count what had already happened by the old step limit
+    # (the first z1's limit for that N), next to the first z1's own counts, so the extra time is not read as the lighter box.
+    OLD = {3: 117, 4: 135, 5: 198}
+    first = json.load(open("experiments/stage3-scaling/decentralized/z1-zeroshot/results/episodes.json"))
+    now = json.load(open(f"{Z}/episodes.json"))
+    tests = lambda eps, n: [e for e in eps if e["n"] == n and e["set"] in ("clean", "L2")]          # noqa: E731
+    L += ["", "## Within the old step limit (clean and L2 test sets pooled, 400 episodes per N)", "",
+          "The rerun changed the box mass and the step limit together. This table counts the rerun's episodes that had already ended "
+          "by the first z1's step limit for that N, next to the first z1's counts on the old boxes. The sets are not identical "
+          "(the old sets dropped starts a team missing one duck could reach), so the two columns are a description, not a paired "
+          "comparison. An episode still running at the old limit counts as not yet ended.", "",
+          "| N | old step limit | run | task success | cooperative success | falls | box tipped |", "|---|---|---|---|---|---|---|"]
+    out["within_old_limit"] = {}
+    for n in (3, 4, 5):
+        rows = {"first z1, old box": [(e, True) for e in tests(first, n)],
+                "rerun, by the old limit": [(e, e["steps"] <= OLD[n]) for e in tests(now, n)],
+                "rerun, whole episode": [(e, True) for e in tests(now, n)]}
+        out["within_old_limit"][n] = {}
+        for name, eps in rows.items():
+            c = {"episodes": len(eps), "task": sum(e["task"] and ok for e, ok in eps), "cooperative": sum(e["coop"] and ok for e, ok in eps),
+                 "falls": sum(e["reason"] == "fall" and ok for e, ok in eps), "box_tipped": sum(e["reason"] == "box_tipped" and ok for e, ok in eps)}
+            out["within_old_limit"][n][name] = c
+            L.append(f"| {n} | {OLD[n]} | {name} | {c['task']}/{c['episodes']} | {c['cooperative']}/{c['episodes']} | {c['falls']}/{c['episodes']} | {c['box_tipped']}/{c['episodes']} |")
 json.dump(out, open(f"{Z}/progress.json", "w"), indent=1)
 open(f"{Z}/progress.md", "w").write("\n".join(L) + "\n")
 print("\n".join(L))
