@@ -1,6 +1,6 @@
 # Stage 3: more ducks on the box
 
-*Front page for the scaling work. Last updated 2027-01-01. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run was repeated on the new boxes (the 2-duck policy still does not transfer, and now tips the box over in more than half of the episodes) and the fine-tune run (f1) at 3 ducks was stopped early with no measurable gain. The box tips over on the 10 cm deep box; a 14 cm deep box (tried at 3 ducks only) stops the tipping and lifts the untrained 2-duck policy to 22% at 3 ducks, but a short training check on it (l1) stayed flat around 25 to 30% and passed its rule only at each seed's best of five noisy checkpoints. **No migration and no f1 until what limits learning at 3 ducks is understood (diagnosis in the l1 summary).** The tasks for 1, 2, 4 and 5 ducks are unchanged, and nothing is trained at 4 or 5 ducks.*
+*Front page for the scaling work. Last updated 2027-01-02. Status: the box design for 3 to 5 ducks changed on 2027-01-01 (0.30 kg of box per duck); the zero-shot run was repeated on the new boxes (the 2-duck policy still does not transfer, and now tips the box over in more than half of the episodes) and the fine-tune run (f1) at 3 ducks was stopped early with no measurable gain. The box tips over on the 10 cm deep box; a 14 cm deep box (tried at 3 ducks only) stops the tipping and lifts the untrained 2-duck policy to 22% at 3 ducks, but a short training check on it (l1) stayed flat around 25 to 30% and passed its rule only at each seed's best of five noisy checkpoints. **No migration and no f1 until what limits learning at 3 ducks is understood (diagnosis in the l1 summary).** The tasks for 1, 2, 4 and 5 ducks are unchanged, and nothing is trained at 4 or 5 ducks.*
 
 ## What this stage asks
 
@@ -63,6 +63,7 @@ first zero-shot run, the scripted baseline, the box-design comparison) are on th
 | The N-duck environment, box sizes, sets | built (pull request #32) | [SETUP.md](SETUP.md) |
 | Per-duck, zero-shot at N = 1 to 5 on the new boxes (z1 rerun) | done 2027-01-01: 5.0%, 2.0% and 0.0% at N = 3, 4, 5; the box tips over in 54% to 59% of episodes | [decentralized/z1-zeroshot-constant-load/README.md](decentralized/z1-zeroshot-constant-load/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot-constant-load/SUMMARY.md) |
 | Why the box tips on the new boxes, and three box shapes tried at N = 3 | done 2027-01-01: the ducks push at the top rear edge and the learned policy rolls the box over (tipped or propped in 135 of 200 check episodes at N = 3, 7 of 200 at N = 2); **a 14 cm deep box (shape A) was chosen**: 0 of 400 tipped or propped with the scripted controller | [box-design/TIPPING.md](box-design/TIPPING.md) (part 2), clips in [box-design/gifs/](box-design/gifs/) |
+| 3 ducks with neighbour information (g1, exploratory) | done 2027-01-02: **not shown to help by its rule.** Each duck was given its 2 nearest teammates' position, heading, speed and contact, as if over radio; after 1M duck steps at 3 ducks the two seeds have 52 and 44 cooperative successes on the 137 starts with turn needed up to +45 degrees (l1 without it: 64 and 49), and 2-duck success fell from 120 to 19 and 65 of 200 (l1 without it: 48 and 83); 2 seeds, check set only | [decentralized/g1-neighbours/README.md](decentralized/g1-neighbours/README.md) |
 | Learnability check at N = 3 on the 14 cm deep box (l1) | done 2027-01-01: **not a clean pass.** Tipping fixed (0 of 200), start policy 44 of 200, training flat around 25 to 30%; the rule passes as written only at each seed's best of five checkpoints (65 and 63 of 200, line 60); check set only, 2 seeds | [decentralized/l1-learnable/README.md](decentralized/l1-learnable/README.md), then its [SUMMARY.md](decentralized/l1-learnable/SUMMARY.md) |
 | Per-duck, zero-shot at N = 1 to 5 on the old boxes (first z1) | done 2026-12-31: works only at N = 2 | [decentralized/z1-zeroshot/README.md](decentralized/z1-zeroshot/README.md), then its [SUMMARY.md](decentralized/z1-zeroshot/SUMMARY.md) |
 | Scripted (non-learned) controller at N = 2 and 3 (old boxes) | done 2026-12-31. It was a gate for f1 and failed (straight-push progress 50.7% at N = 3, needed 80%); **the gate was retired on 2027-01-01** because the controller is weak at N = 2 too (54.1%) | [scripted-baseline/SUMMARY.md](scripted-baseline/SUMMARY.md) |
@@ -143,6 +144,16 @@ the 0.48 m box (86 and 73) and the 30 cm spacing box (34 and 39). The longer box
 fewer falls for both policies; the wider spacing with fewer still for the policy with no training only. Touching
 does not go down on the longer box (84% and 73% of steps in successes), stalls rise, and big turns stay at 0 of 63
 on all three boxes. Write-up: [decentralized/s2-box-ends/SUMMARY.md](decentralized/s2-box-ends/SUMMARY.md).
+
+**Neighbour information (g1, 2027-01-02, exploratory, 2 seeds, check sets, one RunPod `cpu5c` pod):** each duck was
+given a small input about its 2 nearest teammates (position, heading, speed, touching the box; 0.2 s old, with
+noise), starting exactly as n1, and trained 1M duck steps at 3 ducks like l1. **Not shown to help by the rule fixed
+beforehand.** On the 137 starts with turn needed up to +45 degrees the two seeds have 52 and 44 cooperative
+successes against l1's 64 and 49; falls are 60 and 90 of 200 (l1: 63 and 74) and team stalls 68 and 52 (l1: 63 and
+60). At 2 ducks the policy drops from n1's 120 of 200 to 19 and 65 (l1 also drops, to 48 and 83). Ducks still end
+about 14 cm apart. Big turns stay at 0 of 63. A drift test on existing episodes, by its own rule, did not support
+the idea that the ducks settle at the places the 2-duck policy learned. Write-up and clips:
+[decentralized/g1-neighbours/README.md](decentralized/g1-neighbours/README.md).
 
 Nothing from the central track yet.
 

@@ -178,6 +178,10 @@ before starting Stage 3 work. In short:
   **Box-ends test (s2):** the same 0.68 m box with ducks 20 cm apart gives 66 and 51 falls, so by its rule it is
   "both, or not settled": box length and spacing each account for part of the drop
   (`experiments/stage3-scaling/decentralized/s2-box-ends/SUMMARY.md`).
+  **Neighbour information (g1, exploratory, 2027-01-02):** giving each duck its 2 nearest teammates' position,
+  heading, speed and contact is not shown to help at 3 ducks by its rule: 52 and 44 cooperative successes on the
+  137 starts with turn needed up to +45 degrees against l1's 64 and 49, and 2-duck success fell from 120 to 19 and
+  65 of 200 (l1 without it also fell, to 48 and 83). 2 seeds, check set only (`experiments/stage3-scaling/decentralized/g1-neighbours/README.md`).
   **Next (lead's decision, 2027-01-01):** no migration and no f1 until what limits learning at N = 3 is diagnosed
   from the existing episodes. The N = 1, 2, 4 and 5 tasks are unchanged and nothing is trained at N = 4 or 5.
   Six Stage 3 set files were rebuilt and the fix is on main (PR #37; see `experiments/stage3-scaling/SETUP.md`). Runs are on RunPod pod type `cpu5c`. Read

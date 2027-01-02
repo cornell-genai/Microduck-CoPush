@@ -1,0 +1,139 @@
+{
+ "machine": "Darwin 27.2.0 arm64",
+ "best_seed": 1,
+ "best_seed_rule": "the new seed with more cooperative successes on the starts up to +45 degrees (pod)",
+ "blind": "runs/stage3-scaling/l1-a/s1/checkpoints/ckpt_995328.zip",
+ "aware": "runs/stage3-scaling/g1/s1/checkpoints/ckpt_995328.zip",
+ "random_seed": 20270102,
+ "mac_counts": {
+  "blind": 58,
+  "aware": 49
+ },
+ "clips": [
+  {
+   "start": 6,
+   "kind": "picked to show the difference",
+   "why": "blind: a duck falls on a straight push; neighbour-aware: cooperative success",
+   "file": "g1_n3_1_picked_start6.gif",
+   "n_ducks": 3,
+   "left": {
+    "reason": "fall",
+    "steps": 57,
+    "cooperative": false,
+    "start": 6
+   },
+   "right": {
+    "reason": "success",
+    "steps": 88,
+    "cooperative": true,
+    "start": 6
+   },
+   "gif": {
+    "frames": 50,
+    "speed": "2x",
+    "width": 806,
+    "bytes": 1088715
+   }
+  },
+  {
+   "start": 144,
+   "kind": "picked to show the difference",
+   "why": "blind: the team stands still short of the target; neighbour-aware: cooperative success",
+   "file": "g1_n3_2_picked_start144.gif",
+   "n_ducks": 3,
+   "left": {
+    "reason": "timeout",
+    "steps": 444,
+    "cooperative": false,
+    "start": 144
+   },
+   "right": {
+    "reason": "success",
+    "steps": 81,
+    "cooperative": true,
+    "start": 144
+   },
+   "gif": {
+    "frames": 114,
+    "speed": "4x",
+    "width": 806,
+    "bytes": 1209786
+   }
+  },
+  {
+   "start": 28,
+   "kind": "picked to show the difference",
+   "why": "blind: fails on a moderate turn; neighbour-aware: cooperative success",
+   "file": "g1_n3_3_picked_start28.gif",
+   "n_ducks": 3,
+   "left": {
+    "reason": "fall",
+    "steps": 98,
+    "cooperative": false,
+    "start": 28
+   },
+   "right": {
+    "reason": "success",
+    "steps": 127,
+    "cooperative": true,
+    "start": 28
+   },
+   "gif": {
+    "frames": 35,
+    "speed": "4x",
+    "width": 806,
+    "bytes": 834499
+   }
+  },
+  {
+   "start": 59,
+   "kind": "picked at random",
+   "why": "random.Random(20270102).choice over the 200 start ids",
+   "file": "g1_n3_4_random_start59.gif",
+   "n_ducks": 3,
+   "left": {
+    "reason": "fall",
+    "steps": 84,
+    "cooperative": false,
+    "start": 59
+   },
+   "right": {
+    "reason": "timeout",
+    "steps": 444,
+    "cooperative": false,
+    "start": 59
+   },
+   "gif": {
+    "frames": 114,
+    "speed": "4x",
+    "width": 806,
+    "bytes": 1002640
+   }
+  },
+  {
+   "start": 0,
+   "kind": "2 ducks, the first start of the set",
+   "why": "fixed before looking: start 0",
+   "file": "g1_n2_start0.gif",
+   "n_ducks": 2,
+   "left": {
+    "reason": "success",
+    "steps": 80,
+    "cooperative": true,
+    "start": 0
+   },
+   "right": {
+    "reason": "timeout",
+    "steps": 130,
+    "cooperative": false,
+    "start": 0
+   },
+   "gif": {
+    "frames": 36,
+    "speed": "4x",
+    "width": 806,
+    "bytes": 782864
+   }
+  }
+ ]
+}

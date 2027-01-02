@@ -40,7 +40,7 @@ The own view goes through n1's two networks (actor and critic, 60 to 64 to 64) u
 through one small shared encoder (8 to 32 to 16); the slots that are present are pooled with a mean and a maximum
 (32 numbers, all zero when there is no teammate); a linear layer adds the pooled vector into the first hidden layer
 of the actor, and another into the critic. Because the slots are pooled, the network does not depend on how many
-teammates there are. It adds 2,896 numbers to n1's about 16,500.
+teammates there are. It adds 4,912 numbers (corrected 2027-01-02; first written as 2,896) to n1's about 16,500.
 
 ## Starting exactly as n1
 
