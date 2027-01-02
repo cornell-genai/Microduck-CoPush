@@ -73,3 +73,33 @@ def test_summary_counts_endings_bins_stalls_and_push_share():
     assert s["touch_success"] == 1.0 and s["gap_success"] == pytest.approx(0.2)
     assert s["push_share_on_turns"]["outer"] == pytest.approx(0.6) and s["push_share_on_turns"]["middle"] == pytest.approx(0.2)
     assert s["fall_ids"] == [2] and s["coop_ids"] == [0] and s["stall_ids"] == [3]
+
+
+def _s(head, falls, stalls, coop=100):
+    return {"bins": {G.HEADLINE: {"coop": head}}, "falls": falls, "stalls": stalls, "coop": coop}
+
+
+def test_rule_needs_both_seeds_to_beat_both_l1_seeds_on_every_part():
+    import g1_report as R
+    S3 = {"l1s1_1M": _s(60, 70, 60), "l1s2_1M": _s(50, 80, 50), R.G1[0]: _s(61, 69, 49), R.G1[1]: _s(70, 40, 30)}
+    S2 = {"n1s1": _s(0, 0, 0, coop=130), R.G1[0]: _s(0, 0, 0, coop=120), R.G1[1]: _s(0, 0, 0, coop=140)}
+    assert R.score(S3, S2)["helps"] is True and len(R.score(S3, S2)["parts"]) == 8
+    tie = dict(S3, **{R.G1[0]: _s(60, 69, 49)})                       # a tie with the better l1 seed fails
+    assert R.score(tie, S2)["helps"] is False
+    assert R.score(dict(S3, **{R.G1[1]: _s(70, 70, 30)}), S2)["helps"] is False      # falls not below both
+    assert R.score(dict(S3, **{R.G1[1]: _s(70, 40, 50)}), S2)["helps"] is False      # stalls not below both
+    assert R.score(S3, dict(S2, **{R.G1[0]: _s(0, 0, 0, coop=119)}))["helps"] is False   # 11 below n1 at 2 ducks
+    assert "not shown" in R.score(tie, S2)["verdict"]
+
+
+def test_clip_picks_follow_the_rule_and_the_random_one_is_fixed():
+    import g1_report as R
+    row = lambda i, turn, reason, coop, stall=0: [i, turn, reason, 50, coop, stall, [0, 0, 0]]      # noqa: E731
+    blind = [row(0, 5, "success", 1), row(1, 5, "fall", 0), row(2, 30, "timeout", 0, 1), row(3, 40, "fall", 0), row(4, 60, "fall", 0)] \
+        + [row(i, 0, "success", 1) for i in range(5, 200)]
+    aware = [row(0, 5, "success", 1), row(1, 5, "success", 1), row(2, 30, "success", 1), row(3, 40, "success", 1), row(4, 60, "success", 1)] \
+        + [row(i, 0, "success", 1) for i in range(5, 200)]
+    p = R.pick_clips(blind, aware)
+    assert [x["start"] for x in p[:3]] == [1, 2, 3] and all(x["kind"] == "picked to show the difference" for x in p[:3])   # never the big turn
+    assert p[3]["kind"] == "picked at random" and p[3]["start"] == R.pick_clips(blind, aware)[3]["start"]
+    assert R.wilson(0, 0) == (0.0, 0.0) and R.wilson(50, 100)[0] == pytest.approx(0.404, abs=0.002)

@@ -229,6 +229,8 @@ def cmd_start(a):
     from copush import neighbours as NB
     from copush.decentral import pair_obs
     from copush.env import CoPushEnv
+    import torch
+    torch.set_num_threads(1)                                  # a tiny network: more threads only slow it down (badly on a shared pod)
     run, results = a.run, a.results
     start = os.path.join(run, "start.zip")
     os.makedirs(rp(run), exist_ok=True)
@@ -258,6 +260,7 @@ def cmd_start(a):
                     if te or tc:
                         endings.append(info_["episode_stats"]["reason"])
                         break
+                print(f"  N = {n} start {k}: {endings[-1]}, {steps} steps so far", flush=True)
         finally:
             env.close()
         checks.append({"n_ducks": n, "episodes": count, "steps": steps, "steps_with_identical_actions": same, "largest_difference": worst,
