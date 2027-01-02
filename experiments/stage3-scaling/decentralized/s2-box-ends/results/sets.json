@@ -1,0 +1,49 @@
+{
+ "what": "the box-shape variant check sets against the current N = 3 check set",
+ "variants": {
+  "e": {
+   "set": "experiments/test_sets/variants/stage3_n3e_checks.json",
+   "config": "experiments/stage3-scaling/configs/variants/n3-e.yaml",
+   "removed_by_touch_check": [],
+   "touch_check_start_noise": "clean",
+   "examined": 220,
+   "same_box_poses_as_current": {
+    "n": [
+     200,
+     200
+    ],
+    "identical": true,
+    "differing": []
+   },
+   "same_target_as_current": false,
+   "same_episode_seed0": true,
+   "duck_start_behind_rear_face_m": {
+    "min": 0.04499999999999994,
+    "max": 0.045000000000000054
+   },
+   "current_behind_rear_face_m": {
+    "min": 0.04499999999999993,
+    "max": 0.045000000000000054
+   },
+   "duck_spot_moved_from_current_m": {
+    "min": 0.019999999999999934,
+    "max": 0.02000000000000009
+   },
+   "duck_centres_inside_the_box": [],
+   "duck_centres_inside_the_target": [],
+   "max_steps_recorded": 444
+  }
+ },
+ "created": "2027-01-01",
+ "machine": {
+  "machine": "arm64",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1"
+ },
+ "current_set": "experiments/test_sets/stage3_n3_checks.json"
+}
