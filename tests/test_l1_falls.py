@@ -39,3 +39,30 @@ def test_classify_first_match():
     opposed = [duck(torque=0.1), duck(torque=0.0), duck(torque=-0.09)]
     assert R.classify([row(opposed, move=0.5)] * 10) == R.CLASSES[2]
     assert R.classify([row(three(torque=0.05), move=0.5)] * 10) == R.CLASSES[3]
+
+
+def _ep(i, reason, steps, trace, turn=5.0, fell=(0, 0, 0), coop=False):
+    return {"id": i, "reason": reason, "steps": steps, "trace": trace, "turn": turn, "fell": list(fell), "cooperative": coop}
+
+
+def test_spacing_row_counts_falls_touching_and_ducks_past_the_end():
+    ducks = lambda left=0.3: [duck(pos=left), duck(pos=0.0), duck(pos=-0.3)]           # noqa: E731
+    apart, touching = row(ducks()), row(ducks())
+    touching[R.PAIRS] = [[0, 1]]
+    past = row(ducks(left=0.36))                                                       # beyond half of a 0.68 m box
+    still = row([duck(0.0, pos=0.3), duck(0.0), duck(0.0, pos=-0.3)])
+    E = [_ep(0, "success", 40, [apart] * 30 + [touching] * 10, coop=True),
+         _ep(1, "fall", 20, [apart] * 10 + [past] * 10, fell=(1, 0, 0)),
+         _ep(2, "fall", 500, [apart] * 500, fell=(0, 1, 0)),                           # after the limit: a timeout, not a fall
+         _ep(3, "timeout", 888, [apart] * 100 + [still] * 788)]
+    r = R.spacing_row({"episodes": E, "limit": 444, "box_size": [0.68, 0.14, 0.09]})
+    assert (r["coop"], r["task"], r["falls"], r["falls_130"], r["timeouts"], r["stalls"]) == (1, 1, 1, 1, 2, 1)
+    assert abs(r["touch_success"] - 0.25) < 1e-9
+    assert (r["end_fallers"], r["end_fallers_past"], r["end_ducks"], r["end_ducks_past"]) == (1, 1, 8, 1)
+    assert r["first_still"]["end"] == 2 and r["first_still"]["smiddle"] == 1           # all three stop on the same step
+    assert r["fall_ids"] == [1] and r["coop_ids"] == [0]
+
+
+def test_paired_difference_is_in_points():
+    m, lo, hi = R.paired({0, 1, 2, 3}, {0, 1}, list(range(10)))
+    assert abs(m + 20.0) < 1e-9 and lo < m < hi

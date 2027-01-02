@@ -32,6 +32,11 @@ CASES = {   # name: (label, config, set, policy, normal step limit, box depth ov
                   "experiments/test_sets/variants/stage3_n3a_checks.json", N1, 444, None),
     "n3a_s1": ("N = 3, 14 cm deep box, l1 seed 1 at 1M", "experiments/stage3-scaling/configs/variants/n3-a.yaml",
                "experiments/test_sets/variants/stage3_n3a_checks.json", "runs/stage3-scaling/l1-a/s1/checkpoints/ckpt_995328.zip", 444, None),
+    # the spacing test (experiments/stage3-scaling/decentralized/s1-spacing): ducks 30 cm apart on a 0.68 m long box
+    "n3w_start": ("N = 3, 30 cm spacing (0.68 m box, 14 cm deep), n1 seed 1 (no training at N = 3)", "experiments/stage3-scaling/configs/variants/n3-w.yaml",
+                  "experiments/test_sets/variants/stage3_n3w_checks.json", N1, 444, None),
+    "n3w_s1": ("N = 3, 30 cm spacing (0.68 m box, 14 cm deep), l1 seed 1 at 1M", "experiments/stage3-scaling/configs/variants/n3-w.yaml",
+               "experiments/test_sets/variants/stage3_n3w_checks.json", "runs/stage3-scaling/l1-a/s1/checkpoints/ckpt_995328.zip", 444, None),
 }
 STILL_VX, WINDOW = 0.02, 10          # a stand-still command; the 2 s (10 control steps) before a fall
 _R = {}
@@ -141,7 +146,7 @@ def replay(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["replay", "report", "clips"])
+    ap.add_argument("cmd", choices=["replay", "report", "clips", "spacing"])
     ap.add_argument("--case", choices=sorted(CASES))
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--limit", type=int, default=None)
@@ -150,7 +155,7 @@ def main():
     if a.cmd == "replay":
         return replay(a)
     import l1_falls_report as R
-    return R.report(a) if a.cmd == "report" else R.clips(a)
+    return {"report": R.report, "clips": R.clips, "spacing": R.spacing}[a.cmd](a)
 
 
 if __name__ == "__main__":
