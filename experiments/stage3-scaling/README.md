@@ -137,6 +137,13 @@ and 52% of steps in successes because they close up on their own. Cooperative su
 is almost all end ducks that were past the end of the box. Write-up:
 [decentralized/s1-spacing/SUMMARY.md](decentralized/s1-spacing/SUMMARY.md). Nothing in use was changed.
 
+**Box-ends test (s2, 2027-01-01, same kind of run):** the 0.68 m box with the ducks back at 20 cm apart, to
+separate box length from spacing. **By its rule: both, or not settled.** Falls are 66 and 51 of 200 on it, between
+the 0.48 m box (86 and 73) and the 30 cm spacing box (34 and 39). The longer box alone comes with about 10 points
+fewer falls for both policies; the wider spacing with fewer still for the policy with no training only. Touching
+does not go down on the longer box (84% and 73% of steps in successes), stalls rise, and big turns stay at 0 of 63
+on all three boxes. Write-up: [decentralized/s2-box-ends/SUMMARY.md](decentralized/s2-box-ends/SUMMARY.md).
+
 Nothing from the central track yet.
 
 **The scripted controller** (every duck at full speed with the same simple steering, no learning), check sets, clean

@@ -22,7 +22,8 @@ falls (n1 seed 1) and at most 50 (l1 seed 1 at 1M); the spacing explains it if E
 Neither policy lands on either side. The longer box alone gives back 20 of the 52 falls that went away for the
 policy with no training (38%), and 22 of 34 for the trained policy (65%, one fall short of the "longer box"
 line). So my guess in the spacing test's summary, that room at the ends was what removed the falls, is not
-supported as the whole story: the longer box removes part of the falls and the wider spacing removes more on top.
+supported as the whole story: the longer box removes part of the falls for both policies; the wider spacing
+removes more on top for the policy with no training, and not measurably for the trained one.
 
 ## Side by side (200 clean check starts each, Mac replays, 444-step limit)
 
@@ -51,21 +52,27 @@ Paired on the same 200 starts, in points with 95% intervals (one seed of each po
 
 What the numbers say, without stretching them:
 
-- **The longer box alone lowers falls by about 10 points for both policies** (intervals exclude 0). End ducks that
-  fell drop from 68 to 46 and from 59 to 27. Falls of middle ducks do not drop (19 to 22, and 15 to 25).
+- **About 10 points fewer falls on the longer box alone, for both policies.** The paired intervals exclude 0, but
+  narrowly, and with one seed each this is preliminary, not yet "measurable" by the project's rule. End ducks that
+  fell drop from 68 to 46 and from 59 to 27. Falls of middle ducks do not drop, and go up for the trained policy
+  (19 to 22, and 15 to 25; unpaired counts with no interval).
 - **The wider spacing lowers falls further for the policy with no training** (+16.0 points more falls on E than on
   W). For the trained policy the difference between E and W is not measurable (+6.0, -1.7 to 13.7).
 - **Cooperative success is higher on W than on E for both policies** (7.5 points, intervals exclude 0). The longer
   box alone raises it for the policy with no training (36 to 51) and not measurably for the trained one (58 to 61).
-- **Touching does not go down on the longer box.** In successes it is 84% and 73% on E against 68% and 71% on A.
-  Fewer falls with the same or more touching means touching by itself does not predict falling here.
-- **Team stalls rise with each step** for the policy with no training (55, 70, 93) and rise once for the trained
-  one (61, 72, 73). As in the spacing test, fewer falls come with more stalls.
+- **Touching does not go down on the longer box.** In successes it is 84% and 73% on E against 68% and 71% on A
+  (over every episode, 60% and 66% against 60% and 70%). Across these boxes, how often ducks touch does not track
+  the number of falls. Whether touching comes before a fall inside an episode was not tested here.
+- **Team stalls rise at each step for the policy with no training** (55, 70, 93; paired +7.5 points, 0.3 to
+  14.7, then +11.5, 3.9 to 19.1). For the trained one the changes (61, 72, 73) are not measurable (+5.5, -2.4 to
+  13.4, then +0.5, -6.2 to 7.2). Among episodes that do not fall, the stalled share is 48%, 52%, 56% with no
+  training and 48%, 48%, 45% trained, so part of the rise is episodes that used to fall now stalling.
 - **Turns stay unsolved on all three boxes:** 0 of 63 cooperative on starts needing more than 45 degrees.
 - **The scripted controller turns box E well:** 2.11 degrees per second (95% interval 1.78 to 2.44, 10 runs),
-  against 0.96 on box A on the same Mac and 0.04 on box W. So it is the 30 cm spacing, not the box length, that the
-  scripted controller cannot turn. This corrects the impression in the spacing test that the longer box was the
-  problem. It is a statement about the scripted controller only.
+  against 0.96 on box A on the same Mac and 0.04 on box W. On the 0.68 m box the scripted controller turns with
+  ducks 20 cm apart and does not with 30 cm, so the longer box alone was not the problem, which is the opposite
+  of what the plan expected and corrects the impression left by the spacing test. 30 cm spacing on another box
+  length was not measured, and this is about the scripted controller only.
 
 ## Limits
 
@@ -76,14 +83,17 @@ What the numbers say, without stretching them:
   poses on all three boxes). Mac replays only. No clips were rendered or watched for boxes E and W.
 - The rule's thresholds are thirds of a drop measured on one seed; the trained policy misses the "longer box" line
   by one fall, which is inside the noise of 200 starts.
+- The outcome rows add up to 199 in two cells: one episode ends with the box lost within the limit (no training
+  on A, trained on W).
 - The step limit is 444 on all three boxes by choice, not by the usual rule (which would give 266 steps on E from
   the Mac sizing, 507 on A and no usable number on W).
 
 ## What it suggests (not tested)
 
-Both more room at the ends and more room between ducks reduce falls, and neither removes the stalls or solves
-turns. At 2 ducks the same policy falls in 8 or 9 of 200 episodes, so 34 to 39 falls on the best of these boxes is
-still four times that. Changing the box is a partial fix at best; the remaining falls, the stalls and the turns
+A longer box comes with fewer falls for both policies, and wider spacing with fewer still for the policy with no
+training; neither removes the stalls or solves turns. At 2 ducks n1 seed 1 falls in 8 or 9 of 200 within its
+130-step limit; on box W it falls in 32 within 130 steps (34 within 444), roughly four times as often, on a
+different box. The trained policy was not run at 2 ducks. Changing the box looks like a partial fix at best; the remaining falls, the stalls and the turns
 look like things the policy has to learn at 3 ducks. Whether to adopt a longer or wider box for training is
 Ashwin's decision; nothing has been changed.
 

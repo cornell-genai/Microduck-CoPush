@@ -175,6 +175,9 @@ before starting Stage 3 work. In short:
   **Spacing test (s1), evaluation only:** starting the 3 ducks 30 cm apart on a 0.68 m box does not confirm
   crowding as the main cause by its rule: falls drop (86 to 34 and 73 to 39 of 200) but ducks still touch in 68%
   and 52% of steps (`experiments/stage3-scaling/decentralized/s1-spacing/SUMMARY.md`). One seed each, check set.
+  **Box-ends test (s2):** the same 0.68 m box with ducks 20 cm apart gives 66 and 51 falls, so by its rule it is
+  "both, or not settled": box length and spacing each account for part of the drop
+  (`experiments/stage3-scaling/decentralized/s2-box-ends/SUMMARY.md`).
   **Next (lead's decision, 2027-01-01):** no migration and no f1 until what limits learning at N = 3 is diagnosed
   from the existing episodes. The N = 1, 2, 4 and 5 tasks are unchanged and nothing is trained at N = 4 or 5.
   Six Stage 3 set files were rebuilt and the fix is on main (PR #37; see `experiments/stage3-scaling/SETUP.md`). Runs are on RunPod pod type `cpu5c`. Read
