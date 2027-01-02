@@ -1,0 +1,65 @@
+# Stage 3, m1 (exploratory): the l1 training run with half of the training simulators at 2 ducks.
+# This is l1's training config (../l1-learnable/config-a.yaml) with ONE change:
+#   overrides.rl.mixed_teams   4 simulators with 3 ducks (this config as it is, l1's task) and 4 with 2 ducks on the 2-duck
+#                              14 cm deep box (the task of ../../configs/variants/n2-a.yaml: 0.28 m long, 0.60 kg, 130 steps,
+#                              target 0.40 m). l1 had 8 simulators with 3 ducks.
+# and name, change, out, results and the m1 block. The 3-duck task, the reward, the observation (no neighbour information),
+# PPO (proximal policy optimization) and the warm start (n1 seed 1 with its optimizer) are l1's. tests/test_m1.py checks that.
+# The 2-duck group keeps reward.time_penalty_total: 3.0, which at 130 steps is n2-a's own time penalty (3 / 130 per step).
+# Run by scripts/rl/run_m1_mixed.py train. Plan and rule: PLAN.md.
+name: stage3-m1-mixed
+change: 'm1: the l1 training config with half of the training simulators at 2 ducks (rl.mixed_teams)'
+base: configs/copush.yaml
+reference: configs/overnight.yaml
+warm_start: runs/stage2-nopartner-n1/s1/best.zip
+out: runs/stage3-scaling/m1/s1
+results: experiments/stage3-scaling/decentralized/m1-mixed/results
+check_set: experiments/test_sets/variants/stage3_n3a_checks.json
+overrides:
+  env:
+    n_ducks: 3
+    max_steps: 444
+    contact_spacing: 0.2
+    random:
+      box_mass: [0.4, 1.0]
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}
+    stand_still: {enabled: true, vx_threshold: 0.02}
+    contact_setback: 0.115
+  box:
+    mass: 0.9
+    size: [0.48, 0.14, 0.09]
+    com_offset_z_m: 0.0
+  target:
+    size: [0.6, 0.2]
+  reward: {version: v1.1-t130, time_penalty_total: 3.0, w_overlap: 8.0, success_rule: overlap, success_overlap: 0.8}
+  controller: {mode: decentral, include_partner: false}
+  obs: {history_steps: 4}
+  rl:
+    eval_every: 20000
+    mixed_teams:
+      - n_envs: 4                       # 3 ducks: this config as it is
+        overrides: {}
+      - n_envs: 4                       # 2 ducks on the 14 cm deep 2-duck box
+        overrides:
+          env: {n_ducks: 2, max_steps: 130}
+          box: {mass: 0.6, size: [0.28, 0.14, 0.09]}
+          target: {size: [0.4, 0.2]}
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30, duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08, duck_setback_std_m: 0.02,
+    duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}
+steps: 1000000
+checkpoint_every: 1000000000
+keep_checkpoints: true
+max_videos: 0
+widen:
+  levels: [1.0]
+  threshold: 0.7
+  eval_every: 1000000000
+  episodes: 50
+  seed0: 10050
+early_stop: {success: 0.8, evals: 0}
+m1:
+  start_from: runs/stage2-nopartner-n1/s1/best.zip
+  seeds: [1, 2]
+  update_duck_steps: 5120                                   # 256 steps x (4 simulators x 3 ducks + 4 x 2 ducks)
+  legs: [102400, 199680, 399360, 599040, 798720, 998400]    # duck steps; the first is the timing leg
+  share_at_3_ducks: 0.6

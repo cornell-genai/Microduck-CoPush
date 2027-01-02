@@ -189,6 +189,9 @@ rl:                         # copush.rl_callbacks.VideoEvalCallback (PPO, later)
   eval_every: 10000         # training steps between evaluation episodes
   eval_seed: 10000          # a held-out seed (env.heldout_seeds)
   improve_margin: 2.0       # save an "improved" video when eval return beats the best by this
+  mixed_teams: null         # per-duck training on several team sizes at once (copush.decentral.MixedDuckVecEnv): a list of
+                            #   {n_envs: K, overrides: {...}} groups, each K training simulators of this config with its overrides
+                            #   merged in (env.n_ducks, the box, the step limit). null (the default) = one team size, ppo.n_envs simulators
 
 ppo:                        # scripts/rl/train.py (stable-baselines3 PPO)
   n_envs: 8

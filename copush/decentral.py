@@ -146,7 +146,20 @@ def make_vec_env(cfg: dict, n_envs: int, split: str = "train"):
     ip = partner_view(cfg)
     if ip is None:
         return VecMonitor(SubprocVecEnv([make_env(cfg, split=split) for _ in range(n_envs)]))
+    groups = (cfg.get("rl") or {}).get("mixed_teams")       # off (None) by default: one team size, as always
+    if groups and split == "train":
+        return VecMonitor(MixedDuckVecEnv([
+            DuckVecEnv(SubprocVecEnv([make_pair_env(team_cfg(cfg, g), ip, split) for _ in range(int(g["n_envs"]))])) for g in groups]))
     return VecMonitor(DuckVecEnv(SubprocVecEnv([make_pair_env(cfg, ip, split) for _ in range(n_envs)])))
+
+
+def team_cfg(cfg: dict, group: dict) -> dict:
+    """cfg with one rl.mixed_teams group's overrides merged in (and rl.mixed_teams itself removed)."""
+    import copy
+    from copush.config import _merge
+    out = _merge(copy.deepcopy(cfg), group.get("overrides") or {})
+    out["rl"] = {k: v for k, v in out["rl"].items() if k != "mixed_teams"}
+    return out
 
 
 def policy_action(model, env, cfg: dict, obs) -> np.ndarray:
@@ -234,3 +247,63 @@ class DuckVecEnv(VecEnvWrapper):
 
     def seed(self, seed=None):
         return self.venv.seed(seed)
+
+
+class MixedDuckVecEnv(VecEnv):
+    """Several DuckVecEnv side by side, each with its own team size (rl.mixed_teams): their single-duck entries are laid
+    end to end, so PPO sees one vector env whose entries come from simulators of different sizes. Every entry has the
+    same observation and action shape (each duck's own view does not depend on the team size). The groups step together."""
+
+    def __init__(self, parts):
+        self.parts = list(parts)
+        o, a = self.parts[0].observation_space, self.parts[0].action_space
+        for q in self.parts[1:]:
+            if q.observation_space.shape != o.shape or q.action_space.shape != a.shape:
+                raise ValueError(f"mixed teams need one observation and action shape; got {o.shape} and {q.observation_space.shape}")
+        self.sizes = [q.num_envs for q in self.parts]
+        self.offsets = [sum(self.sizes[:i]) for i in range(len(self.parts))]
+        VecEnv.__init__(self, num_envs=sum(self.sizes), observation_space=o, action_space=a)
+
+    def _split(self, x):
+        return [x[o:o + n] for o, n in zip(self.offsets, self.sizes)]
+
+    def reset(self):
+        return np.concatenate([q.reset() for q in self.parts])
+
+    def step_async(self, actions):
+        for q, a in zip(self.parts, self._split(np.asarray(actions))):
+            q.step_async(a)
+
+    def step_wait(self):
+        obs, rew, done, infos = [], [], [], []
+        for q in self.parts:
+            o, r, d, i = q.step_wait()
+            obs.append(o), rew.append(r), done.append(d), infos.extend(i)
+        return np.concatenate(obs), np.concatenate(rew), np.concatenate(done), infos
+
+    def close(self):
+        for q in self.parts:
+            q.close()
+
+    def seed(self, seed=None):
+        return [x for g, q in enumerate(self.parts) for x in (q.seed(None if seed is None else seed + 1000 * g) or [])]
+
+    def _by_part(self, indices):
+        if indices is None:
+            return [(q, None) for q in self.parts]
+        idx = list(indices) if hasattr(indices, "__iter__") else [indices]
+        return [(q, [i - o for i in idx if o <= i < o + n]) for q, o, n in zip(self.parts, self.offsets, self.sizes)
+                if any(o <= i < o + n for i in idx)]
+
+    def env_method(self, method_name, *args, indices=None, **kwargs):
+        return [x for q, ix in self._by_part(indices) for x in q.env_method(method_name, *args, indices=ix, **kwargs)]
+
+    def get_attr(self, attr_name, indices=None):
+        return [x for q, ix in self._by_part(indices) for x in q.get_attr(attr_name, ix)]
+
+    def set_attr(self, attr_name, value, indices=None):
+        for q, ix in self._by_part(indices):
+            q.set_attr(attr_name, value, ix)
+
+    def env_is_wrapped(self, wrapper_class, indices=None):
+        return [False] * (self.num_envs if indices is None else len(list(indices) if hasattr(indices, "__iter__") else [indices]))
