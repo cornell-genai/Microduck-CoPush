@@ -1,0 +1,59 @@
+{
+ "start": "runs/stage3-scaling/g1/start.zip",
+ "start_sha256": "3a8387beb450ffaf619e778399c1e58d88f9efc67b6ccb00505842e297524e91",
+ "source": "runs/stage2-nopartner-n1/s1/best.zip",
+ "source_sha256": "dbf709acd617fdbae1762046365fbd8ba7f4612b546c22600154b8252a7cbf3e",
+ "new_parameters": 4912,
+ "new": [
+  "mlp_extractor.encoder.0.bias",
+  "mlp_extractor.encoder.0.weight",
+  "mlp_extractor.encoder.2.bias",
+  "mlp_extractor.encoder.2.weight",
+  "mlp_extractor.nb_pi.weight",
+  "mlp_extractor.nb_vf.weight"
+ ],
+ "zeroed": [
+  "mlp_extractor.nb_pi.weight",
+  "mlp_extractor.nb_vf.weight"
+ ],
+ "obs_dim": 76,
+ "what": "the new policy acts in the episode (neighbour information on, with its noise and delay); at every step the old policy is given the first 60 inputs of the same observation and the two actions are compared bit for bit",
+ "machine": "Linux 6.8.0-138-generic x86_64",
+ "checks": [
+  {
+   "n_ducks": 3,
+   "episodes": 20,
+   "steps": 4641,
+   "steps_with_identical_actions": 4641,
+   "largest_difference": 0.0,
+   "endings": {
+    "fall": 7,
+    "success": 5,
+    "timeout": 8
+   }
+  },
+  {
+   "n_ducks": 2,
+   "episodes": 10,
+   "steps": 857,
+   "steps_with_identical_actions": 857,
+   "largest_difference": 0.0,
+   "endings": {
+    "success": 8,
+    "timeout": 2
+   }
+  },
+  {
+   "n_ducks": 1,
+   "episodes": 10,
+   "steps": 998,
+   "steps_with_identical_actions": 998,
+   "largest_difference": 0.0,
+   "endings": {
+    "success": 3,
+    "timeout": 7
+   }
+  }
+ ],
+ "identical": true
+}

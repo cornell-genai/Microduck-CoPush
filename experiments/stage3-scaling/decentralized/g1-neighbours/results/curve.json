@@ -1,0 +1,190 @@
+{
+ "1": [
+  {
+   "step": 0,
+   "sim_steps": 0,
+   "n3_headline": 44,
+   "n3_headline_n": 137,
+   "n3_coop": 44,
+   "n3_falls": 78,
+   "n3_stalls": 49,
+   "n2_coop": 120,
+   "n2_falls": 8,
+   "n1_success": 48
+  },
+  {
+   "step": 196608,
+   "sim_steps": 65536,
+   "n3_headline": 37,
+   "n3_headline_n": 137,
+   "n3_coop": 37,
+   "n3_falls": 84,
+   "n3_stalls": 56,
+   "n2_coop": 87,
+   "n2_falls": 25,
+   "n1_success": 109
+  },
+  {
+   "step": 399360,
+   "sim_steps": 133120,
+   "n3_headline": 59,
+   "n3_headline_n": 137,
+   "n3_coop": 59,
+   "n3_falls": 70,
+   "n3_stalls": 51,
+   "n2_coop": 88,
+   "n2_falls": 20,
+   "n1_success": 88
+  },
+  {
+   "step": 595968,
+   "sim_steps": 198656,
+   "n3_headline": 54,
+   "n3_headline_n": 137,
+   "n3_coop": 54,
+   "n3_falls": 76,
+   "n3_stalls": 61,
+   "n2_coop": 83,
+   "n2_falls": 21,
+   "n1_success": 130
+  },
+  {
+   "step": 798720,
+   "sim_steps": 266240,
+   "n3_headline": 60,
+   "n3_headline_n": 137,
+   "n3_coop": 60,
+   "n3_falls": 58,
+   "n3_stalls": 66,
+   "n2_coop": 46,
+   "n2_falls": 14,
+   "n1_success": 62
+  },
+  {
+   "step": 995328,
+   "sim_steps": 331776,
+   "n3_headline": 52,
+   "n3_headline_n": 137,
+   "n3_coop": 52,
+   "n3_falls": 60,
+   "n3_stalls": 68,
+   "n2_coop": 19,
+   "n2_falls": 11,
+   "n1_success": 79
+  }
+ ],
+ "timing_1": {
+  "duck_steps": 98304,
+  "train_wall_s": 253.10361017938703,
+  "duck_steps_per_s": 388.39430196324383,
+  "sim_steps_per_s": 129.46476732108127,
+  "projected_training_hours_both_seeds": 1.423707807259052,
+  "price_per_hour": 0.56,
+  "projected_training_cost_both_seeds": 0.7972763720650693,
+  "note": "training only; the evaluations (10 checkpoints and 3 earlier policies, at N = 1, 2 and 3) come on top"
+ },
+ "2": [
+  {
+   "step": 0,
+   "sim_steps": 0,
+   "n3_headline": 44,
+   "n3_headline_n": 137,
+   "n3_coop": 44,
+   "n3_falls": 78,
+   "n3_stalls": 49,
+   "n2_coop": 120,
+   "n2_falls": 8,
+   "n1_success": 48
+  },
+  {
+   "step": 196608,
+   "sim_steps": 65536,
+   "n3_headline": 26,
+   "n3_headline_n": 137,
+   "n3_coop": 26,
+   "n3_falls": 76,
+   "n3_stalls": 83,
+   "n2_coop": 36,
+   "n2_falls": 15,
+   "n1_success": 30
+  },
+  {
+   "step": 399360,
+   "sim_steps": 133120,
+   "n3_headline": 37,
+   "n3_headline_n": 137,
+   "n3_coop": 37,
+   "n3_falls": 93,
+   "n3_stalls": 57,
+   "n2_coop": 72,
+   "n2_falls": 12,
+   "n1_success": 47
+  },
+  {
+   "step": 595968,
+   "sim_steps": 198656,
+   "n3_headline": 38,
+   "n3_headline_n": 137,
+   "n3_coop": 38,
+   "n3_falls": 86,
+   "n3_stalls": 59,
+   "n2_coop": 56,
+   "n2_falls": 30,
+   "n1_success": 59
+  },
+  {
+   "step": 798720,
+   "sim_steps": 266240,
+   "n3_headline": 30,
+   "n3_headline_n": 137,
+   "n3_coop": 30,
+   "n3_falls": 94,
+   "n3_stalls": 54,
+   "n2_coop": 65,
+   "n2_falls": 28,
+   "n1_success": 55
+  },
+  {
+   "step": 995328,
+   "sim_steps": 331776,
+   "n3_headline": 44,
+   "n3_headline_n": 137,
+   "n3_coop": 44,
+   "n3_falls": 90,
+   "n3_stalls": 52,
+   "n2_coop": 65,
+   "n2_falls": 21,
+   "n1_success": 38
+  }
+ ],
+ "timing_2": {
+  "duck_steps": 98304,
+  "train_wall_s": 224.95534419547766,
+  "duck_steps_per_s": 436.9933968520328,
+  "sim_steps_per_s": 145.66446561734426,
+  "projected_training_hours_both_seeds": 1.2653738110995618,
+  "price_per_hour": 0.56,
+  "projected_training_cost_both_seeds": 0.7086093342157547,
+  "note": "training only; the evaluations (10 checkpoints and 3 earlier policies, at N = 1, 2 and 3) come on top"
+ },
+ "references": {
+  "n1s1": {
+   "n3_headline": 44,
+   "n3_coop": 44,
+   "n2_coop": 120,
+   "n1_success": 48
+  },
+  "l1s1_1M": {
+   "n3_headline": 64,
+   "n3_coop": 65,
+   "n2_coop": 48,
+   "n1_success": 53
+  },
+  "l1s2_1M": {
+   "n3_headline": 49,
+   "n3_coop": 49,
+   "n2_coop": 83,
+   "n1_success": 72
+  }
+ }
+}
