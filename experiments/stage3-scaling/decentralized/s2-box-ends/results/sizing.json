@@ -1,0 +1,438 @@
+{
+ "created": "2027-01-01",
+ "dry_run": false,
+ "tag": "mac",
+ "machine": {
+  "machine": "arm64",
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.4",
+  "mujoco": "3.10.0",
+  "stable_baselines3": "2.9.2",
+  "numpy": "2.4.1",
+  "onnxruntime": "1.24.4",
+  "torch": "2.9.1"
+ },
+ "workers": 2,
+ "cpu_count": 8,
+ "n_ducks": 3,
+ "seconds": 10.0,
+ "steps": 50,
+ "runs_per_cell": 10,
+ "wall_s_this_invocation": 9.9,
+ "cache_dir": "runs/stage3-scaling/box-variants/mac",
+ "built": "every run's simulator is built from the variant's config (shape and mass); the worker checks the compiled box (size, mass, centre of mass, inertia, inverse weight) against the config before and after the run",
+ "openloop_protocol": "scaling_setup._speed_job, all ducks: full forward command (0.30 m/s), no turn; run s uses seed s and box pose s of the check pose pool, ducks docked without noise; speed = travel along the ducks' mean start heading / steps run",
+ "turn_protocol": "box_turn_rate._job, steer toward: the scripted push controller from the first starts by id of experiments/test_sets/stage3_n3_checks.json with turn needed above +45 degrees, clean duck starts, seed = episode_seed0 + id; rate = rotation toward at the end / the run's duration",
+ "turn_starts": {
+  "set": "experiments/test_sets/stage3_n3_checks.json",
+  "ids": [
+   11,
+   19,
+   22,
+   27,
+   30,
+   31,
+   33,
+   34,
+   35,
+   37
+  ],
+  "available": 63
+ },
+ "rule": "step_limit = ceil(1.3 x (p90 entry distance / speed + p90 turn needed / (turn rate x 0.2 s))), scaling_setup.turn_limit",
+ "p90": {
+  "entry_p90_m": 0.6723,
+  "turn_p90_deg": 63.427,
+  "from": "experiments/test_sets/stage3_n3_clean_200.json",
+  "note": "the same inputs as the current N = 3 limit; the target is the same for every variant"
+ },
+ "variants": {
+  "a": {
+   "variant": "a",
+   "what": "14 cm deep",
+   "config": "experiments/stage3-scaling/configs/variants/n3-a.yaml",
+   "complete": true,
+   "openloop": {
+    "runs": 10,
+    "speed_m_step_mean": 0.011095,
+    "speed_m_step_sd": 0.000817,
+    "speed_mm_step_mean": 11.095,
+    "speed_mm_step_sd": 0.817,
+    "travel_m_mean": 0.5548,
+    "falls": 0,
+    "ended": {
+     "timeout": 10
+    },
+    "steps_mean": 50.0,
+    "speed_m_step_runs": [
+     0.011105,
+     0.009956,
+     0.012026,
+     0.011501,
+     0.011621,
+     0.009465,
+     0.01069,
+     0.011524,
+     0.011459,
+     0.011606
+    ],
+    "seeds": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "turn": {
+    "steer": "toward",
+    "runs": 10,
+    "rate_deg_s": {
+     "n": 10,
+     "mean": 0.96484,
+     "sd": 0.5371333647759703,
+     "lo": 0.5806246332005676,
+     "hi": 1.3490553667994325
+    },
+    "rate_deg_s_median": 1.0617999999999999,
+    "peak_rate_deg_s_mean": 4.1391,
+    "runs_rotating_toward": 10,
+    "runs_below_15_deg": 0,
+    "ended": {
+     "ran_all_steps": 10
+    },
+    "ended_early": 0,
+    "falls": 0,
+    "duration_s_mean": 10.0,
+    "rate_deg_s_runs": [
+     1.032,
+     0.349,
+     0.315,
+     0.816,
+     1.919,
+     1.34,
+     1.092,
+     1.138,
+     1.386,
+     0.262
+    ],
+    "start_ids": [
+     11,
+     19,
+     22,
+     27,
+     30,
+     31,
+     33,
+     34,
+     35,
+     37
+    ]
+   },
+   "limit": {
+    "speed_m_step": 0.011095,
+    "turn_rate_deg_s": 0.96484,
+    "entry_p90_m": 0.6723,
+    "turn_p90_deg": 63.427,
+    "straight_steps": 60.59,
+    "turning_steps": 328.69,
+    "step_limit": 507,
+    "step_limit_straight_only": 79,
+    "limit_s": 101.4
+   },
+   "model": {
+    "variant": "a",
+    "what": "14 cm deep",
+    "config": "experiments/stage3-scaling/configs/variants/n3-a.yaml",
+    "compiled": {
+     "size_m": [
+      0.48,
+      0.14,
+      0.09
+     ],
+     "mass_kg": 0.9,
+     "com_offset_z_m": 0.0,
+     "com_offset_xy_m": [
+      0.0,
+      0.0
+     ],
+     "com_height_m": 0.045,
+     "inertia_kg_m2": [
+      0.0020775000000000004,
+      0.0178875,
+      0.01875
+     ],
+     "inertial_frame_quat": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "inverse_weight_times_mass": 1.0,
+     "friction": 1.0,
+     "geoms_on_the_box_body": 1
+    },
+    "config_asks_for": {
+     "size_m": [
+      0.48,
+      0.14,
+      0.09
+     ],
+     "mass_kg": 0.9,
+     "com_offset_z_m": 0.0,
+     "com_height_m": 0.045,
+     "inertia_kg_m2": [
+      0.0020775,
+      0.017887499999999997,
+      0.01875
+     ],
+     "weighted_bottom": null,
+     "contact_setback_m": 0.115,
+     "start_behind_rear_face_m": 0.045,
+     "target_size_m": [
+      0.6,
+      0.2
+     ],
+     "step_limit": 444
+    },
+    "contact_setback_m": 0.115,
+    "start_behind_rear_face_m": 0.045,
+    "target_size_m": [
+     0.6,
+     0.2
+    ],
+    "step_limit_in_config": 444,
+    "weighted_bottom": null,
+    "statics": {
+     "note": "hand formulas on the compiled numbers, not measurements",
+     "slide_force_n": 8.829,
+     "push_at_top_edge_to_start_rolling_n": 6.867000000000001,
+     "push_height_above_which_it_rolls_before_sliding_m": 0.07,
+     "restoring_moment_flat_n_m": 0.6180300000000001,
+     "restoring_moment_at_30_deg_n_m": 0.33657718030089673,
+     "work_to_reach_30_deg_j": 0.2557862230505764,
+     "falls_over_past_deg": 57.264773727892404,
+     "inertia_about_the_front_bottom_edge_kg_m2": 0.008310000000000001
+    }
+   },
+   "wall_s_per_run_mean": 0.84
+  },
+  "e": {
+   "variant": "e",
+   "what": "14 cm deep, 0.68 m long, ducks 20 cm apart",
+   "config": "experiments/stage3-scaling/configs/variants/n3-e.yaml",
+   "complete": true,
+   "openloop": {
+    "runs": 10,
+    "speed_m_step_mean": 0.012483,
+    "speed_m_step_sd": 0.000189,
+    "speed_mm_step_mean": 12.483,
+    "speed_mm_step_sd": 0.189,
+    "travel_m_mean": 0.6241,
+    "falls": 0,
+    "ended": {
+     "timeout": 10
+    },
+    "steps_mean": 50.0,
+    "speed_m_step_runs": [
+     0.012276,
+     0.012632,
+     0.012496,
+     0.012487,
+     0.012293,
+     0.012666,
+     0.012339,
+     0.012844,
+     0.012499,
+     0.012295
+    ],
+    "seeds": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   },
+   "turn": {
+    "steer": "toward",
+    "runs": 10,
+    "rate_deg_s": {
+     "n": 10,
+     "mean": 2.11322,
+     "sd": 0.4633725134513507,
+     "lo": 1.7817663017276146,
+     "hi": 2.4446736982723856
+    },
+    "rate_deg_s_median": 2.18995,
+    "peak_rate_deg_s_mean": 3.9336999999999995,
+    "runs_rotating_toward": 10,
+    "runs_below_15_deg": 0,
+    "ended": {
+     "ran_all_steps": 10
+    },
+    "ended_early": 0,
+    "falls": 0,
+    "duration_s_mean": 10.0,
+    "rate_deg_s_runs": [
+     2.082,
+     2.366,
+     1.537,
+     1.668,
+     2.827,
+     1.791,
+     2.643,
+     2.298,
+     2.386,
+     1.534
+    ],
+    "start_ids": [
+     11,
+     19,
+     22,
+     27,
+     30,
+     31,
+     33,
+     34,
+     35,
+     37
+    ]
+   },
+   "limit": {
+    "speed_m_step": 0.012483,
+    "turn_rate_deg_s": 2.11322,
+    "entry_p90_m": 0.6723,
+    "turn_p90_deg": 63.427,
+    "straight_steps": 53.86,
+    "turning_steps": 150.07,
+    "step_limit": 266,
+    "step_limit_straight_only": 71,
+    "limit_s": 53.2
+   },
+   "model": {
+    "variant": "e",
+    "what": "14 cm deep, 0.68 m long, ducks 20 cm apart",
+    "config": "experiments/stage3-scaling/configs/variants/n3-e.yaml",
+    "compiled": {
+     "size_m": [
+      0.68,
+      0.14,
+      0.09
+     ],
+     "mass_kg": 0.9,
+     "com_offset_z_m": 0.0,
+     "com_offset_xy_m": [
+      0.0,
+      0.0
+     ],
+     "com_height_m": 0.045,
+     "inertia_kg_m2": [
+      0.0020775000000000004,
+      0.035287500000000006,
+      0.03615000000000001
+     ],
+     "inertial_frame_quat": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "inverse_weight_times_mass": 1.0,
+     "friction": 1.0,
+     "geoms_on_the_box_body": 1
+    },
+    "config_asks_for": {
+     "size_m": [
+      0.68,
+      0.14,
+      0.09
+     ],
+     "mass_kg": 0.9,
+     "com_offset_z_m": 0.0,
+     "com_height_m": 0.045,
+     "inertia_kg_m2": [
+      0.0020775,
+      0.035287500000000006,
+      0.03615000000000001
+     ],
+     "weighted_bottom": null,
+     "contact_setback_m": 0.115,
+     "start_behind_rear_face_m": 0.045,
+     "target_size_m": [
+      0.8,
+      0.2
+     ],
+     "step_limit": 444
+    },
+    "contact_setback_m": 0.115,
+    "start_behind_rear_face_m": 0.045,
+    "target_size_m": [
+     0.8,
+     0.2
+    ],
+    "step_limit_in_config": 444,
+    "weighted_bottom": null,
+    "statics": {
+     "note": "hand formulas on the compiled numbers, not measurements",
+     "slide_force_n": 8.829,
+     "push_at_top_edge_to_start_rolling_n": 6.867000000000001,
+     "push_height_above_which_it_rolls_before_sliding_m": 0.07,
+     "restoring_moment_flat_n_m": 0.6180300000000001,
+     "restoring_moment_at_30_deg_n_m": 0.33657718030089673,
+     "work_to_reach_30_deg_j": 0.2557862230505764,
+     "falls_over_past_deg": 57.264773727892404,
+     "inertia_about_the_front_bottom_edge_kg_m2": 0.008310000000000001
+    }
+   },
+   "wall_s_per_run_mean": 0.84
+  }
+ },
+ "not_measured": [],
+ "control": {
+  "recorded": {
+   "speed_m_step_mean": 0.01045,
+   "turn_rate_deg_s_mean": 1.46696,
+   "step_limit": 365,
+   "machine_openloop": {
+    "machine": "x86_64",
+    "system": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.4",
+    "mujoco": "3.10.0",
+    "stable_baselines3": "2.9.2",
+    "numpy": "2.4.1",
+    "onnxruntime": "1.24.4",
+    "torch": "2.9.1+cu128"
+   },
+   "machine_turn_rate": {
+    "machine": "x86_64",
+    "system": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "python": "3.12.4",
+    "mujoco": "3.10.0",
+    "stable_baselines3": "2.9.2",
+    "numpy": "2.4.1",
+    "onnxruntime": "1.24.4",
+    "torch": "2.9.1+cu128"
+   },
+   "files": [
+    "experiments/stage3-scaling/box-design/results/openloop.json",
+    "experiments/stage3-scaling/box-design/results/turn_rate.json",
+    "experiments/stage3-scaling/results/limits_constant_load.json"
+   ]
+  },
+  "measured": null,
+  "openloop_runs_identical": null,
+  "turn_runs_identical": null,
+  "reproduces": null
+ }
+}
