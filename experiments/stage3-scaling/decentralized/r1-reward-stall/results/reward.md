@@ -86,7 +86,7 @@ At the step the standing still begins. Quartiles: lower, median, upper.
 | g1 seed 2 | 52 (51) | 51.6 | 140 | 41% | 58% | 2% | -0.65 | +5.77 | -1.89 | +7.59 | no |
 | all five pooled | 292 (289) | 50.7 | 679 | 33% | 61% | 6% | -0.64 | +6.87 | -1.95 | +8.75 | no |
 
-## 6. A harder match, added after seeing sections 1 to 5 (extra, not part of the rule): same 5 cm band, and the box nearly stopped (under 1 mm per step over the last 10 steps, where a moving box does about 11) in an episode that did not go on to stall
+## 6. A harder match, added after seeing sections 1 to 5 (extra, not part of the rule): same 5 cm band, and the box nearly stopped (under 1 mm per step over the last 10 steps, where a box being pushed does about 7) in an episode that did not go on to stall
 
 | policy | team stalls (with a match) | matched episodes per stall | different episodes matched | of the matched: a duck fell | succeeded | other | stall, discounted | pushed on, discounted | stall, summed | pushed on, summed | stopping scores higher (discounted) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -118,4 +118,17 @@ Every team stall by the band its box was in when the stall began, with the match
 | 60 to 65 cm | 5 | 47% | 40% | -0.66 | +4.68 | -2.27 | +6.93 |
 | 65 to 70 cm | 1 | 50% | 37% | -0.66 | +4.62 | -2.41 | +6.42 |
 | 70 to 75 cm | 1 | 48% | 41% | -0.65 | +5.15 | -2.29 | +7.78 |
+
+## 7. The order of events in a team stall (added after an independent check of sections 1 to 6)
+
+For each team stall: the step at which the first duck stops for good (its commanded forward speed stays below 0.02 to the end), how fast the box was moving over the 10 steps before that, and how long until the whole team stands still. For scale: box speed over all steps of successful episodes. Quartiles: lower, median, upper.
+
+| policy | team stalls | box speed before the first duck stops (mm per step) | stalls where it was under 1 mm | steps from the first duck stopping to the team stall | box speed in successes (mm per step) |
+|---|---|---|---|---|---|
+| n1 seed 1 | 49 | 4.8, 6.0, 7.5 | 0 of 49 | 19, 64, 117 | 4.2, 6.5, 9.0 |
+| l1 seed 1 | 63 | 5.0, 7.3, 9.5 | 0 of 63 | 19, 46, 80 | 4.4, 7.4, 10.2 |
+| l1 seed 2 | 60 | 5.3, 7.4, 9.8 | 0 of 57 | 17, 38, 75 | 4.0, 6.6, 9.4 |
+| g1 seed 1 | 68 | 5.7, 7.5, 10.8 | 0 of 67 | 36, 70, 115 | 5.0, 8.2, 11.2 |
+| g1 seed 2 | 52 | 4.5, 6.0, 7.0 | 0 of 52 | 10, 40, 114 | 4.1, 6.6, 9.2 |
+| all five pooled | 292 | 5.0, 6.9, 9.4 | 0 of 288 | 21, 50, 104 | 4.3, 7.0, 9.8 |
 

@@ -985,5 +985,127 @@
    "stall_sum": -2.2888443751531735,
    "push_sum": 7.778531185518964
   }
+ },
+ "order": {
+  "n1s1": {
+   "stalls": 49,
+   "speed_before_first_stop": [
+    4.755,
+    5.965,
+    7.544
+   ],
+   "under_1mm": 0,
+   "with_speed": 49,
+   "steps_first_stop_to_stall": [
+    19,
+    64,
+    117
+   ],
+   "speed_in_successes": [
+    4.24,
+    6.55,
+    9.02
+   ]
+  },
+  "l1s1_1M": {
+   "stalls": 63,
+   "speed_before_first_stop": [
+    5.037,
+    7.327,
+    9.485
+   ],
+   "under_1mm": 0,
+   "with_speed": 63,
+   "steps_first_stop_to_stall": [
+    19,
+    46,
+    80
+   ],
+   "speed_in_successes": [
+    4.44,
+    7.41,
+    10.17
+   ]
+  },
+  "l1s2_1M": {
+   "stalls": 60,
+   "speed_before_first_stop": [
+    5.332,
+    7.367999999999999,
+    9.836
+   ],
+   "under_1mm": 0,
+   "with_speed": 57,
+   "steps_first_stop_to_stall": [
+    17,
+    37.5,
+    75
+   ],
+   "speed_in_successes": [
+    4.03,
+    6.59,
+    9.39
+   ]
+  },
+  "s1_995328": {
+   "stalls": 68,
+   "speed_before_first_stop": [
+    5.665,
+    7.507000000000001,
+    10.815000000000001
+   ],
+   "under_1mm": 0,
+   "with_speed": 67,
+   "steps_first_stop_to_stall": [
+    36,
+    70.0,
+    115
+   ],
+   "speed_in_successes": [
+    4.97,
+    8.25,
+    11.17
+   ]
+  },
+  "s2_995328": {
+   "stalls": 52,
+   "speed_before_first_stop": [
+    4.532,
+    5.99,
+    7.0
+   ],
+   "under_1mm": 0,
+   "with_speed": 52,
+   "steps_first_stop_to_stall": [
+    10,
+    39.5,
+    114
+   ],
+   "speed_in_successes": [
+    4.07,
+    6.62,
+    9.24
+   ]
+  },
+  "pooled": {
+   "stalls": 292,
+   "speed_before_first_stop": [
+    4.989,
+    6.852,
+    9.373000000000001
+   ],
+   "under_1mm": 0,
+   "with_speed": 288,
+   "steps_first_stop_to_stall": [
+    21,
+    49.5,
+    104
+   ],
+   "speed_in_successes": [
+    4.29,
+    7.0,
+    9.79
+   ]
+  }
  }
 }

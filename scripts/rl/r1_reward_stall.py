@@ -222,7 +222,7 @@ def report(a):
     for title, ang, key in (("## 3. The decision: reward from the stall on, against matched episodes that kept pushing", None, "decision"),
                             ("## 4. The same with a tighter match (extra, not part of the rule): same 5 cm band and angle error within 10 degrees", 10.0, "decision_angle"),
                             ("## 6. A harder match, added after seeing sections 1 to 5 (extra, not part of the rule): same 5 cm band, and the box "
-                             "nearly stopped (under 1 mm per step over the last 10 steps, where a moving box does about 11) in an episode that "
+                             "nearly stopped (under 1 mm per step over the last 10 steps, where a box being pushed does about 7) in an episode that "
                              "did not go on to stall", None, "decision_slow")):
         L += [title, "",
               "| policy | team stalls (with a match) | matched episodes per stall | different episodes matched | of the matched: a duck fell | succeeded | other | stall, discounted | pushed on, discounted | stall, summed | pushed on, summed | stopping scores higher (discounted) |",
@@ -260,6 +260,34 @@ def report(a):
                  push_disc=mean([r["push_disc"] for r in R]), stall_sum=mean([r["own"] for r in R]), push_sum=mean([r["push"] for r in R]))
         res["by_band"]["%d to %d cm" % (5 * b, 5 * b + 5)] = g
         L.append(f"| {5 * b} to {5 * b + 5} cm | {g['n']} | {pct(g['fall'])} | {pct(g['success'])} | {f(g['stall_disc'], 2, True)} | {f(g['push_disc'], 2, True)} | {f(g['stall_sum'], 2, True)} | {f(g['push_sum'], 2, True)} |")
+    L.append("")
+    # 7. the order of events in a team stall (added after the verifier's pass)
+    L += ["## 7. The order of events in a team stall (added after an independent check of sections 1 to 6)", "",
+          "For each team stall: the step at which the first duck stops for good (its commanded forward speed stays below 0.02 to "
+          "the end), how fast the box was moving over the 10 steps before that, and how long until the whole team stands still. "
+          "For scale: box speed over all steps of successful episodes. Quartiles: lower, median, upper.", "",
+          "| policy | team stalls | box speed before the first duck stops (mm per step) | stalls where it was under 1 mm | steps from the first duck stopping to the team stall | box speed in successes (mm per step) |",
+          "|---|---|---|---|---|---|"]
+    res["order"] = {}
+    for label, name in POLICIES + [("pooled", "all five pooled")]:
+        X = [x for lb, _ in POLICIES for x in D[lb]] if label == "pooled" else D[label]
+        sp, gap = [], []
+        for x in X:
+            if x["kind"] != "team stall":
+                continue
+            tr = x["ep"]["trace"]
+            n = len(tr[0][DUCKS])
+            quit_ = min(max([i for i, r in enumerate(tr) if r[DUCKS][j][VX] >= 0.02], default=-1) + 1 for j in range(n))
+            gap.append(x["stall"] - quit_)
+            v = slow_before(x["ep"], quit_)
+            if v is not None:
+                sp.append(v)
+        succ = [r[MOVE] for x in X if x["kind"] == "success" for r in x["ep"]["trace"]]
+        o = dict(stalls=len(gap), speed_before_first_stop=quart(sp), under_1mm=sum(v < 1.0 for v in sp), with_speed=len(sp),
+                 steps_first_stop_to_stall=quart(gap), speed_in_successes=quart(succ))
+        res["order"][label] = o
+        fq = lambda v, nd: "n/a" if v is None else ", ".join(f(z, nd) for z in v)
+        L.append(f"| {name} | {o['stalls']} | {fq(o['speed_before_first_stop'], 1)} | {o['under_1mm']} of {o['with_speed']} | {fq(o['steps_first_stop_to_stall'], 0)} | {fq(o['speed_in_successes'], 1)} |")
     L.append("")
     os.makedirs(rp(f"{E}/results"), exist_ok=True)
     json.dump(res, open(rp(f"{E}/results/reward.json"), "w"), indent=1)

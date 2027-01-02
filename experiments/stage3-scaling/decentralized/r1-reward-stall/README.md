@@ -82,48 +82,63 @@ Of the matched episodes that kept pushing, 63% went on to succeed and 31% ended 
 | g1 seed 2 | 52 | 38% | 61% | -0.65 | +6.26 | -1.90 | +8.14 |
 | all five pooled | 292 | 31% | 63% | -0.64 | +7.40 | -1.95 | +9.41 |
 
-**But that match is loose, and a harder one points the other way.** The rule's match is on distance only, and it
-matches each stall with about 95 episodes, most of them simply passing through that band with the box moving. The
-stalled teams were not in that state: in the 10 steps before a stall begins the box moves a median 1.7 mm per step,
-where a moving box does about 11. So a harder match was added **after seeing the tables above; it is not part of
-the rule and is weaker evidence**: the same 5 cm band, and the box nearly stopped (under 1 mm per step over the last
-10 steps), in an episode that did not go on to stall.
+Those shares are among episodes that did not later stall. The verifier's own count with later stalls included gives
+48% success, 23% falls and 24% stalling later, with pushing on at +6.17 against -0.64: the same answer.
 
-| policy | team stalls with a match | different episodes matched | of those: a duck fell | succeeded | timed out or other | stall (discounted) | pushed on (discounted) | stopping scores higher |
-|---|---|---|---|---|---|---|---|---|
-| n1 seed 1 | 44 of 49 | 28 | 26% | 9% | 65% | -0.62 | -1.65 | yes |
-| l1 seed 1 | 58 of 63 | 16 | 41% | 43% | 16% | -0.64 | -0.56 | no |
-| l1 seed 2 | 57 of 60 | 22 | 42% | 10% | 48% | -0.65 | -2.01 | yes |
-| g1 seed 1 | 66 of 68 | 27 | 15% | 4% | 81% | -0.64 | -0.53 | no |
-| g1 seed 2 | 41 of 52 | 28 | 72% | 8% | 20% | -0.65 | -5.66 | yes |
-| all five pooled | 266 of 292 | 121 | 37% | 15% | 48% | -0.64 | -1.83 | yes |
+**A harder match, added after seeing those tables, is inconclusive.** The rule's match is on distance only: each
+stall is matched with about 95 episodes, most of them passing through that band with the box moving. In the 10 steps
+before a team stall begins the box moves a median 1.75 mm per step, where a box being pushed does about 7. So a
+second match was tried, **not part of the rule**: the same 5 cm band, and the box nearly stopped (under 1 mm per
+step over the last 10 steps), in an episode that did not go on to stall.
 
-Once the box has nearly stopped, teams that kept pushing succeeded in only 15% of the matched cases and a duck fell
-in 37%; their reward from there on averaged -1.83 against -0.64 for stopping. It is mixed (3 of 5 policies, and l1
-seed 1 and g1 seed 1 are the other way by a hair), it rests on 16 to 28 different episodes per policy, and it was
-chosen after looking. Read it as a lead, not a finding.
+| policy | team stalls with a match | different episodes matched | of those: a duck fell | succeeded | timed out or other | stall (discounted) | pushed on (discounted) | stall (summed) | pushed on (summed) |
+|---|---|---|---|---|---|---|---|---|---|
+| n1 seed 1 | 44 of 49 | 28 | 26% | 9% | 65% | -0.62 | -1.65 | -1.94 | -1.68 |
+| l1 seed 1 | 58 of 63 | 16 | 41% | 43% | 16% | -0.64 | -0.56 | -1.97 | +2.46 |
+| l1 seed 2 | 57 of 60 | 22 | 42% | 10% | 48% | -0.65 | -2.01 | -2.02 | -3.98 |
+| g1 seed 1 | 66 of 68 | 27 | 15% | 4% | 81% | -0.64 | -0.53 | -1.90 | -1.21 |
+| g1 seed 2 | 41 of 52 | 28 | 72% | 8% | 20% | -0.65 | -5.66 | -1.89 | -6.14 |
+| all five pooled | 266 of 292 | 121 | 37% | 15% | 48% | -0.64 | -1.83 | -1.95 | -1.84 |
+
+Discounted, stopping scores higher pooled (-0.64 against -1.83) and in 3 of 5 policies; summed, pushing on is ahead
+by a hair (-1.84 against -1.95). An independent check found this comparison fragile, so it decides nothing:
+
+- Many of the matched slow-box steps are a fall already under way: of those that end in a fall, 41% fall within 5
+  steps, and the box is slow there because a duck is toppling. Leaving out steps within 10 of a fall turns the
+  pooled figure to about 0 against -0.64 (that filter uses the outcome, so it leans the other way).
+- The sign depends on the speed threshold (at 3 mm per step it flips) and on one policy (without g1 seed 2 the
+  pooled figure is -1.13).
+- It rests on 16 to 28 different episodes per policy, and it was chosen after looking.
+
+(The figures in these three points are the verifier's, from its own code; they are not in the results files.)
 
 ### What the numbers say, in plain words
 
 1. **A stall is far better paid than a fall and far worse paid than a success.** Whole episodes, mean return: team
-   stall +2.6 to +4.2, fall -4.5 to -5.6, success +22.6 to +23.3. A stalled team keeps about 6 to 7 of reward already
-   earned (progress about +3.3 to +4.3, overlap about +1.7 to +2.9) and pays 3 for the time. A fall costs 10.
-2. **Standing still costs almost nothing once it has begun.** From the stall on, the time penalty is all there is:
-   about -2 summed, and only -0.64 after discounting, because PPO counts a penalty 100 steps ahead at about a third.
-   One fall costs about 15 times that.
+   stall +2.6 to +4.2, fall -4.5 to -5.6, success +22.6 to +23.3. This says little about the choice itself: stalled
+   teams and teams that fell had earned about the same before the end (5.5 to 7.2 against 5.0 to 6.2 of progress,
+   angle and overlap reward), so the gap is the 10 for the fall less the time saved.
+2. **Standing still costs little once it has begun.** From the stall on, the time penalty is all there is: about -2
+   summed, and -0.64 after discounting (it cannot exceed about 0.68 however long the wait, because PPO counts a
+   penalty 100 steps ahead at about a third). A fall costs 5 to 15 times that, depending on discounting and how
+   soon it comes.
 3. **Where the teams stop:** a median 25.7 cm from the target centre (quartiles 17.4 to 36.0 cm), with a median 27%
-   of the box in the target, angle error 17 degrees, starting around step 142 of 444. 68 of 292 stalls have at least
-   half the box in the target and 2 have 80% or more. 289 of 292 are still standing still at the end: they stop for
-   good. So these are mostly not near misses; the team gives up with about a quarter of a metre to go.
-4. **From a moving box, pushing on pays** (the rule's comparison): the chance of success is about twice the chance
-   of a fall and success is worth over 20.
-5. **From a box that has already stopped, it may not** (the later, weaker comparison): success is rare there, and
-   then 10 for a fall against 0.64 for waiting makes stopping the better-paid choice.
+   of the box in the target, angle error 17 degrees, beginning around step 142 of 444. 68 of 292 stalls have at
+   least half the box in the target and 2 have 80% or more. 289 of 292 are standing still over the last 25 steps.
+   So these are mostly not near misses.
+4. **From the same distance, pushing on pays** (the rule's comparison): success is about twice as likely as a fall
+   among the matched episodes, and a success is worth over 20.
+5. **The ducks stop one at a time, while the box is still moving.** Before the first duck stops for good the box
+   moves a median 6.9 mm per step over the last 10 steps (quartiles 5.0 to 9.4), which is ordinary pushing speed
+   (7.0 in successes), and it was under 1 mm per step in 0 of 288 stalls. The whole team is standing still a
+   median 50 steps later (quartiles 21 to 104). The box slows as ducks drop out; it is not stuck when the first one
+   quits. (This table was added after the independent check, which found it; section 7 of the results.)
 
-So the data does not support "the reward favours stalling" as a general statement, and it does not support it by
-the rule fixed beforehand. What the data is consistent with is narrower: **the box gets stuck first, and once it is
-stuck the reward gives the ducks little reason to keep trying and a large reason not to.** Why the box gets stuck
-(ducks crowding, pushing against each other, a big turn needed) is not answered here.
+**So, plainly: this data does not support "the reward favours stalling."** By the rule it is not supported, in all
+five policies. The harder comparison is inconclusive. And the idea that the box gets stuck first and the ducks then
+sensibly give up does not fit the order of events: a duck stops while the box is still moving at normal speed, at a
+point where pushing on pays well on average. Why that first duck stops is not answered here. It may be something the
+duck sees in its own view (its place along the box, its heading, a teammate in the way), and not the reward.
 
 ### Figure
 
@@ -134,8 +149,8 @@ against matched episodes that kept pushing from the same distance band.
 
 ### Limits
 
-- The comparison is not an experiment: the episodes that kept pushing were not chosen at random, and the harder
-  match was picked after seeing the first tables.
+- The comparison is not an experiment: the episodes that kept pushing were not chosen at random. The harder match
+  and the order-of-events table were added after seeing the first tables.
 - Final policies, acting without exploration noise. During training the ducks act with noise and fall more, so the
   odds the learner saw were worse than these.
 - Discounting is applied from the matched step, as PPO's value estimate does; the value network's own estimates
