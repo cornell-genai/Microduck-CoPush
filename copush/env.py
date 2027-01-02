@@ -233,6 +233,9 @@ class CoPushEnv(gym.Env):
             raise ValueError(f"obs.history_steps must be at least 1, got {self.history_steps}")
         self.observation_space = spaces.Box(-np.inf, np.inf, shape=(len(self.obs_names) * self.history_steps,),
                                             dtype=np.float32)
+        from copush.neighbours import settings as _nb_settings
+        self.neighbours = _nb_settings(self.cfg)                  # obs.neighbours (copush.neighbours), None when off
+        self._nb_rng = None
         self.monitor = RewardMonitor()
         self.episode = 0
         self.log_dir = log_dir
@@ -656,6 +659,11 @@ class CoPushEnv(gym.Env):
                 st["chirp_heading_held"] = self.chirp.heading_held()
         if self.vision:                                   # who sees their partner right now (copush.vision)
             st["vision"] = {d: visible(st, d, *self.vision) for d in self.ducks}
+        if self.neighbours:                               # what each duck hears of its teammates (copush.neighbours)
+            from copush.neighbours import sense
+            if prev is None:                              # its own noise generator, seeded once per episode
+                self._nb_rng = np.random.default_rng(int(self.np_random.integers(0, 2 ** 31 - 1)))
+            st["neighbours"] = sense(st, prev, self.ducks, self.neighbours, self._nb_rng)
         if self.history_steps > 1:
             if prev is None:
                 self._past = []

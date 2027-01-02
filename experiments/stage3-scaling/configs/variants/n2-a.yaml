@@ -1,0 +1,43 @@
+# Stage 3, g1 (neighbour information, exploratory): the 2-duck task on the 14 cm deep box (shape A), for EVALUATION only.
+# (N = number of ducks. The task in use is still ../n2.yaml; nothing is trained on this file.)
+# Changed from ../n2.yaml: box.size depth 0.10 -> 0.14, and env.contact_setback 0.095 -> 0.115 so the ducks still start 4.5 cm
+# behind the rear face as before. The same: box length 0.28 m, target, step limit 130 (not measured again on this box), reward, start range.
+# Check set: the same 2-duck check poses as ../n2.yaml's, in a new file for this box; no test sets.
+name: stage3-n2-a
+base: configs/copush.yaml
+reference: configs/overnight.yaml                           # the overnight layout: target 0.60 m ahead and 0.30 m right, as the heavy sets
+check_set: experiments/test_sets/variants/stage3_n2a_checks.json
+results: experiments/stage3-scaling/decentralized/g1-neighbours/results
+
+scaling:                                                    # what the tests check this config resolves to (tests/test_scaling.py)
+  n: 2
+  variant: A                                                # the 14 cm deep box
+  box_depth_m: 0.14
+  spacing_m: 0.20                                           # distance between neighbouring ducks along the box (results/spacing.json)
+  box_length_m: 0.28                                        # 0.28 + 0.20 x (N - 2): the Shoe Push box for 1 and 2 ducks
+  mass_kg: 0.60                                            # results/limits_n2.json
+  step_limit: 130                                        # results/limits_n2.json
+  status: "g1 evaluation variant: the 2-duck task on the 14 cm deep box; the 130-step limit is ../n2.yaml's"
+
+overrides:
+  env:
+    n_ducks: 2
+    max_steps: 130
+    contact_spacing: 0.20
+    contact_setback: 0.115                                  # 4.5 cm behind the rear face of the 14 cm deep box
+    random: {box_mass: [0.40, 1.00]}                        # inactive (env.randomize is off), as h3
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, as h3
+    stand_still: {enabled: true, vx_threshold: 0.02}        # as h3
+  box:
+    mass: 0.60
+    size: [0.28, 0.14, 0.09]                                # length, depth, height (m); ../n2.yaml: depth 0.10
+  target:
+    size: [0.40, 0.20]                                     # box length + 0.12, as the 0.40 target of the 0.28 box
+  reward:
+    version: v1.1-t130                                      # v1.1 terms, time penalty 3 / 130: exactly h3 (no time_penalty_total needed at 130 steps)
+    w_overlap: 8.0                                          # as h3: pay for the box moving into the target
+    success_rule: overlap                                   # the 80% rule (the default; written out on purpose)
+    success_overlap: 0.80
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as h3

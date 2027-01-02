@@ -17,6 +17,7 @@ its heading, y to its left):
     direction and distance instead, and the heading entries are 0: same size, so a D2 policy can be reused;
     with vision on (copush.vision) the exact entries are used while the partner is in the duck's camera view
     obs.history_steps = N stacks the views of the last N steps, newest first
+    obs.neighbours.enabled appends the teammate slots (copush.neighbours) after the stacked own view
 Action of one duck: [vx, vyaw] in [-1, 1], mapped exactly like that duck's half of the central action
 (copush.env.action_to_cmd). Both ducks get the team reward and the same episode endings.
 
@@ -70,10 +71,13 @@ def local_obs(st: dict, duck: str, include_partner: bool, history_n: Optional[in
     teacher, or be evaluated, in an env that stacks views for a student."""
     n = st.get("history_n", 1) if history_n is None else int(history_n)
     if n == 1:
-        return _one_view(st, duck, include_partner)
-    past = st.get("history", [])[: n - 1]
-    states = [st] + past + [past[-1] if past else st] * (n - 1 - len(past))
-    return np.concatenate([_one_view(s, duck, include_partner) for s in states])
+        own = _one_view(st, duck, include_partner)
+    else:
+        past = st.get("history", [])[: n - 1]
+        states = [st] + past + [past[-1] if past else st] * (n - 1 - len(past))
+        own = np.concatenate([_one_view(s, duck, include_partner) for s in states])
+    nb = st.get("neighbours")                            # obs.neighbours (copush.neighbours): the teammate slots, after the
+    return own if nb is None else np.concatenate([own, nb[duck]])    # own stacked view; absent when it is off
 
 
 def _one_view(st: dict, duck: str, include_partner: bool) -> np.ndarray:
@@ -163,7 +167,8 @@ class DuckPairEnv(gym.Env):
         self.include_partner = include_partner
         if include_partner and self.env.n_ducks != 2:
             raise ValueError(f"include_partner is a two-duck view; env.n_ducks is {self.env.n_ducks}")
-        n = len(local_names(include_partner)) * self.env.history_steps
+        from copush.neighbours import nb_dim
+        n = len(local_names(include_partner)) * self.env.history_steps + nb_dim(self.env.neighbours)
         self.observation_space = spaces.Box(-np.inf, np.inf, shape=(self.env.n_ducks, n), dtype=np.float32)
         self.action_space = spaces.Box(-1.0, 1.0, shape=(self.env.n_ducks, 2), dtype=np.float32)
 

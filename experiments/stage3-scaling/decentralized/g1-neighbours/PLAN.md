@@ -45,3 +45,56 @@ and `n2_14.json`); and a figure of position against time for the three lowest st
 
 If the drift test points clearly to a different cause that neighbour information would not help, the work stops
 here.
+
+## Part 2: one short training run with neighbour information (written 2027-01-02, before launch)
+
+The drift test did not point to a cause that neighbour information could not help with (see
+[DESIGN.md](DESIGN.md)), so the work continues. Design: [DESIGN.md](DESIGN.md).
+
+**What is run.** Training at 3 ducks only, on the 14 cm deep box (0.90 kg, 0.48 m long, ducks 20 cm apart, 444-step
+limit), from n1 seed 1 copied into the neighbour policy so that it starts exactly as n1. 2 seeds, 1,000,000 duck
+steps each (995,328 in whole updates, which is 331,776 simulator steps, as l1), checkpoints at about every 200,000.
+The config is l1's with neighbour information switched on ([config.yaml](config.yaml)): the same reward as n1 and
+l1, the same PPO settings, and **no reward for how the push is split between ducks**. At every checkpoint the
+policy is also evaluated at 1 and 2 ducks (evaluation only; nothing is trained there). One RunPod `cpu5c` pod, one
+job. The first 98,304 duck steps are timed and the projected finish and cost are logged.
+
+**Evaluations.** All on the pod, so every number in the comparison comes from one machine: 200 clean starts of the
+check set for each team size, every duck active, up to the step limit (444, 130 and 115 steps for 3, 2 and 1
+ducks). Sets: `experiments/test_sets/variants/stage3_n{1,2,3}a_checks.json`. The earlier policies are run the same
+way: n1 seed 1, and both l1 seeds at 1M.
+
+**The rule (fixed now, scored as written).** Neighbour information helps at 3 ducks if, on the 3-duck check set,
+the final checkpoint of both seeds beats l1 at 1M on cooperative success (straight pushes and moderate turns
+pooled), with falls and team stalls both lower; and 2-duck cooperative success is not more than 5 points below
+n1's on the 2-duck 14 cm check set.
+
+Made concrete:
+
+- **Final checkpoint:** the one at 995,328 duck steps, for each seed. Not the best checkpoint.
+- **Straight and moderate turns pooled:** the starts whose turn needed is at most +45 degrees (137 of the 200).
+- **Beats l1 at 1M:** each of the two new seeds has more cooperative successes on those starts than l1 seed 1 at
+  1M and more than l1 seed 2 at 1M.
+- **Falls and team stalls both lower:** counted over all 200 starts; each new seed has fewer falls than both l1
+  seeds and fewer team stalls than both l1 seeds. (A team stall: the episode is still running at the step limit and
+  every duck was commanded to stand still for 5 s straight.)
+- **2 ducks:** each new seed's final checkpoint has at most 10 fewer cooperative successes of 200 than n1 seed 1 on
+  the 2-duck set.
+- Every part must hold for the answer to be "helps". Otherwise the answer is "not shown to help", with the parts
+  that failed named. Ties fail.
+
+**Reported whatever the answer:** the learning curve at 3 ducks with 1 and 2 ducks alongside, every seed shown;
+cooperative success by turn needed, falls, team stalls, how often ducks touch, the median distance between
+neighbours, and push share by place on turns, for both seeds' final checkpoints, n1 and l1, at 1, 2 and 3 ducks;
+big turns (over +45 degrees) in full, separately; duck steps and simulator steps; time and cost.
+
+**Known before launch.**
+- Exploratory: 2 seeds, check sets only (the sets that would also pick a checkpoint, though none is picked here),
+  one short run. A "helps" here is a reason to run it properly, not a result for the README headline.
+- l1's own two seeds differ a lot at 1M (65 and 49 of 200 cooperative on the pod), so beating both is a real bar
+  and a near miss is possible by noise alone.
+- The 1-duck box here is 0.30 kg on the 14 cm box (0.30 kg per duck); the 1-duck task in use is 0.45 kg on the
+  10 cm box, and the 115-step limit was measured there. The 1 and 2 duck sets reuse the existing check poses.
+- The new policy has a new optimizer (l1 carried n1's); everything else in training is l1's.
+- Demo clips: three starts picked to show the difference and one picked at random with a fixed seed, labelled as
+  such; the numbers come from the full check set, never from the clips.

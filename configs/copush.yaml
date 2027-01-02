@@ -172,6 +172,12 @@ start_noise:                # copush.env: noise on the in-contact start (all 0 =
 
 obs:                        # what the controller sees (copush.env, copush.decentral)
   history_steps: 1          # stack the last N observations, newest first (1 = just the current one: the old behavior)
+  neighbours:               # per-duck controller only (copush.neighbours, Stage 3 g1): each duck hears its teammates' poses
+    enabled: false          # off = the old behavior, nothing about teammates in the observation
+    slots: 2                # the nearest 2 teammates; the observation grows by slots x 8 numbers whatever the number of ducks
+    pos_noise_m: 0.02       # noise on a teammate's position, per axis (standard deviation)
+    heading_noise_deg: 5.0  # noise on a teammate's heading
+    delay_steps: 1          # the message is one control step (0.2 s) old; 0 = no delay
 
 vision:                     # copush.vision: partner info only while the partner is in the duck's front camera view (needs chirp.enabled)
   enabled: false            # in view: the exact partner position and heading; out of view: the last chirp

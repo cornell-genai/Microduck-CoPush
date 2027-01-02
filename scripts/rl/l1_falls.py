@@ -73,9 +73,7 @@ def _rinit(case):
 
 
 def _episode(k):
-    import numpy as np
     from copush.env import CoPushEnv
-    from copush.angles import turn_needed_deg
     case = _R["case"]
     if _R["env"] is None:
         from stable_baselines3 import PPO
@@ -84,7 +82,13 @@ def _episode(k):
         model = PPO.load(os.path.join(ROOT, CASES[case][3]), device="cpu")
         _R["act"] = lambda obs: decentral_action(model, env.state, False)
         _R["doc"] = json.load(open(os.path.join(ROOT, CASES[case][2])))
-    env, act, doc = _R["env"], _R["act"], _R["doc"]
+    return trace_episode(_R["env"], _R["act"], _R["doc"], k)
+
+
+def trace_episode(env, act, doc, k):
+    """Start k of the set `doc` on `env` with the controller `act`: the episode's ending and one row per step."""
+    import numpy as np
+    from copush.angles import turn_needed_deg
     sim, D = env.sim, list(env.ducks)
     start = doc["starts"][k]
     touch = set()
