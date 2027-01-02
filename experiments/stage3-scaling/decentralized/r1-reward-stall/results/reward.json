@@ -1,0 +1,989 @@
+{
+ "reward": {
+  "w_pos": 10.0,
+  "w_yaw": 1.0,
+  "w_overlap": 8.0,
+  "time_total": 3.0,
+  "limit": 444,
+  "fall": 10.0,
+  "box_fail": 10.0,
+  "success": 10.0
+ },
+ "gamma": 0.99,
+ "band_m": 0.05,
+ "policies": {
+  "n1s1": {
+   "name": "n1 seed 1",
+   "by_ending": {
+    "team stall": {
+     "n": 49,
+     "steps": 444.0,
+     "terms": {
+      "progress": 3.336405144071398,
+      "angle": 0.141467840615222,
+      "overlap": 2.0708571428571427,
+      "time": -3.0,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": 2.5487301275437626,
+     "reasons": [
+      "timeout"
+     ]
+    },
+    "fall": {
+     "n": 78,
+     "steps": 85.0,
+     "terms": {
+      "progress": 3.063615867312581,
+      "angle": 0.13327020904003983,
+      "overlap": 1.8047179487179488,
+      "time": -0.5743243243243243,
+      "fall": -10.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": -5.572720299253755,
+     "reasons": [
+      "fall"
+     ]
+    },
+    "success": {
+     "n": 56,
+     "steps": 100.5,
+     "terms": {
+      "progress": 5.831557028118847,
+      "angle": 0.2577196806726127,
+      "overlap": 7.219571428571428,
+      "time": -0.6790540540540542,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 10.0
+     },
+     "ret": 22.629794083308834,
+     "reasons": [
+      "success"
+     ]
+    },
+    "other": {
+     "n": 17,
+     "steps": 441.29411764705884,
+     "terms": {
+      "progress": 3.7059890433422966,
+      "angle": -0.5779165019131601,
+      "overlap": 1.7261176470588235,
+      "time": -2.981717011128776,
+      "fall": 0.0,
+      "box_fail": -1.1764705882352942,
+      "success": 0.0
+     },
+     "ret": 0.6960025891238901,
+     "reasons": [
+      "box_lost",
+      "timeout"
+     ]
+    }
+   }
+  },
+  "l1s1_1M": {
+   "name": "l1 seed 1",
+   "by_ending": {
+    "team stall": {
+     "n": 63,
+     "steps": 444.0,
+     "terms": {
+      "progress": 4.283801555553973,
+      "angle": 0.04170311877626386,
+      "overlap": 2.880888888888889,
+      "time": -3.0,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": 4.206393563219127,
+     "reasons": [
+      "timeout"
+     ]
+    },
+    "fall": {
+     "n": 63,
+     "steps": 102.55555555555556,
+     "terms": {
+      "progress": 3.959946660642886,
+      "angle": 0.0005435453956210937,
+      "overlap": 2.266666666666667,
+      "time": -0.692942942942943,
+      "fall": -10.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": -4.465786070237769,
+     "reasons": [
+      "fall"
+     ]
+    },
+    "success": {
+     "n": 71,
+     "steps": 94.66197183098592,
+     "terms": {
+      "progress": 5.817863036588291,
+      "angle": 0.21141246975713734,
+      "overlap": 7.358197183098592,
+      "time": -0.6396079177769319,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 10.0
+     },
+     "ret": 22.74786477166709,
+     "reasons": [
+      "success"
+     ]
+    },
+    "other": {
+     "n": 3,
+     "steps": 444.0,
+     "terms": {
+      "progress": 5.004161267727855,
+      "angle": 0.13450670768702963,
+      "overlap": 4.1306666666666665,
+      "time": -3.0,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": 6.26933464208155,
+     "reasons": [
+      "timeout"
+     ]
+    }
+   }
+  },
+  "l1s2_1M": {
+   "name": "l1 seed 2",
+   "by_ending": {
+    "team stall": {
+     "n": 60,
+     "steps": 444.0,
+     "terms": {
+      "progress": 3.908255914918814,
+      "angle": -0.005268276347144893,
+      "overlap": 2.8766666666666665,
+      "time": -3.0,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": 3.7796543052383362,
+     "reasons": [
+      "timeout"
+     ]
+    },
+    "fall": {
+     "n": 74,
+     "steps": 101.44594594594595,
+     "terms": {
+      "progress": 3.9808176814107656,
+      "angle": 0.00548646608917461,
+      "overlap": 2.048,
+      "time": -0.685445580715851,
+      "fall": -10.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": -4.65114143321591,
+     "reasons": [
+      "fall"
+     ]
+    },
+    "success": {
+     "n": 58,
+     "steps": 103.43103448275862,
+     "terms": {
+      "progress": 6.074182304076622,
+      "angle": 0.2510039245378914,
+      "overlap": 7.3485517241379315,
+      "time": -0.6988583410997206,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 10.0
+     },
+     "ret": 22.974879611652725,
+     "reasons": [
+      "success"
+     ]
+    },
+    "other": {
+     "n": 8,
+     "steps": 444.0,
+     "terms": {
+      "progress": 4.078682508173089,
+      "angle": -0.05435609789179837,
+      "overlap": 2.349,
+      "time": -3.0,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": 3.3733264102812903,
+     "reasons": [
+      "timeout"
+     ]
+    }
+   }
+  },
+  "s1_995328": {
+   "name": "g1 seed 1",
+   "by_ending": {
+    "team stall": {
+     "n": 68,
+     "steps": 444.0,
+     "terms": {
+      "progress": 3.9180609243661366,
+      "angle": 0.053844434088290934,
+      "overlap": 1.6669411764705884,
+      "time": -3.0,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": 2.6388465349250154,
+     "reasons": [
+      "timeout"
+     ]
+    },
+    "fall": {
+     "n": 60,
+     "steps": 100.1,
+     "terms": {
+      "progress": 3.970315474977604,
+      "angle": -0.013682508671009546,
+      "overlap": 2.2458666666666667,
+      "time": -0.6763513513513514,
+      "fall": -10.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": -4.473851718378089,
+     "reasons": [
+      "fall"
+     ]
+    },
+    "success": {
+     "n": 53,
+     "steps": 84.54716981132076,
+     "terms": {
+      "progress": 6.219974288550159,
+      "angle": 0.1523702074657593,
+      "overlap": 7.514415094339623,
+      "time": -0.5712646608873024,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 10.0
+     },
+     "ret": 23.31549492946824,
+     "reasons": [
+      "success"
+     ]
+    },
+    "other": {
+     "n": 19,
+     "steps": 442.10526315789474,
+     "terms": {
+      "progress": 4.129904651191704,
+      "angle": -0.3636485355964501,
+      "overlap": 2.321263157894737,
+      "time": -2.9871977240398295,
+      "fall": 0.0,
+      "box_fail": -0.5263157894736842,
+      "success": 0.0
+     },
+     "ret": 2.5740057599764765,
+     "reasons": [
+      "box_lost",
+      "timeout"
+     ]
+    }
+   }
+  },
+  "s2_995328": {
+   "name": "g1 seed 2",
+   "by_ending": {
+    "team stall": {
+     "n": 52,
+     "steps": 444.0,
+     "terms": {
+      "progress": 3.8420018265839717,
+      "angle": 0.05935965478104946,
+      "overlap": 2.636923076923077,
+      "time": -3.0,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": 3.538284558288098,
+     "reasons": [
+      "timeout"
+     ]
+    },
+    "fall": {
+     "n": 90,
+     "steps": 112.68888888888888,
+     "terms": {
+      "progress": 3.4330812063566727,
+      "angle": 0.08538053738020038,
+      "overlap": 1.7700444444444445,
+      "time": -0.7614114114114114,
+      "fall": -10.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": -5.472905223230095,
+     "reasons": [
+      "fall"
+     ]
+    },
+    "success": {
+     "n": 52,
+     "steps": 100.9423076923077,
+     "terms": {
+      "progress": 5.858942712032684,
+      "angle": 0.26698435823853567,
+      "overlap": 7.300153846153846,
+      "time": -0.6820426195426196,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 10.0
+     },
+     "ret": 22.744038296882444,
+     "reasons": [
+      "success"
+     ]
+    },
+    "other": {
+     "n": 6,
+     "steps": 444.0,
+     "terms": {
+      "progress": 2.863078740197954,
+      "angle": 0.0750142512507163,
+      "overlap": 1.4226666666666665,
+      "time": -3.0,
+      "fall": 0.0,
+      "box_fail": 0.0,
+      "success": 0.0
+     },
+     "ret": 1.3607596581153365,
+     "reasons": [
+      "timeout"
+     ]
+    }
+   }
+  }
+ },
+ "where": {
+  "n1s1": {
+   "speed_before_mm_per_step": [
+    1.065,
+    1.722,
+    2.154
+   ],
+   "n": 49,
+   "still_to_end": 49,
+   "step": [
+    111.0,
+    141.0,
+    184.0
+   ],
+   "dist_cm": [
+    19.57,
+    28.27,
+    47.089999999999996
+   ],
+   "overlap": [
+    0.07,
+    0.205,
+    0.428
+   ],
+   "angle": [
+    4.031,
+    11.214,
+    18.055
+   ],
+   "half_in": 9,
+   "most_in": 0
+  },
+  "l1s1_1M": {
+   "speed_before_mm_per_step": [
+    1.155,
+    1.9460000000000002,
+    2.557
+   ],
+   "n": 63,
+   "still_to_end": 62,
+   "step": [
+    106.0,
+    130.0,
+    182.0
+   ],
+   "dist_cm": [
+    16.470000000000002,
+    24.12,
+    34.08
+   ],
+   "overlap": [
+    0.162,
+    0.357,
+    0.556
+   ],
+   "angle": [
+    8.397,
+    17.347,
+    30.721
+   ],
+   "half_in": 19,
+   "most_in": 0
+  },
+  "l1s2_1M": {
+   "speed_before_mm_per_step": [
+    1.248,
+    1.7045,
+    2.37
+   ],
+   "n": 60,
+   "still_to_end": 60,
+   "step": [
+    107.0,
+    135.5,
+    160.0
+   ],
+   "dist_cm": [
+    17.549999999999997,
+    25.685000000000002,
+    33.57
+   ],
+   "overlap": [
+    0.208,
+    0.4105,
+    0.529
+   ],
+   "angle": [
+    11.196,
+    19.548000000000002,
+    32.268
+   ],
+   "half_in": 17,
+   "most_in": 0
+  },
+  "s1_995328": {
+   "speed_before_mm_per_step": [
+    0.994,
+    1.552,
+    1.927
+   ],
+   "n": 68,
+   "still_to_end": 67,
+   "step": [
+    120.0,
+    149.5,
+    187.0
+   ],
+   "dist_cm": [
+    16.24,
+    23.955,
+    32.31
+   ],
+   "overlap": [
+    0.022,
+    0.1775,
+    0.333
+   ],
+   "angle": [
+    9.253,
+    16.489,
+    26.076
+   ],
+   "half_in": 7,
+   "most_in": 0
+  },
+  "s2_995328": {
+   "speed_before_mm_per_step": [
+    0.711,
+    2.1135,
+    3.59
+   ],
+   "n": 52,
+   "still_to_end": 51,
+   "step": [
+    114.0,
+    152.0,
+    205.0
+   ],
+   "dist_cm": [
+    21.29,
+    31.065000000000005,
+    38.46
+   ],
+   "overlap": [
+    0.111,
+    0.2635,
+    0.565
+   ],
+   "angle": [
+    9.664,
+    19.365,
+    25.601
+   ],
+   "half_in": 16,
+   "most_in": 2
+  },
+  "pooled": {
+   "speed_before_mm_per_step": [
+    1.032,
+    1.75,
+    2.32
+   ],
+   "n": 292,
+   "still_to_end": 289,
+   "step": [
+    113.0,
+    142.0,
+    186.0
+   ],
+   "dist_cm": [
+    17.39,
+    25.71,
+    36.05
+   ],
+   "overlap": [
+    0.107,
+    0.271,
+    0.478
+   ],
+   "angle": [
+    8.586,
+    17.244,
+    27.362
+   ],
+   "half_in": 68,
+   "most_in": 2
+  }
+ },
+ "decision": {
+  "n1s1": {
+   "distinct_matched_episodes": 143,
+   "stalls": 49,
+   "stalls_with_a_match": 49,
+   "matches_per_stall": 99.12244897959184,
+   "stall_disc": -0.6220779918595949,
+   "push_disc": 6.705761289963818,
+   "stall_sum": -1.9204274522914577,
+   "push_sum": 9.028984317686566,
+   "push_fall": 0.3302660356682907,
+   "push_success": 0.5857992340877045,
+   "push_other": 0.0839347302440048,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "l1s1_1M": {
+   "distinct_matched_episodes": 136,
+   "stalls": 63,
+   "stalls_with_a_match": 63,
+   "matches_per_stall": 97.33333333333333,
+   "stall_disc": -0.6412045466716931,
+   "push_disc": 9.00588106273829,
+   "stall_sum": -1.9736441828716638,
+   "push_sum": 11.197133518929752,
+   "push_fall": 0.26195326477781317,
+   "push_success": 0.7169027128665053,
+   "push_other": 0.021144022355681556,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "l1s2_1M": {
+   "distinct_matched_episodes": 138,
+   "stalls": 60,
+   "stalls_with_a_match": 60,
+   "matches_per_stall": 96.88333333333334,
+   "stall_disc": -0.6517973863776984,
+   "push_disc": 7.106240880849757,
+   "stall_sum": -2.0138914087010704,
+   "push_sum": 9.28729660581946,
+   "push_fall": 0.3209730779511359,
+   "push_success": 0.6241177913049322,
+   "push_other": 0.05490913074393199,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "s1_995328": {
+   "distinct_matched_episodes": 131,
+   "stalls": 68,
+   "stalls_with_a_match": 68,
+   "matches_per_stall": 89.73529411764706,
+   "stall_disc": -0.6437955476135434,
+   "push_disc": 7.546045859811251,
+   "stall_sum": -1.9170998286859997,
+   "push_sum": 9.122302317731974,
+   "push_fall": 0.28654278641667236,
+   "push_success": 0.5959934875756511,
+   "push_other": 0.11746372600767663,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "s2_995328": {
+   "distinct_matched_episodes": 144,
+   "stalls": 52,
+   "stalls_with_a_match": 52,
+   "matches_per_stall": 91.57692307692308,
+   "stall_disc": -0.6478922570112805,
+   "push_disc": 6.260994328348878,
+   "stall_sum": -1.8996272261022846,
+   "push_sum": 8.142282686878827,
+   "push_fall": 0.377685621897773,
+   "push_success": 0.6055237845178016,
+   "push_other": 0.01679059358442534,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "pooled": {
+   "distinct_matched_episodes": 692,
+   "stalls": 292,
+   "stalls_with_a_match": 292,
+   "matches_per_stall": 94.74657534246575,
+   "stall_disc": -0.641965910364405,
+   "push_disc": 7.400787967647369,
+   "stall_sum": -1.9466349907987235,
+   "push_sum": 9.413673619629646,
+   "push_fall": 0.3118802668521731,
+   "push_success": 0.6278455301686755,
+   "push_other": 0.06027420297915144,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  }
+ },
+ "verdict": {
+  "supported": false,
+  "pooled": false,
+  "policies_yes": 0
+ },
+ "decision_angle": {
+  "n1s1": {
+   "distinct_matched_episodes": 141,
+   "stalls": 49,
+   "stalls_with_a_match": 49,
+   "matches_per_stall": 53.95918367346939,
+   "stall_disc": -0.6220779918595949,
+   "push_disc": 6.6399549076519495,
+   "stall_sum": -1.9204274522914577,
+   "push_sum": 9.034403673251399,
+   "push_fall": 0.348400398355453,
+   "push_success": 0.5967254961254491,
+   "push_other": 0.05487410551909796,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "l1s1_1M": {
+   "distinct_matched_episodes": 133,
+   "stalls": 63,
+   "stalls_with_a_match": 61,
+   "matches_per_stall": 51.032786885245905,
+   "stall_disc": -0.6428981153037387,
+   "push_disc": 7.981891247826576,
+   "stall_sum": -1.9926489185646294,
+   "push_sum": 10.223002147715981,
+   "push_fall": 0.2998152445683421,
+   "push_success": 0.6744617927056866,
+   "push_other": 0.02572296272597131,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "l1s2_1M": {
+   "distinct_matched_episodes": 138,
+   "stalls": 60,
+   "stalls_with_a_match": 60,
+   "matches_per_stall": 52.38333333333333,
+   "stall_disc": -0.6517973863776984,
+   "push_disc": 6.8194891425563515,
+   "stall_sum": -2.0138914087010704,
+   "push_sum": 8.735516638760288,
+   "push_fall": 0.3175063950126796,
+   "push_success": 0.6077821631061952,
+   "push_other": 0.07471144188112527,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "s1_995328": {
+   "distinct_matched_episodes": 127,
+   "stalls": 68,
+   "stalls_with_a_match": 68,
+   "matches_per_stall": 45.94117647058823,
+   "stall_disc": -0.6437955476135434,
+   "push_disc": 6.892691693084497,
+   "stall_sum": -1.9170998286859997,
+   "push_sum": 8.10425811490343,
+   "push_fall": 0.3134655065808492,
+   "push_success": 0.5679787465103115,
+   "push_other": 0.11855574690883926,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "s2_995328": {
+   "distinct_matched_episodes": 140,
+   "stalls": 52,
+   "stalls_with_a_match": 51,
+   "matches_per_stall": 51.64705882352941,
+   "stall_disc": -0.6483447568709272,
+   "push_disc": 5.766794259322882,
+   "stall_sum": -1.8932865979202496,
+   "push_sum": 7.592673807926855,
+   "push_fall": 0.40653525514389105,
+   "push_success": 0.5782968175784798,
+   "push_other": 0.015167927277629176,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "pooled": {
+   "distinct_matched_episodes": 679,
+   "stalls": 292,
+   "stalls_with_a_match": 289,
+   "matches_per_stall": 50.719723183391004,
+   "stall_disc": -0.6423879918873645,
+   "push_disc": 6.8658548356434626,
+   "stall_sum": -1.9495031784130408,
+   "push_sum": 8.74995095274503,
+   "push_fall": 0.3337705384037475,
+   "push_success": 0.6054129443279213,
+   "push_other": 0.060816517268331226,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  }
+ },
+ "decision_slow": {
+  "n1s1": {
+   "distinct_matched_episodes": 28,
+   "stalls": 49,
+   "stalls_with_a_match": 44,
+   "matches_per_stall": 5.0227272727272725,
+   "stall_disc": -0.6174113745679631,
+   "push_disc": -1.6460549994695375,
+   "stall_sum": -1.9429220995931324,
+   "push_sum": -1.684868439027258,
+   "push_fall": 0.25795454545454544,
+   "push_success": 0.09469696969696968,
+   "push_other": 0.6473484848484848,
+   "stopping_scores_higher": true,
+   "stopping_scores_higher_summed": false
+  },
+  "l1s1_1M": {
+   "distinct_matched_episodes": 16,
+   "stalls": 63,
+   "stalls_with_a_match": 58,
+   "matches_per_stall": 2.189655172413793,
+   "stall_disc": -0.6412626493097772,
+   "push_disc": -0.562028346388495,
+   "stall_sum": -1.966983702755394,
+   "push_sum": 2.463453649594608,
+   "push_fall": 0.41379310344827586,
+   "push_success": 0.4281609195402299,
+   "push_other": 0.15804597701149425,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "l1s2_1M": {
+   "distinct_matched_episodes": 22,
+   "stalls": 60,
+   "stalls_with_a_match": 57,
+   "matches_per_stall": 2.824561403508772,
+   "stall_disc": -0.6526619459027428,
+   "push_disc": -2.0132775032901753,
+   "stall_sum": -2.0152055753085714,
+   "push_sum": -3.983391810853793,
+   "push_fall": 0.42105263157894735,
+   "push_success": 0.09941520467836258,
+   "push_other": 0.47953216374269003,
+   "stopping_scores_higher": true,
+   "stopping_scores_higher_summed": true
+  },
+  "s1_995328": {
+   "distinct_matched_episodes": 27,
+   "stalls": 68,
+   "stalls_with_a_match": 66,
+   "matches_per_stall": 6.575757575757576,
+   "stall_disc": -0.6434812727706899,
+   "push_disc": -0.5275652217534186,
+   "stall_sum": -1.9039690355493615,
+   "push_sum": -1.2134243519154237,
+   "push_fall": 0.15303030303030302,
+   "push_success": 0.03787878787878788,
+   "push_other": 0.8090909090909091,
+   "stopping_scores_higher": false,
+   "stopping_scores_higher_summed": false
+  },
+  "s2_995328": {
+   "distinct_matched_episodes": 28,
+   "stalls": 52,
+   "stalls_with_a_match": 41,
+   "matches_per_stall": 3.8292682926829267,
+   "stall_disc": -0.6508198288724988,
+   "push_disc": -5.65670469805131,
+   "stall_sum": -1.8867984308123777,
+   "push_sum": -6.143994008766083,
+   "push_fall": 0.724390243902439,
+   "push_success": 0.08048780487804878,
+   "push_other": 0.1951219512195122,
+   "stopping_scores_higher": true,
+   "stopping_scores_higher_summed": true
+  },
+  "pooled": {
+   "distinct_matched_episodes": 121,
+   "stalls": 292,
+   "stalls_with_a_match": 266,
+   "matches_per_stall": 4.135338345864661,
+   "stall_disc": -0.6417836167069615,
+   "push_disc": -1.8290416504156455,
+   "stall_sum": -1.9453422441506185,
+   "push_sum": -1.8432217836285927,
+   "push_fall": 0.37274436090225566,
+   "push_success": 0.15213032581453634,
+   "push_other": 0.47512531328320806,
+   "stopping_scores_higher": true,
+   "stopping_scores_higher_summed": false
+  }
+ },
+ "by_band": {
+  "0 to 5 cm": {
+   "n": 4,
+   "fall": 0.06366723259762308,
+   "success": 0.9282682512733447,
+   "stall_disc": -0.6058517627305577,
+   "push_disc": 8.861298575825986,
+   "stall_sum": -1.810751933567136,
+   "push_sum": 9.21283571754806
+  },
+  "5 to 10 cm": {
+   "n": 17,
+   "fall": 0.1186427611628354,
+   "success": 0.8576934756317247,
+   "stall_disc": -0.6354331782751439,
+   "push_disc": 9.010809734057663,
+   "stall_sum": -1.856112515420352,
+   "push_sum": 9.719850410031748
+  },
+  "10 to 15 cm": {
+   "n": 28,
+   "fall": 0.15724254146398153,
+   "success": 0.8113377712581222,
+   "stall_disc": -0.6588774127108376,
+   "push_disc": 9.854024022710917,
+   "stall_sum": -1.917549841627244,
+   "push_sum": 11.043274102767471
+  },
+  "15 to 20 cm": {
+   "n": 47,
+   "fall": 0.19829650370462162,
+   "success": 0.762803986465645,
+   "stall_disc": -0.6680499768257808,
+   "push_disc": 10.240588460799257,
+   "stall_sum": -2.096418227528283,
+   "push_sum": 12.156154775777274
+  },
+  "20 to 25 cm": {
+   "n": 42,
+   "fall": 0.2668932463296966,
+   "success": 0.6730402922867669,
+   "stall_disc": -0.6471560130862329,
+   "push_disc": 8.911647399329885,
+   "stall_sum": -1.8381672296357836,
+   "push_sum": 11.06571920511253
+  },
+  "25 to 30 cm": {
+   "n": 39,
+   "fall": 0.32428969899817,
+   "success": 0.5996035751474036,
+   "stall_disc": -0.6428794886649029,
+   "push_disc": 7.38582797781338,
+   "stall_sum": -1.9075139297637596,
+   "push_sum": 9.696651575421628
+  },
+  "30 to 35 cm": {
+   "n": 38,
+   "fall": 0.3976182811270759,
+   "success": 0.5225654910310654,
+   "stall_disc": -0.6480745067237276,
+   "push_disc": 5.660581149892103,
+   "stall_sum": -1.9908661983314422,
+   "push_sum": 7.8637372383318835
+  },
+  "35 to 40 cm": {
+   "n": 24,
+   "fall": 0.4318436826055152,
+   "success": 0.5060596163957523,
+   "stall_disc": -0.6175906531771015,
+   "push_disc": 5.174383488365784,
+   "stall_sum": -1.9349995064612016,
+   "push_sum": 7.6361117259575835
+  },
+  "40 to 45 cm": {
+   "n": 14,
+   "fall": 0.4864507436944751,
+   "success": 0.46525916138044227,
+   "stall_disc": -0.6220417302161227,
+   "push_disc": 4.229834192931556,
+   "stall_sum": -1.837354608313914,
+   "push_sum": 6.634265929467716
+  },
+  "45 to 50 cm": {
+   "n": 17,
+   "fall": 0.4975736787085303,
+   "success": 0.42753700775850306,
+   "stall_disc": -0.5799808931430335,
+   "push_disc": 3.6672596118276846,
+   "stall_sum": -1.7058345866937634,
+   "push_sum": 6.0276633790952685
+  },
+  "50 to 55 cm": {
+   "n": 10,
+   "fall": 0.47473102911941323,
+   "success": 0.4135237374205577,
+   "stall_disc": -0.6205049330835015,
+   "push_disc": 4.00182947350247,
+   "stall_sum": -2.075585671316992,
+   "push_sum": 6.389044960234187
+  },
+  "55 to 60 cm": {
+   "n": 5,
+   "fall": 0.4817454268292683,
+   "success": 0.4227515243902439,
+   "stall_disc": -0.6598019491237604,
+   "push_disc": 3.7604930623252555,
+   "stall_sum": -2.4391715894014263,
+   "push_sum": 6.6094506665301065
+  },
+  "60 to 65 cm": {
+   "n": 5,
+   "fall": 0.4668417366946779,
+   "success": 0.400140056022409,
+   "stall_disc": -0.659769404203964,
+   "push_disc": 4.680358294273674,
+   "stall_sum": -2.266754961102289,
+   "push_sum": 6.92892711519705
+  },
+  "65 to 70 cm": {
+   "n": 1,
+   "fall": 0.5,
+   "success": 0.37209302325581395,
+   "stall_disc": -0.6568166000696802,
+   "push_disc": 4.623461695218918,
+   "stall_sum": -2.411987629236963,
+   "push_sum": 6.423763062676573
+  },
+  "70 to 75 cm": {
+   "n": 1,
+   "fall": 0.48484848484848486,
+   "success": 0.4090909090909091,
+   "stall_disc": -0.6515166347857413,
+   "push_disc": 5.149921838670295,
+   "stall_sum": -2.2888443751531735,
+   "push_sum": 7.778531185518964
+  }
+ }
+}

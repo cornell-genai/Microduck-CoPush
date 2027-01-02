@@ -1,0 +1,124 @@
+{
+ "machine": "Darwin 27.2.0 arm64",
+ "policy": "runs/stage2-nopartner-n1/s1/best.zip",
+ "reward": {
+  "w_pos": 10.0,
+  "w_yaw": 1.0,
+  "w_overlap": 8.0,
+  "time_total": 3.0,
+  "limit": 444,
+  "fall": 10.0,
+  "box_fail": 10.0,
+  "success": 10.0,
+  "fall_mode": "terminate",
+  "cooperation_mode": "none",
+  "contact_penalty": 0.0,
+  "both_held_penalty": 0.0
+ },
+ "episodes": [
+  {
+   "start": 0,
+   "reason": "fall",
+   "steps": 103,
+   "simulator_return": -2.8852168491892574,
+   "rebuilt_return": -2.888107327512832,
+   "difference_by_term": {
+    "progress": -0.0004917588845358978,
+    "angle": 2.4590173727800924e-06,
+    "overlap": -0.0024011784564068606,
+    "time": 4.440892098500626e-16,
+    "fall": 0.0,
+    "box_fail": 0.0,
+    "success": 0.0
+   },
+   "simulator_terms_not_rebuilt": {}
+  },
+  {
+   "start": 6,
+   "reason": "fall",
+   "steps": 54,
+   "simulator_return": -6.518813014106835,
+   "rebuilt_return": -6.519165394217572,
+   "difference_by_term": {
+    "progress": -0.00035159738930801154,
+    "angle": -7.827214288935735e-07,
+    "overlap": 0.0,
+    "time": -4.996003610813204e-16,
+    "fall": 0.0,
+    "box_fail": 0.0,
+    "success": 0.0
+   },
+   "simulator_terms_not_rebuilt": {}
+  },
+  {
+   "start": 28,
+   "reason": "timeout",
+   "steps": 444,
+   "simulator_return": 9.114439253688683,
+   "rebuilt_return": 9.114247766529031,
+   "difference_by_term": {
+    "progress": 0.00038330491590965465,
+    "angle": 2.467512868642441e-06,
+    "overlap": -0.0005772595882262976,
+    "time": -1.8207657603852567e-14,
+    "fall": 0.0,
+    "box_fail": 0.0,
+    "success": 0.0
+   },
+   "simulator_terms_not_rebuilt": {}
+  },
+  {
+   "start": 59,
+   "reason": "timeout",
+   "steps": 444,
+   "simulator_return": -2.3497356073284625,
+   "rebuilt_return": -2.349589865634383,
+   "difference_by_term": {
+    "progress": 0.00013969811225589268,
+    "angle": 6.04358182529352e-06,
+    "overlap": 0.0,
+    "time": -1.8207657603852567e-14,
+    "fall": 0.0,
+    "box_fail": 0.0,
+    "success": 0.0
+   },
+   "simulator_terms_not_rebuilt": {}
+  },
+  {
+   "start": 144,
+   "reason": "fall",
+   "steps": 35,
+   "simulator_return": -8.316717389734412,
+   "rebuilt_return": -8.316812403888354,
+   "difference_by_term": {
+    "progress": -8.670888216766315e-05,
+    "angle": -8.30527177504703e-06,
+    "overlap": 0.0,
+    "time": -2.220446049250313e-16,
+    "fall": 0.0,
+    "box_fail": 0.0,
+    "success": 0.0
+   },
+   "simulator_terms_not_rebuilt": {}
+  },
+  {
+   "start": 199,
+   "reason": "success",
+   "steps": 232,
+   "simulator_return": 22.01695870746517,
+   "rebuilt_return": 22.019203826730532,
+   "difference_by_term": {
+    "progress": 0.00031998036560310084,
+    "angle": 3.757184258545987e-06,
+    "overlap": 0.0019213817154950519,
+    "time": 5.773159728050814e-15,
+    "fall": 0.0,
+    "box_fail": 0.0,
+    "success": 0.0
+   },
+   "simulator_terms_not_rebuilt": {}
+  }
+ ],
+ "largest_difference": 0.0028904783235748077,
+ "note": "differences come from the rounding of the stored record (distance to 0.1 mm, overlap to 0.001, angle as stored)"
+}

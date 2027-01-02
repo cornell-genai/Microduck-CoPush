@@ -103,3 +103,26 @@ def test_clip_picks_follow_the_rule_and_the_random_one_is_fixed():
     assert [x["start"] for x in p[:3]] == [1, 2, 3] and all(x["kind"] == "picked to show the difference" for x in p[:3])   # never the big turn
     assert p[3]["kind"] == "picked at random" and p[3]["start"] == R.pick_clips(blind, aware)[3]["start"]
     assert R.wilson(0, 0) == (0.0, 0.0) and R.wilson(50, 100)[0] == pytest.approx(0.404, abs=0.002)
+
+
+def test_r1_rebuilt_reward_terms_add_up():
+    """r1: the rebuilt terms telescope to the change from the start to the end, the time penalty is 3 per 444 steps, and
+    the ending pays once."""
+    import math
+    import sys
+    sys.path.insert(0, os.path.join(ROOT, "scripts", "rl"))
+    import r1_reward_stall as R
+    duck = [0.0] * 11
+    row = lambda d, a, o, vx=0.1: [d, a, o, 0.0, 1.0, [[vx] + duck[1:]] * 3, [], []]
+    ep = {"reason": "fall", "trace": [row(0.50, -20.0, 0.0), row(0.45, 10.0, 0.1), row(0.40, -5.0, 0.3)]}
+    rew = R.step_rewards(ep, (0.60, 30.0, 0.0))
+    tot = {t: sum(s[t] for s in rew) for t in R.TERMS}
+    assert abs(tot["progress"] - 10.0 * 0.20) < 1e-9
+    assert abs(tot["angle"] - math.radians(25.0)) < 1e-9          # the size of the angle error: 30 -> 5 degrees
+    assert abs(tot["overlap"] - 8.0 * 0.3) < 1e-9
+    assert abs(tot["time"] + 3 * 3.0 / 444) < 1e-9
+    assert tot["fall"] == -10.0 and tot["success"] == 0.0 and rew[0]["fall"] == 0.0
+    assert abs(R.togo(rew, 0) - sum(tot.values())) < 1e-9
+    assert abs(R.togo(rew, 1, 0.99) - (sum(rew[1].values()) + 0.99 * sum(rew[2].values()))) < 1e-9
+    still = {"reason": "timeout", "trace": [row(0.5, 0.0, 0.0)] * 3 + [row(0.5, 0.0, 0.0, vx=0.0)] * 25}
+    assert R.stall_step(still) == 3 and R.kind(still) == "team stall" and R.kind(ep) == "fall"
