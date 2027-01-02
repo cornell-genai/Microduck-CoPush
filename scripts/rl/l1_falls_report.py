@@ -444,6 +444,83 @@ def spacing(a):
     print("\n".join(L))
 
 
+ENDS = [("n3a_start", "n3e_start", "n3w_start", "n1 seed 1, no training at N = 3", 51, 69),
+        ("n3a_s1", "n3e_s1", "n3w_s1", "l1 seed 1 at 1M", 50, 62)]      # (A, E, W, name, "longer box" at most, "spacing" at least)
+
+
+def ends_verdict(falls):
+    """The box-ends rule on the fall counts of box E, one (falls, at most, at least) per policy."""
+    if all(f <= lo for f, lo, hi in falls):
+        return "The longer box explains the drop"
+    if all(f >= hi for f, lo, hi in falls):
+        return "The spacing explains the drop"
+    return "Both, or not settled"
+
+
+def ends(a):
+    """The box-ends test: box E (0.68 m, 20 cm) between box A (0.48 m, 20 cm) and box W (0.68 m, 30 cm), rule scored."""
+    L, out, scored = [], {"policies": {}}, []
+    L += ["# s2 box-ends test: the 0.68 m box with ducks 20 cm apart, next to boxes A and W", "",
+          "Made by `scripts/rl/l1_falls.py ends` from per-step replays on a Mac: 200 clean check starts per case (the same box and "
+          "target poses for all three boxes), every duck active, 444-step limit. A: 0.48 m long, ducks 20 cm apart. E: 0.68 m long, "
+          "20 cm apart. W: 0.68 m long, 30 cm apart. All 14 cm deep, 0.90 kg. Nothing was trained.", ""]
+    body = []
+    for ca, ce, cw, name, lo, hi in ENDS:
+        D = [load(c) for c in (ca, ce, cw)]
+        if not all(D):
+            continue
+        R3 = [spacing_row(d) for d in D]
+        ids = [sorted(e["id"] for e in d["episodes"]) for d in D]
+        same = ids[0] == ids[1] == ids[2]
+        pair = {}
+        if same:
+            for k, j in (("A", 0), ("W", 2)):
+                pair["falls_E_minus_" + k] = paired(set(R3[j]["fall_ids"]), set(R3[1]["fall_ids"]), ids[0])
+                pair["cooperative_E_minus_" + k] = paired(set(R3[j]["coop_ids"]), set(R3[1]["coop_ids"]), ids[0])
+        scored.append((name, R3, lo, hi))
+        out["policies"][name] = {"A": R3[0], "E": R3[1], "W": R3[2], "same_starts": same, "paired_points": pair,
+                                 "longer_box_at_most": lo, "spacing_at_least": hi}
+        body += ["**%s**%s" % (name, "" if same else " (the three sets do not hold the same starts)"), "",
+                 "| | A: 0.48 m, 20 cm | E: 0.68 m, 20 cm | W: 0.68 m, 30 cm |", "|---|---|---|---|"]
+        line = lambda label, f: body.append("| %s | %s |" % (label, " | ".join(f(r) for r in R3)))    # noqa: E731
+        line("cooperative success (of 200)", lambda r: "%d" % r["coop"])
+        line("task success", lambda r: "%d" % r["task"])
+        line("falls within 444 steps", lambda r: "%d" % r["falls"])
+        line("falls within the first 130 steps", lambda r: "%d" % r["falls_130"])
+        line("timeouts at 444 steps", lambda r: "%d" % r["timeouts"])
+        line("team stalls (every duck standing still 5 s straight)", lambda r: "%d" % r["stalls"])
+        line("median step the team stall began", lambda r: fmt(r["stall_step"], "%.0f"))
+        line("steps with two ducks touching, in successes", lambda r: "%.0f%%" % (100 * r["touch_success"]))
+        line("steps with two ducks touching, every episode, before any team stall", lambda r: "%.0f%%" % (100 * r["touch_before_stall"]))
+        line("median distance between neighbours in successes (m)", lambda r: fmt(r["gap_success"], "%.3f"))
+        line("ducks that fell", lambda r: "%d" % r["fallers"])
+        line("end ducks that fell; of those, past the end of the box in the last 2 s", lambda r: "%d; %d" % (r["end_fallers"], r["end_fallers_past"]))
+        line("middle ducks that fell", lambda r: "%d" % (r["fallers"] - r["end_fallers"]))
+        line("end ducks ever past the end of the box (of 400)", lambda r: "%d (%.0f%%)" % (r["end_ducks_past"], 100.0 * r["end_ducks_past"] / r["end_ducks"]))
+        line("first to stand still in team stalls, on turns: outer, middle, inner",
+             lambda r: "%d, %d, %d" % (r["first_still"]["outer"], r["first_still"]["middle"], r["first_still"]["inner"]))
+        line("first to stand still, straight pushes: end, middle", lambda r: "%d, %d" % (r["first_still"]["end"], r["first_still"]["smiddle"]))
+        for b in ("below -15", "-15 to +15", "+15 to +45", "above +45"):
+            line("turn needed %s: cooperative, falls (of %d)" % (b, R3[0]["bins"][b]["n"]), lambda r, b=b: "%d, %d" % (r["bins"][b]["coop"], r["bins"][b]["falls"]))
+        if pair:
+            body += ["", "Paired on the same 200 starts, in points with 95%% intervals. E minus A: falls %+.1f (%.1f to %.1f), cooperative success "
+                     "%+.1f (%.1f to %.1f). E minus W: falls %+.1f (%.1f to %.1f), cooperative success %+.1f (%.1f to %.1f)."
+                     % (pair["falls_E_minus_A"] + pair["cooperative_E_minus_A"] + pair["falls_E_minus_W"] + pair["cooperative_E_minus_W"])]
+        body.append("")
+    verdict = ends_verdict([(R3[1]["falls"], lo, hi) for _, R3, lo, hi in scored]) if len(scored) == len(ENDS) else "not every case has been run"
+    out["rule"] = ("The longer box explains the drop in falls if box E has at most 51 (n1 seed 1) and at most 50 (l1 seed 1 at 1M) falls; the "
+                   "spacing explains it if box E has at least 69 and at least 62; anything else is both, or not settled.")
+    out["verdict"] = verdict
+    L += ["## The rule (fixed before the runs)", "", out["rule"], "",
+          "| policy | falls, A | falls, E | falls, W | longer box if at most | spacing if at least |", "|---|---|---|---|---|---|"]
+    for name, R3, lo, hi in scored:
+        L.append("| %s | %d/200 | %d/200 | %d/200 | %d | %d |" % (name, R3[0]["falls"], R3[1]["falls"], R3[2]["falls"], lo, hi))
+    L += ["", "**%s.**" % verdict, "", "## Side by side", ""] + body
+    open(a.out + ".md", "w").write("\n".join(L) + "\n")
+    json.dump(out, open(a.out + ".json", "w"), indent=1)
+    print("\n".join(L))
+
+
 def picks():
     d = load("n3a_s1")
     E, lim = sorted(d["episodes"], key=lambda e: e["id"]), d["limit"]

@@ -66,3 +66,11 @@ def test_spacing_row_counts_falls_touching_and_ducks_past_the_end():
 def test_paired_difference_is_in_points():
     m, lo, hi = R.paired({0, 1, 2, 3}, {0, 1}, list(range(10)))
     assert abs(m + 20.0) < 1e-9 and lo < m < hi
+
+
+def test_ends_rule_needs_both_policies_on_one_side():
+    assert R.ends_verdict([(51, 51, 69), (50, 50, 62)]) == "The longer box explains the drop"
+    assert R.ends_verdict([(69, 51, 69), (62, 50, 62)]) == "The spacing explains the drop"
+    assert R.ends_verdict([(52, 51, 69), (40, 50, 62)]) == "Both, or not settled"
+    assert R.ends_verdict([(40, 51, 69), (70, 50, 62)]) == "Both, or not settled"
+    assert [(lo, hi) for *_, lo, hi in R.ENDS] == [(51, 69), (50, 62)]

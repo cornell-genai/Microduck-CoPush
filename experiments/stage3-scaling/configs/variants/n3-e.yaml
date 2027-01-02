@@ -1,0 +1,54 @@
+# Stage 3 box-ends test at N = 3 ONLY: the 0.68 m long, 14 cm deep box of the spacing test (n3-w.yaml) with the ducks
+# back at 20 cm apart. (N = number of ducks. Nothing changes at N = 1, 2, 4 or 5; the task in use is still ../n3.yaml.
+# This file is for one evaluation-only test, experiments/stage3-scaling/decentralized/s2-box-ends/PLAN.md; nothing is
+# trained on it.)
+# Reason: the spacing test changed two things at once (ducks further apart, and a longer box). This box changes only the
+# length: an end duck starts 14 cm inside the end of the box instead of 4 cm.
+# Changed from n3-a.yaml: box.size length 0.48 -> 0.68; target.size length 0.60 -> 0.80 (box length + 0.12).
+# Changed from n3-w.yaml: env.contact_spacing 0.30 -> 0.20. Everything else is the same as both.
+# STEP LIMIT: 444, as both other boxes, so all three get equal time (the rule gives no usable limit on a 0.68 m box; see
+# the spacing test's PLAN.md, "Change to the plan").
+# The controller is not set here, as in n3.yaml.
+name: stage3-n3-e
+base: configs/copush.yaml
+reference: configs/overnight.yaml                           # the overnight layout: target 0.60 m ahead and 0.30 m right, as n3.yaml
+check_set: experiments/test_sets/variants/stage3_n3e_checks.json   # built for this box from the shared check pose pool; no test sets
+results: experiments/stage3-scaling/decentralized/s2-box-ends/results
+
+scaling:
+  n: 3
+  variant: E                                                # longer box ends, the usual spacing
+  spacing_m: 0.20
+  box_length_m: 0.68
+  box_depth_m: 0.14
+  com_offset_z_m: 0.0
+  contact_setback_m: 0.115                                  # from the box centre; 0.045 m behind the rear face, as n3-a.yaml
+  design: constant_load                                     # 0.30 kg per duck; no N-1 window, no N-1 start filter
+  mass_kg: 0.90
+  step_limit: 444
+  step_limit_source: "set to variant A's 444 so the three boxes (n3-a, n3-e, n3-w) get equal time; not measured by the rule, which gives no usable limit on a 0.68 m box"
+
+overrides:
+  env:
+    n_ducks: 3
+    max_steps: 444
+    contact_spacing: 0.20
+    contact_setback: 0.115
+    random: {box_mass: [0.40, 1.00]}                        # inactive (env.randomize is off), as n3.yaml
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, as n3.yaml
+    stand_still: {enabled: true, vx_threshold: 0.02}        # as n3.yaml
+  box:
+    mass: 0.90
+    size: [0.68, 0.14, 0.09]                                # length, depth, height (m); n3-a.yaml: length 0.48
+    com_offset_z_m: 0.0
+  target:
+    size: [0.80, 0.20]                                     # box length + 0.12
+  reward:
+    version: v1.1-t130                                      # as n3.yaml
+    time_penalty_total: 3.0
+    w_overlap: 8.0
+    success_rule: overlap                                   # the 80% rule
+    success_overlap: 0.80
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as n3.yaml
