@@ -58,3 +58,16 @@ stands still first in stalls. Because the step limits differ, falls within the f
   new to both. A drop in falls with a drop in success would still count for the rule, and would be said.
 - The longer box is harder to turn, so the step limit will be longer and big turns may get worse.
 - One policy seed each, one machine, check set only. The Mac's episodes are not the pods'.
+
+## Change to the plan, made before any policy run (2027-01-01)
+
+The step limit could not be set "the usual way". Measured on the Mac, 10 runs each
+([results/sizing.md](results/sizing.md)): the wider box moves straight at 10.99 mm per step (11.10 for the 20 cm
+box), but the scripted controller turns it at 0.04 degrees per second (95% interval -0.41 to 0.49, toward the
+target in only 6 of 10 runs), against 0.96 for the 20 cm box. The rule would give 9,882 steps, which is not a
+usable limit. (On this Mac the rule gives 507 steps for the 20 cm box; its 444 was measured on a pod.)
+
+**So both boxes are run with the same 444-step limit**, the one the 20 cm numbers were made with. That keeps the
+comparison on equal time. It is known from the 20 cm box that time is not what limits success there (the median
+success takes 78 to 97 steps and no team stall finishes with twice the time). The rule's other parts are unchanged.
+That the scripted controller cannot turn the longer box is itself a result and is reported.
