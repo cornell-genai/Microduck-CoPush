@@ -1,0 +1,55 @@
+# Stage 3 spacing test at N = 3 ONLY: box-shape variant A (14 cm deep) with the ducks 30 cm apart instead of 20.
+# (N = number of ducks. Nothing changes at N = 1, 2, 4 or 5; the task in use is still ../n3.yaml. This file is for one
+# evaluation-only test, experiments/stage3-scaling/decentralized/s1-spacing/PLAN.md; nothing is trained on it.)
+# Reason: on variant A the three ducks touch each other in about 70% of steps and a duck falls in 73 to 86 of 200 episodes.
+# Changed from n3-a.yaml: env.contact_spacing 0.20 -> 0.30; box.size length 0.48 -> 0.68 (spacing x 2 + 0.08, so an end duck
+# stands the same 4 cm inside the end of the box); target.size length 0.60 -> 0.80 (box length + 0.12, the existing rule).
+# The same as n3-a.yaml: mass 0.90 kg (0.30 kg per duck), depth 0.14, height, setback (4.5 cm behind the rear face), reward,
+# start range and noise.
+# The step limit comes from the open-loop speed and the scripted turn rate measured on this box, built at this shape
+# (scripts/rl/spacing_variant.py size, then writelimit, which rewrites the next line and the three places below).
+# STEP LIMIT: 444, not the rule's number: measured on this box 2027-01-01 (tag mac, arm64) the speed is 10.99 mm per step but the scripted turn rate is 0.04 degrees per second (95% interval -0.41 to 0.49), which would give 9882 steps; variant A's 444 is used so both boxes get equal time; sizing.json.
+# The controller is not set here, as in n3.yaml.
+name: stage3-n3-w
+base: configs/copush.yaml
+reference: configs/overnight.yaml                           # the overnight layout: target 0.60 m ahead and 0.30 m right, as n3.yaml
+check_set: experiments/test_sets/variants/stage3_n3w_checks.json   # built for this box from the shared check pose pool; no test sets
+results: experiments/stage3-scaling/decentralized/s1-spacing/results
+
+scaling:
+  n: 3
+  variant: W                                                # wider spacing on the deeper box
+  spacing_m: 0.30
+  box_length_m: 0.68
+  box_depth_m: 0.14
+  com_offset_z_m: 0.0
+  contact_setback_m: 0.115                                  # from the box centre; 0.045 m behind the rear face, as n3-a.yaml
+  design: constant_load                                     # 0.30 kg per duck; no N-1 window, no N-1 start filter
+  mass_kg: 0.90
+  step_limit: 444
+  step_limit_source: "not the rule's number: measured on this box 2027-01-01 (tag mac, arm64) the speed is 10.99 mm per step but the scripted turn rate is 0.04 degrees per second (95% interval -0.41 to 0.49), which would give 9882 steps; variant A's 444 is used so both boxes get equal time; sizing.json"
+
+overrides:
+  env:
+    n_ducks: 3
+    max_steps: 444
+    contact_spacing: 0.30
+    contact_setback: 0.115
+    random: {box_mass: [0.40, 1.00]}                        # inactive (env.randomize is off), as n3.yaml
+    box_start: {enabled: true, dx: 0.15, dy: 0.15, dyaw: 45.0}     # stage 1's range, as n3.yaml
+    stand_still: {enabled: true, vx_threshold: 0.02}        # as n3.yaml
+  box:
+    mass: 0.90
+    size: [0.68, 0.14, 0.09]                                # length, depth, height (m); n3-a.yaml: length 0.48
+    com_offset_z_m: 0.0
+  target:
+    size: [0.80, 0.20]                                     # box length + 0.12
+  reward:
+    version: v1.1-t130                                      # as n3.yaml
+    time_penalty_total: 3.0
+    w_overlap: 8.0
+    success_rule: overlap                                   # the 80% rule
+    success_overlap: 0.80
+  start_noise: {duck_heading_std_deg: 15, duck_heading_limit_deg: 30,
+                duck_spacing_std_m: 0.04, duck_spacing_limit_m: 0.08,
+                duck_setback_std_m: 0.02, duck_setback_back_limit_m: 0.06, duck_setback_forward_limit_m: 0.01}   # L2, as n3.yaml
