@@ -107,6 +107,6 @@ made; this is for Ashwin to decide.
 
 - Rule scored and full tables: [results/spacing.md](results/spacing.md), [results/spacing.json](results/spacing.json)
 - Config: `experiments/stage3-scaling/configs/variants/n3-w.yaml`; check set: `experiments/test_sets/variants/stage3_n3w_checks.json`
-- Sizing on the Mac: [results/sizing.md](results/sizing.md)
+- Sizing on the Mac: [results/sizing.md](results/sizing.md) (its generated header says "0.48 m long in every row" and shows a 365 limit for the wider box; both are leftover template text, the table rows are right: row w is 0.68 m and the limit used is 444)
 - Per-step traces (git-ignored): `runs/stage3-scaling/l1-a/falls/{n3a_start,n3a_s1,n3w_start,n3w_s1}.json`
 - Code: `scripts/rl/l1_falls.py` (`replay --case n3w_start|n3w_s1`, `spacing --out ...`), `scripts/rl/l1_falls_report.py`, `scripts/rl/spacing_variant.py`
