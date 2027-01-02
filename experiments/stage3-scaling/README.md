@@ -127,6 +127,16 @@ an end duck turned and past the end of the box. The box slows before a fall rath
 episodes end with every duck using the stand-still action for the rest of the episode. Six clips:
 [decentralized/l1-learnable/gifs/](decentralized/l1-learnable/gifs/); write-up in the same SUMMARY, section "Falls
 investigation".
+
+**Spacing test (s1, 2027-01-01, evaluation only, Mac, one seed of each policy, check set):** ducks started 30 cm
+apart instead of 20 cm, on a 0.68 m long box. **Crowding is not confirmed as the main cause by the rule fixed
+beforehand** (falls at most half and touching below 30% of steps, both policies). Falls dropped from 86 to 34 of
+200 (no training at 3 ducks) and from 73 to 39 (l1 seed 1 at 1M, which needed 36), but ducks still touch in 68%
+and 52% of steps in successes because they close up on their own. Cooperative success rose from 36 to 66 and from
+58 to 76 of 200, on straight pushes only; team stalls rose from 55 to 93 and from 61 to 73. The net drop in falls
+is almost all end ducks that were past the end of the box. Write-up:
+[decentralized/s1-spacing/SUMMARY.md](decentralized/s1-spacing/SUMMARY.md). Nothing in use was changed.
+
 Nothing from the central track yet.
 
 **The scripted controller** (every duck at full speed with the same simple steering, no learning), check sets, clean

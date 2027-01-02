@@ -15,27 +15,36 @@ and touching drops below 30% of steps, for both policies.
 | n1 seed 1, no training at 3 ducks | 86/200 | 34/200 | yes (at most 43) | 68% | 68% | no |
 | l1 seed 1 at 1M steps | 73/200 | 39/200 | no (at most 36 needed) | 71% | 52% | no |
 
-Three of the four conditions fail, or come close and fail. Touching did not drop below 30% for either policy, and
-for the policy with no training at 3 ducks it did not drop at all. The trained policy's falls fell by 47%, three
-short of half.
+Three of the four conditions fail, one of them narrowly. Touching did not drop below 30% for either policy, and
+for the policy with no training at 3 ducks it did not drop at all in successes (68% and 68%; over every episode it
+went from 60% to 49%). The trained policy's falls fell by 47% (39, against the 36 needed).
 
 What did happen, stated without stretching it:
 
-- **Falls dropped on the wider box for both policies**, measurably on the same 200 starts: -26.0 points (95%
-  interval -34.6 to -17.4) and -17.0 points (-25.6 to -8.4). One seed of each policy, so this is preliminary.
+- **Falls dropped on the wider box for both policies.** Paired on the same 200 starts: -26.0 points (95%
+  interval -34.6 to -17.4) and -17.0 points (-25.6 to -8.4). Both intervals exclude 0, but there is one seed of
+  each policy, so by the project's rule this is preliminary, not yet "measurable".
 - **Cooperative success rose**: 36 to 66 of 200 (+15.0 points, 8.4 to 21.6) and 58 to 76 (+9.0 points, 2.5 to
-  15.5). Almost all of the gain is on straight pushes (turn needed between -15 and +15 degrees): 30 to 54 and 39
-  to 59 of 69. On starts needing more than 45 degrees of turn it stays 0 of 63 on both boxes.
+  15.5). The gain is on straight pushes (turn needed between -15 and +15 degrees): 30 to 54 of 69 with no
+  training (24 of the 30 gained) and 39 to 59 of 69 trained (all of the net gain). On starts needing more than 45
+  degrees of turn it stays 0 of 63 on both boxes.
 - **The ducks still crowd.** They start 30 cm apart and close up on their own: the median distance between
   neighbours in successes is 0.154 m (no training) and 0.201 m (trained), against 0.147 and 0.145 m on the 20 cm
   box. So starting them further apart did not keep them apart, and this test did not remove crowding. It cannot
   say what happens when ducks do not touch.
-- **End ducks stopped walking off the end of the box.** End ducks ever past the box end: 123 of 400 (31%) down to
-  17 (4%), and 91 (23%) down to 41 (10%). Among end ducks that fell, those past the end in the last 2 s: 51 of 68
-  down to 4 of 20, and 34 of 59 down to 3 of 18. The falls that went away are mostly this kind. Both things
-  changed together (more room at the ends, and a longer box), so this test cannot separate them.
-- **Team stalls went up, not down**: 55 to 93 and 61 to 73 of 200. Timeouts went from 70 to 97 and 64 to 82. Fewer
-  falls turned partly into more stalls, mostly on turns.
+- **End ducks were past the end of the box far less often.** End ducks ever past the box end: 123 of 400 (31%)
+  down to 17 (4%), and 91 (23%) down to 41 (10%). Among end ducks that fell, those past the end in the last 2 s:
+  51 of 68 down to 4 of 20, and 34 of 59 down to 3 of 18. The net drop in falls is almost all of this kind; falls
+  of other end ducks went 17 to 16 and 25 to 15, and falls of middle ducks did not drop (19 to 15, and 15 to 21).
+  Paired by start, 61% (43 of 71) and 50% (29 of 58) of the starts that fell only on the 20 cm box were of this
+  kind, and 19 and 24 starts fell only on the 30 cm box. "Past the end" means the duck's position along the box
+  is beyond half the box length (4 cm outward of its start on both boxes); it is read from positions, not from
+  clips. "End" and "middle" are starting places: the ducks change order along the box in some episodes.
+- **Team stalls went up, not down**: 55 to 93 of 200 with no training (paired +19.0 points, 10.6 to 27.4) and
+  61 to 73 trained (+6.0 points, -1.6 to 13.6, which is no measurable difference). Timeouts went from 70 to 97
+  and 64 to 82. Many of the falls that went away became stalls: of the 71 starts that fell only on the 20 cm box
+  with no training, 43 stalled and 27 succeeded on the 30 cm box; of the 58 for the trained policy, 29 stalled,
+  23 succeeded, 5 timed out without a stall and 1 lost the box. The extra stalls are on turns.
 
 ## Side by side (200 clean check starts each, Mac replays, both boxes with a 444-step limit)
 
@@ -62,15 +71,15 @@ that stop on the same step are all counted. Per turn-needed bin, and the paired 
 
 **Which duck stands still first.** On the 20 cm box it was spread out with no training (16 outer, 18 middle, 19
 inner) and mostly the outer duck after training (33, 18, 10). On the 30 cm box it is mostly the inner duck for
-both policies (41 of the turn stalls' first-stoppers with no training, 42 trained), with the middle duck next for
-the policy with no training (35).
+the trained policy (42, against 20 outer and 12 middle, over 71 turn stalls). With no training it is most often
+the inner duck but not a majority (41 inner, 35 middle, 13 outer, over 86 turn stalls).
 
 ## What was different from the plan, and limits
 
 - **Step limit.** The usual rule could not be used on the wider box: the scripted controller turns the 0.68 m box
   at 0.04 degrees per second (95% interval -0.41 to 0.49), so the rule gives 9,882 steps. Both boxes were run at
-  444 steps, recorded in PLAN.md before any policy ran. That the scripted controller cannot turn the wider box is
-  a finding of its own: 0 of 63 cooperative on the hardest turns fits it.
+  444 steps, recorded in PLAN.md before any policy ran. That the scripted controller barely turns the wider box
+  is a finding of its own.
 - **A mistake of mine, fixed.** Commit fc64f46 committed the 30 cm config as an empty file (a write truncated it
   before reading) and its message wrongly says the limit was written. Commit 09e55b5 restored it. No run used
   the empty file.
@@ -79,14 +88,20 @@ the policy with no training (35).
 - **Neither policy ever saw 30 cm spacing or this box** in training. One seed of each. Check set only (200 starts,
   the same box and target poses as the 20 cm check set), not a test set. Mac replays only; pod episodes differ
   start by start. No clips were rendered or watched for the wider box.
-- The touching measure counts a step when any two ducks are in contact. It does not say how hard.
+- The touching measure counts a step when any two ducks are in contact. It does not say how hard. The touching
+  share in successes is over different episodes on the two boxes (43 and 69 successes, 63 and 78), so it is not a
+  paired figure.
+- The outcome rows add up to 199 in two cases: one episode ends with the box lost within the limit (20 cm with no
+  training, and 30 cm trained).
 
 ## What it suggests (not tested)
 
 Crowding as measured by touching is not shown to be the main cause. The part of the falls that did go away lines
 up with end ducks no longer walking past the end of the box. A cleaner next test would separate the two: keep the
-20 cm spacing and lengthen only the box ends, or keep ducks from closing up. Turning the longer box remains
-unsolved and gets worse with length. No change has been made; this is for Ashwin to decide.
+20 cm spacing and lengthen only the box ends, or keep ducks from closing up. Turning remains unsolved: the
+scripted controller barely turns the longer box, stalls on turns rose, and cooperative success on turns did not
+change (5 to 8 and 17 to 15 of 58 for +15 to +45 degrees; 0 of 63 above +45 on both boxes). No change has been
+made; this is for Ashwin to decide.
 
 ## Files
 
